@@ -1,0 +1,16 @@
+<h2>VG · Text Engine</h2>
+<p>Wrapper de diagnóstico. Prueba la IA desde esta página o desde vg-app-main.</p>
+<button onclick="vgTestText()">Probar motor de texto</button>
+<pre id="vgTextResult" style="white-space:pre-wrap" aria-live="polite"></pre>
+<script>
+async function vgTestText() {
+  const box = document.getElementById("vgTextResult");
+  box.textContent = "Generando…";
+  try {
+    const result = await root.ai({instruction:"Respond exactly with: VG-TEXT-OK"});
+    box.textContent = String(result?.generatedText ?? result?.text ?? result);
+  } catch (error) {
+    box.textContent = String(error);
+  }
+}
+</script>

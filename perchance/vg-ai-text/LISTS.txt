@@ -1,0 +1,4 @@
+ai = {import:ai-text-plugin}
+
+$output(options) =>
+  return ai(options);

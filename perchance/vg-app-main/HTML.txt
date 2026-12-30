@@ -1,0 +1,174 @@
+<style>
+#vg-poc {box-sizing:border-box;max-width:760px;margin:12px auto;padding:12px;font:15px/1.5 system-ui,sans-serif;color:#222}
+#vg-poc * {box-sizing:border-box}
+#vg-poc button,#vg-poc input,#vg-poc textarea {font:inherit}
+#vg-poc button {min-height:44px;padding:8px 12px;cursor:pointer;margin:4px 3px 4px 0}
+#vg-poc button:disabled {cursor:wait;opacity:.55}
+#vg-poc input,#vg-poc textarea {width:100%;padding:10px;border:1px solid #999;border-radius:4px}
+#vg-poc textarea {min-height:180px;font-family:monospace;font-size:12px}
+#vg-poc h1 {font-size:1.55rem}
+#vg-poc h2 {font-size:1.05rem;margin:0}
+#vg-poc .vg-test {padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:6px;overflow-wrap:anywhere}
+#vg-poc .vg-status {font-weight:700}
+#vg-poc .vg-detail {font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+#vg-poc .vg-status[data-state="ok"] {color:#116839}
+#vg-poc .vg-status[data-state="fail"] {color:#b12424}
+#vg-poc .vg-status[data-state="waiting"] {color:#795600}
+#vg-poc .vg-status[data-state="manual"] {color:#795600}
+#vg-poc #vgPocImageHost iframe,#vg-poc #vgPocImageHost img {max-width:100%}
+</style>
+
+<main id="vg-poc" data-provider="[vgProviderMode]">
+  <h1>Virtual Girlfriend · Integration Lab</h1>
+  <p>POC 0.1.0 · Sin datos reales ni funciones del juego.</p>
+  <label for="vgBase">URL de GitHub Pages (carpeta poc/)</label>
+  <input id="vgBase" type="url" inputmode="url" placeholder="https://TU-USUARIO.github.io/virtual-girlfriend-app/poc/" autocomplete="off">
+  <button id="vgLoad" type="button">1. Cargar GitHub y probar recursos</button>
+  <p id="vgContext"></p>
+  <div id="vgCssSentinel" aria-hidden="true"></div>
+  <section class="vg-test">
+    <h2>JS externo</h2><div class="vg-status" data-test="js">Pendiente</div><div class="vg-detail" data-detail="js"></div>
+  </section>
+  <section class="vg-test">
+    <h2>CSS externo</h2><div class="vg-status" data-test="css">Pendiente</div><div class="vg-detail" data-detail="css"></div>
+  </section>
+  <section class="vg-test">
+    <h2>JSON externo</h2><div class="vg-status" data-test="json">Pendiente</div><div class="vg-detail" data-detail="json"></div>
+  </section>
+  <section class="vg-test">
+    <h2>JavaScript local · dado D6</h2><div class="vg-status" data-test="dice">Pendiente</div><div class="vg-detail" data-detail="dice"></div>
+    <button id="vgDice" type="button" disabled>Probar 100 tiradas</button>
+  </section>
+  <section class="vg-test">
+    <h2>IA de texto</h2><div class="vg-status" data-test="text">Pendiente</div><div class="vg-detail" data-detail="text"></div>
+    <button id="vgText" type="button" disabled>2. Generar texto</button>
+  </section>
+  <section class="vg-test">
+    <h2>IA de imágenes</h2><div class="vg-status" data-test="image">Pendiente</div><div class="vg-detail" data-detail="image"></div>
+    <button id="vgImage" type="button" disabled>3. Generar imagen de una taza</button>
+    <div id="vgPocImageHost">[window.vgPocImageRequested ? vgImage(vgPocImageSettings) : ""]</div>
+    <button id="vgImageOK" type="button" disabled>Veo la imagen correcta</button>
+    <button id="vgImageFail" type="button" disabled>No se generó / hay un error</button>
+  </section>
+  <section class="vg-test">
+    <h2>IndexedDB · escritura y lectura</h2><div class="vg-status" data-test="db">Pendiente</div><div class="vg-detail" data-detail="db"></div>
+    <button id="vgDBWrite" type="button" disabled>4. Guardar y comprobar registro</button>
+  </section>
+  <section class="vg-test">
+    <h2>IndexedDB · persistencia tras recargar</h2><div class="vg-status" data-test="persist">Pendiente</div><div class="vg-detail" data-detail="persist"></div>
+    <button id="vgDBRead" type="button" disabled>5. Leer registro anterior</button>
+    <p>Tras guardar, copia su código, recarga la página, vuelve a cargar GitHub y pulsa Leer. Debe aparecer exactamente el mismo código.</p>
+    <button id="vgReload" type="button">Recargar página</button>
+  </section>
+  <section class="vg-test">
+    <h2>Informe de diagnóstico</h2>
+    <button id="vgCopy" type="button">Copiar informe</button>
+    <textarea id="vgReport" readonly aria-label="Informe para compartir"></textarea>
+    <div id="vgCopyStatus" role="status"></div>
+  </section>
+</main>
+
+<script>
+(function() {
+  const $ = id => document.getElementById(id);
+  const marker = "VG-POC-0.1.0";
+  const configKey = "vgapp_poc_010_pages";
+  const launch = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10);
+  const rootEl = $("vg-poc");
+  const mode = rootEl.dataset.provider;
+  const ids = ["js","css","json","dice","text","image","db","persist"];
+  const results = Object.fromEntries(ids.map(id => [id, {estado:"pending",detalle:""}]));
+  let base = "";
+  let loading = false;
+  const report = () => {
+    $("vgContext").textContent = "Modo: " + mode + " · Ancho: " + window.innerWidth + " px · " + (matchMedia("(pointer:coarse)").matches ? "Táctil" : "Ratón/otro");
+    $("vgReport").value = JSON.stringify({
+      version:marker,modo:mode,fecha:new Date().toISOString(),
+      origen:location.origin,github:base,viewport:[innerWidth,innerHeight],
+      tactil:matchMedia("(pointer:coarse)").matches, navegador:navigator.userAgent,
+      pruebas:results
+    },null,2);
+  };
+  const set = (id,state,detail="") => {
+    results[id] = {estado:state,detalle:String(detail)};
+    const row = rootEl.querySelector('[data-test="' + id + '"]');
+    row.dataset.state = state;
+    row.textContent = ({pending:"Pendiente",waiting:"En ejecución",ok:"CORRECTO",fail:"ERROR",manual:"Confirmación visual pendiente"})[state] || state;
+    rootEl.querySelector('[data-detail="' + id + '"]').textContent = String(detail);
+    report();
+  };
+  const timeout = (promise,ms,label) => {
+    let timer;
+    return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" · tiempo agotado")),ms);})]).finally(()=>clearTimeout(timer));
+  };
+  const bridge = {
+    text: options => root.vgText(options),
+    image: () => { window.vgPocImageRequested = true; update($("vgPocImageHost")); },
+    set, report, timeout, launch
+  };
+  const loadAsset = (tag, url) => new Promise((resolve,reject) => {
+    const el = document.createElement(tag);
+    if(tag === "script") { el.src = url; el.async = true; }
+    else { el.rel = "stylesheet"; el.href = url; el.crossOrigin = "anonymous"; }
+    const timer = setTimeout(()=>{el.remove();reject(new Error("Tiempo agotado: "+url));},15000);
+    el.onload = ()=>{clearTimeout(timer);resolve(el);};
+    el.onerror = ()=>{clearTimeout(timer);el.remove();reject(new Error("No se pudo cargar: "+url));};
+    document.head.appendChild(el);
+  });
+  const normalize = raw => {
+    const url = new URL(raw.trim());
+    if(url.protocol !== "https:" || !/^[a-z0-9-]+\.github\.io$/i.test(url.hostname)
+      || url.port || url.username || url.password || url.search || url.hash
+      || !/^\/virtual-girlfriend-app\/poc\/?$/.test(url.pathname)) {
+      throw new Error("Usa https://TU-USUARIO.github.io/virtual-girlfriend-app/poc/");
+    }
+    return url.href.replace(/\/?$/,"/");
+  };
+  const unique = path => new URL(path+"?v="+encodeURIComponent(marker),base).href;
+  $("vgLoad").addEventListener("click", async () => {
+    if(loading) return;
+    try { base=normalize($("vgBase").value); } catch(error) {set("js","fail",error.message);return;}
+    loading=true;
+    $("vgLoad").disabled = true;
+    try { localStorage.setItem(configKey,base); } catch(_) {}
+    for(const id of ["js","css","json"]) set(id,"waiting","Cargando desde GitHub Pages");
+    const js = (async ()=>{
+      try {
+        await loadAsset("script",unique("poc.js"));
+        if(window.VGPoc?.version !== marker || typeof window.VGPoc.init !== "function") throw new Error("Archivo cargado, pero falta la firma del JavaScript esperado.");
+        set("js","ok",unique("poc.js")+" · firma "+marker);
+        window.VGPoc.init(bridge);
+      } catch(error) {set("js","fail",error.message);}
+    })();
+    const css = (async ()=>{
+      try {
+        await loadAsset("link",unique("poc.css"));
+        const signature = getComputedStyle($("vgCssSentinel")).getPropertyValue("--vg-poc-css-marker").trim();
+        if(signature !== marker) throw new Error("CSS recibido sin la propiedad de prueba esperada.");
+        set("css","ok",unique("poc.css")+" · propiedad CSS aplicada: "+signature);
+      } catch(error) {set("css","fail",error.message);}
+    })();
+    const json = (async ()=>{
+      try {
+        const response = await timeout(fetch(unique("poc.json"),{mode:"cors",cache:"no-store"}),15000,"JSON");
+        if(!response.ok) throw new Error("HTTP "+response.status);
+        const data = await response.json();
+        if(data.marker !== marker || data.diceSides !== 6) throw new Error("JSON recibido, pero contenido de prueba no válido.");
+        set("json","ok",JSON.stringify(data));
+      } catch(error) {set("json","fail",error.message);}
+    })();
+    await Promise.allSettled([js,css,json]);
+    $("vgLoad").textContent = "Recursos comprobados · recarga para repetir";
+    report();
+  });
+  $("vgReload").addEventListener("click",()=>location.reload());
+  $("vgCopy").addEventListener("click",async()=>{
+    report();
+    try { await navigator.clipboard.writeText($("vgReport").value); $("vgCopyStatus").textContent="Informe copiado."; }
+    catch(_) { $("vgReport").focus();$("vgReport").select();$("vgCopyStatus").textContent="Seleccionado. Usa Copiar (o Ctrl+C)."; }
+  });
+  try { $("vgBase").value=localStorage.getItem(configKey)||""; } catch(_) {}
+  report();
+  window.addEventListener("resize",report);
+})();
+</script>

@@ -1,0 +1,9 @@
+/* Deliberate external stylesheet marker: verifies applied CSS, not just HTTP success. */
+#vgCssSentinel { --vg-poc-css-marker: VG-POC-0.1.0; }
+#vg-poc { background:#f7f9fc; border-radius:12px; }
+#vg-poc .vg-test { background:white; border-color:#cdd7e3; }
+#vg-poc button:not(:disabled) { background:#1b365d; color:#fff; border:1px solid #1b365d; border-radius:6px; }
+@media (max-width:600px) {
+  #vg-poc { margin:4px; padding:8px; }
+  #vg-poc button { width:100%; margin:4px 0; }
+}

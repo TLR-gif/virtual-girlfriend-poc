@@ -1,0 +1,4 @@
+<h2>VG · Image Engine</h2>
+<p>Prueba el plugin de imagen directamente. No se genera nada hasta pulsar el botón.</p>
+<button onclick="window.vgDemoRequested=true; update(vgDemoImage)">Probar motor de imágenes</button>
+<div id="vgDemoImage">[window.vgDemoRequested ? image(demoSettings) : ""]</div>
