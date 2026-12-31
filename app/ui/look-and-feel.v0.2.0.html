@@ -1,0 +1,190 @@
+<!-- Approved interface v2.0.3; production integration markup. -->
+<div id="vg-lf" data-mode="chat" data-device="desktop" data-light="night" data-page="home">
+  <div class="game-clock"><button class="dev-icon" id="lf-dev-button" type="button" title="Development tools" aria-label="Development tools"></button><time id="lf-game-clock" aria-label="In-game date and time">Thu · 31/12/26 · 23:55</time></div>
+  <header class="header"><div class="app-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ada-brand-gradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f884a3"/><stop offset="1" stop-color="#b99bdf"/></linearGradient></defs><path d="M20 36C16 32 3 24 3 13.5A9 9 0 0 1 20 9a9 9 0 0 1 17 4.5C37 24 24 32 20 36Z" fill="url(#ada-brand-gradient)"/><path d="M7.5 15.8c4.2-1.6 8.6.1 12.5 3.2 3.9-3.1 8.3-4.8 12.5-3.2-1.2 7.4-5.8 10.1-9.5 6.9l-3-2.2-3 2.2c-3.7 3.2-8.3.5-9.5-6.9Z" fill="#282137"/><path d="M10.7 17.4c2.6.2 4.7 1.2 6.6 3.3-3.1 1.2-5.6-.4-6.6-3.3Zm18.6 0c-2.6.2-4.7 1.2-6.6 3.3 3.1 1.2 5.6-.4 6.6-3.3Z" fill="#f3b4cd"/></svg></span>AI Dating App</div>
+    <button id="lf-story-agenda-button" type="button" aria-label="Open contacts" title="Contacts" hidden></button><span id="lf-story-header-space" style="flex:1" hidden></span><div class="avatar" id="lf-header-avatar" aria-hidden="true">L</div>
+    <div class="contact">
+      <div class="contact-name" id="lf-contact-name">Laura</div>
+      <div class="contact-state" id="lf-contact-state">Text chat</div>
+    </div>
+    <button class="story-appointment" id="lf-story-appointment" type="button" hidden></button>
+    <button class="menu-icon" id="lf-settings" type="button" aria-label="Open menu" title="Menu"></button>
+  </header>
+  <div id="lf-story-finish-bar" hidden><button id="lf-story-finish-encounter" type="button">Finish encounter in person</button></div>
+  <div class="main" id="lf-main" hidden>
+    <aside class="story-rail" id="lf-story-chat-rail" aria-label="Contacts" hidden><div class="story-rail-head"><h2>Contacts</h2><button id="lf-story-discover" type="button">Discover</button></div><div class="story-contacts" id="lf-story-chat-contacts"></div></aside>
+    <section class="camera" id="lf-camera" aria-label="Character webcam" hidden>
+      <div class="camera-image" id="lf-camera-image">
+        <div class="camera-frame" id="lf-camera-frame"></div>
+        <time class="camera-time" id="lf-camera-time" aria-label="Original webcam capture time" hidden></time>
+        <div class="live-badge" aria-hidden="true"><span class="live-dot"></span><span>Camera preview</span></div>
+        <div class="pov-badge" aria-hidden="true"><span class="pov-eyes" id="lf-pov-eyes"></span><span>Your point of view</span></div>
+      </div>
+      <div class="image-actions" id="lf-camera-actions"></div>
+      <div class="image-note" id="lf-camera-note" hidden></div>
+    </section>
+    <div class="conversation">
+      <div class="transcript" id="lf-transcript" role="log" aria-label="Conversation" aria-live="polite">
+        <div class="messages" id="lf-messages"></div>
+      </div>
+      <div class="statusbar" id="lf-status" role="status" hidden></div>
+      <form class="composer" id="lf-composer" autocomplete="off">
+        <textarea id="lf-input" disabled rows="1" placeholder="Write a message…" maxlength="6000" aria-label="Message" enterkeyhint="send"></textarea>
+        <span class="keyboard-hint">Enter to send</span>
+        <button class="send" id="lf-send" disabled type="submit" title="Send" aria-label="Send message"></button>
+      </form>
+    </div>
+  </div>
+  <section class="app-screen" id="lf-shell" aria-label="Game navigation">
+    <section class="home-inner" id="lf-page-home">
+      <div class="home-main">
+        <div class="profile-card" id="lf-home-card">
+          <span class="profile-initial" id="lf-home-initial">A</span><img id="lf-home-photo" alt="Player avatar" hidden>
+          <div class="profile-copy"><h2 id="lf-home-name">Alex</h2><p id="lf-home-bio"></p></div>
+        </div>
+        <div class="home-welcome">
+          <div class="home-intro"><h1>Welcome!</h1><p>Profiles and conversations are kept in this tab only. Images are not connected yet.</p></div>
+          <div class="home-actions"><button class="shell-btn accent" id="lf-home-continue" type="button">Continue as Alex</button><button class="shell-btn secondary" id="lf-home-load" type="button">Load player</button><button class="shell-btn secondary" id="lf-home-new" type="button">Create new player</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="screen-inner" id="lf-page-game" hidden>
+      <h1 class="screen-title">Game customization</h1>
+      <div class="mode-grid single-mode-grid" aria-label="Game mode">
+        <button class="shell-btn" type="button" id="lf-mode-story" aria-pressed="false">Story<small>Choose who to meet</small></button>
+        <button class="shell-btn" type="button" id="lf-mode-single" aria-pressed="true">Single Chat<small>Play a new conversation</small></button>
+      </div>
+      <section id="lf-game-story" class="shell-panel" hidden>
+        <h2>Story mode</h2>
+        <p class="shell-note" id="lf-story-continue-note">Start a story with provisional local profiles. Saved games will be connected later.</p>
+        <button class="shell-btn accent" id="lf-story-continue" type="button" disabled>Continue last game</button>
+        <div class="shell-row"><button class="shell-btn" id="lf-story-load" type="button">Load game</button><button class="shell-btn" id="lf-story-new" type="button">New game</button></div>
+        <section id="lf-story-new-form" hidden>
+          <h3 class="studio-heading">New game</h3>
+          <div class="shell-row"><div class="shell-field"><label for="lf-story-min">Minimum age</label><input id="lf-story-min" type="number" min="18" max="120" value="30" step="1"></div><div class="shell-field"><label for="lf-story-max">Maximum age</label><input id="lf-story-max" type="number" min="18" max="120" value="40" step="1"></div></div>
+          <div class="shell-field"><label for="lf-story-gender">Character gender</label><select id="lf-story-gender"><option value="female">Female</option><option value="male">Male</option><option value="both">Both</option></select></div>
+          <div class="shell-field"><label for="lf-story-import">Character pool</label><select id="lf-story-import"><option value="generate">Generate all characters</option><option value="include">Include existing characters</option></select></div>
+          <div id="lf-story-import-panel" hidden><div class="shell-row"><button class="shell-btn" id="lf-story-select-all" type="button">Select all</button><button class="shell-btn" id="lf-story-unselect-all" type="button">Unselect all</button></div><div class="story-import-list" id="lf-story-import-list"></div></div>
+          <button class="shell-btn accent" id="lf-story-start" type="button">Start game</button>
+          <p class="shell-note" id="lf-story-setup-note" role="status"></p>
+        </section>
+      </section>
+      <section id="lf-game-single">
+        <section class="shell-panel"><h2>Game setup</h2>
+          <div class="shell-row">
+            <div class="shell-field"><label for="lf-single-type">Interaction type</label><select id="lf-single-type"><option value="random">Random</option><option value="inperson">In Person</option><option value="chat">Chat</option></select></div>
+            <div class="shell-field"><label for="lf-single-gender">Character gender</label><select id="lf-single-gender"><option value="">Select gender…</option><option value="female">Female</option><option value="male">Male</option></select></div>
+          </div>
+          <div id="lf-single-type-result" hidden></div>
+          <h3>Character age range</h3>
+          <div class="shell-row"><div class="shell-field"><label for="lf-age-min">Minimum age</label><input id="lf-age-min" type="number" min="18" max="120" step="1" value="30"></div><div class="shell-field"><label for="lf-age-max">Maximum age</label><input id="lf-age-max" type="number" min="18" max="120" step="1" value="40"></div></div>
+          <p class="shell-note">Applies to newly generated characters. Saved characters keep their age.</p>
+        </section>
+        <section class="shell-panel"><h2>Initial situation</h2>
+          <div id="lf-single-situation-result"></div>
+          <div class="shell-row"><button class="shell-btn" type="button" id="lf-situation-random">Randomize situation</button><button class="shell-btn" type="button" id="lf-situation-select">Select situation</button></div>
+          <div class="shell-field" id="lf-situation-select-form" hidden><label for="lf-custom-situation">Select situation</label><select id="lf-custom-situation"><option value="">Select a situation…</option></select></div>
+          <button class="shell-btn" type="button" id="lf-situation-custom">Custom situation</button>
+          <div id="lf-custom-situation-form" hidden><div class="shell-field"><label for="lf-custom-description">Situation</label><textarea id="lf-custom-description" maxlength="600" placeholder="Describe the initial situation"></textarea></div></div>
+        </section>
+        <section class="shell-panel"><h2>Character</h2><p class="shell-note" id="lf-chosen-character" role="status">No character selected.</p>
+          <div id="lf-single-character-result" class="single-character-summary" hidden></div>
+          <button class="shell-btn" id="lf-custom-random-character" type="button">Randomize character</button>
+          <button class="shell-btn" id="lf-custom-load-character" type="button">Load character</button>
+          <button class="shell-btn" id="lf-custom-advanced" type="button">Character Studio</button><button class="shell-btn" id="lf-single-dating-profile" type="button" hidden>View dating profile</button>
+        </section>
+        <section class="shell-panel single-start"><button class="shell-btn accent" id="lf-custom-start" type="button">Start game</button><p class="shell-note" id="lf-custom-feedback" role="status" aria-live="polite"></p></section>
+      </section>
+    </section>
+    <section class="screen-inner story-screen" id="lf-page-story" hidden>
+      <div class="story-discovery-layout">
+        <aside class="story-rail story-discovery-rail" id="lf-story-discovery-rail" aria-label="Contacts"><div class="story-rail-head"><h2>Contacts</h2></div><div class="story-contacts" id="lf-story-discovery-contacts"></div></aside>
+        <div class="story-discovery">
+          <div class="story-discovery-head"><h1 class="screen-title">Discover</h1></div>
+          <div id="lf-story-card" class="story-dating-card"></div>
+          <div class="story-vote-row" id="lf-story-vote-row" hidden><button class="story-vote dislike" id="lf-story-dislike" type="button" aria-label="Dislike" title="Dislike"></button><button class="story-vote like" id="lf-story-like" type="button" aria-label="Like" title="Like"></button></div>
+          <p id="lf-story-discover-note" class="shell-note" role="status"></p><button class="shell-btn" id="lf-story-retry" type="button" hidden>Retry generation</button>
+        </div>
+      </div>
+    </section>
+    <section class="screen-inner" id="lf-page-character" hidden>
+      <h1 class="screen-title">Character customization</h1>
+      <section class="shell-panel"><h2>Character management</h2><p class="shell-note" id="lf-character-current">No character loaded.</p><button class="shell-btn" id="lf-character-load" type="button">Load</button><button class="shell-btn" id="lf-character-new" type="button">Start from scratch</button></section>
+      <section class="shell-panel" id="lf-character-editor" hidden><h2 id="lf-character-editor-title">Start from scratch</h2>
+        <div class="shell-field"><div class="basic-spoiler-title"><label for="lf-character-name">Name</label><label class="studio-reveal"><input id="lf-basic-name-reveal" type="checkbox" aria-label="Reveal Name">Reveal</label></div><input id="lf-character-name" maxlength="60" autocomplete="off"><div class="spoiler-text" id="lf-basic-name-cover" hidden>spoiler!</div></div>
+        <div class="shell-row"><div class="shell-field"><label for="lf-character-gender">Gender</label><select id="lf-character-gender"><option value="">Select gender…</option><option value="female">Female</option><option value="male">Male</option></select></div><div class="shell-field"><div class="basic-spoiler-title"><label for="lf-character-age">Age</label><label class="studio-reveal"><input id="lf-basic-age-reveal" type="checkbox" aria-label="Reveal Age">Reveal</label></div><input id="lf-character-age" type="number" min="18" max="120" step="1" placeholder="18–120"><div class="spoiler-text" id="lf-basic-age-cover" hidden>spoiler!</div></div></div>
+        <div class="shell-field"><div class="basic-spoiler-title"><label for="lf-character-relationship">Relationship with the protagonist</label><label class="studio-reveal"><input id="lf-basic-relationship-reveal" type="checkbox" aria-label="Reveal Relationship with the protagonist">Reveal</label></div><select id="lf-character-relationship" aria-label="Relationship"></select><div class="spoiler-text" id="lf-basic-relationship-cover" hidden>spoiler!</div></div>
+        <div class="shell-field"><div class="basic-spoiler-title"><label for="lf-character-known">How long they have known the protagonist</label><label class="studio-reveal"><input id="lf-basic-known-reveal" type="checkbox" aria-label="Reveal How long they have known the protagonist">Reveal</label></div><select id="lf-character-known" aria-label="How long they have known each other"></select><div class="spoiler-text" id="lf-basic-known-cover" hidden>spoiler!</div></div>
+        <p class="shell-note" id="lf-character-feedback" role="status">Changes are kept in this tab only.</p>
+      </section>
+      <div id="lf-studio" hidden>
+        <section class="shell-panel" id="lf-studio-appearance">
+          <h2 id="lf-studio-appearance-heading">Character Studio</h2><button class="shell-btn accent" id="lf-random-appearance" type="button">Randomize appearance &amp; outfit</button>
+          <h3 class="studio-heading">Facial identity</h3><div class="studio-fields" id="lf-facial-fields"></div>
+          <h3 class="studio-heading">Body identity</h3><div class="studio-fields" id="lf-body-fields"></div>
+        </section>
+        <section class="shell-panel" id="lf-studio-personality">
+          <h2>Personality Studio</h2><button class="shell-btn" id="lf-random-personality" type="button">Randomize personality</button>
+          <h3 class="studio-heading">Personality traits</h3><div class="studio-fields" id="lf-trait-fields"></div>
+          <div id="lf-preference-fields"></div>
+        </section>
+        <section class="shell-panel" id="lf-studio-outfit">
+          <h2>Outfit &amp; Avatar</h2><h3 class="studio-heading">Clothing &amp; pose</h3><div id="lf-outfit-fields"></div>
+          <h3 class="studio-heading">Profile pictures and avatar</h3>
+          <div class="shell-field"><div class="basic-spoiler-title"><label for="lf-permanent-seed" id="lf-permanent-label">Permanent character seed</label><label class="studio-reveal"><input id="lf-basic-seed-reveal" type="checkbox" aria-label="Reveal permanent seed">Reveal</label></div><div class="spoiler-text" id="lf-basic-seed-cover" hidden>spoiler!</div><div class="shell-row"><input id="lf-permanent-seed" type="number" min="1" max="999999999" step="1" placeholder="Assigned when generating" aria-label="Permanent character seed"><button class="shell-btn" id="lf-clear-permanent-seed" type="button">Clear permanent seed</button></div></div>
+          <div class="shell-row"><button class="shell-btn accent" id="lf-random-avatar" type="button">Randomize avatar</button><button class="shell-btn" id="lf-generate-profile-pictures" type="button">Generate images</button></div>
+          <p class="shell-note" id="lf-studio-image-status" role="status"></p>
+          <div id="lf-profile-pictures" class="studio-pictures"></div>
+          <div id="lf-profile-avatar" class="studio-avatar"></div>
+        </section>
+        <section class="shell-panel studio-finish"><button class="shell-btn" id="lf-studio-dating-profile" type="button" hidden>View dating profile</button><p class="shell-note" id="lf-studio-missing" role="status"></p><button id="lf-begin-character" class="shell-btn accent" type="button">Begin chat with this character</button></section>
+      </div>
+    </section>
+    <section class="screen-inner" id="lf-page-player" hidden>
+      <h1 class="screen-title">Player customization</h1>
+      <section class="shell-panel">
+        <h2 id="lf-player-editor-title">Player profile</h2>
+        <div class="shell-field"><label for="lf-player-name">Name</label><input id="lf-player-name" maxlength="60" autocomplete="off"></div>
+        <div class="shell-row"><div class="shell-field"><label for="lf-player-age">Age</label><input id="lf-player-age" type="number" min="18" max="120" step="1" placeholder="18–120"></div><div class="shell-field"><label for="lf-player-gender">Gender</label><select id="lf-player-gender"><option value="">Select gender…</option><option value="female">Female</option><option value="male">Male</option></select></div></div>
+        <div class="shell-field"><label for="lf-player-bio">Bio</label><textarea id="lf-player-bio" maxlength="280"></textarea></div>
+        <button class="shell-btn" id="lf-player-load" type="button">Load existing player</button>
+        <p class="shell-note" id="lf-player-feedback" role="status">Changes are kept in this tab only.</p>
+      </section>
+      <div id="lf-player-studio-mount"></div>
+    </section>
+  </section>
+  <dialog id="lf-intro-dialog" class="session-intro-dialog" aria-labelledby="lf-intro-title">
+    <div class="dialog-head"><h2 id="lf-intro-title">Before you begin</h2></div>
+    <div class="intro-scene"><div class="intro-interaction"><span>Interaction type</span><strong id="lf-intro-interaction"></strong></div><h3 id="lf-intro-situation-title"></h3><p id="lf-intro-situation-text"></p></div>
+    <div class="intro-character"><div id="lf-intro-avatar" class="mini-avatar"></div><div><h3 id="lf-intro-character-name"></h3></div></div>
+    <dl class="intro-details"><div><dt>Relationship</dt><dd id="lf-intro-relationship"></dd></div><div><dt>Known for</dt><dd id="lf-intro-known-for"></dd></div></dl>
+    <h3 class="intro-known-heading">What you know</h3><div id="lf-intro-known" class="intro-known-list"></div>
+    <button class="shell-btn accent intro-begin" id="lf-intro-begin" type="button">Begin chat</button>
+  </dialog>
+  <dialog class="shell-dialog story-agenda-dialog" id="lf-story-agenda-dialog"><div class="dialog-head"><h2>Contacts</h2><button id="lf-story-agenda-close" type="button" aria-label="Close contacts">✕</button></div><button class="shell-btn" id="lf-story-agenda-discover" type="button">Discover profiles</button><div class="story-contacts" id="lf-story-mobile-contacts"></div></dialog>
+  <dialog class="shell-dialog story-profile-dialog" id="lf-story-profile-dialog"><div class="dialog-head"><h2>Profile</h2><button id="lf-story-profile-close" type="button" aria-label="Close profile">✕</button></div><div id="lf-story-profile-body"></div><button class="shell-btn story-remove" id="lf-story-remove" type="button" aria-label="Remove contact">Remove contact</button></dialog>
+  <dialog class="shell-dialog" id="lf-story-load-dialog"><div class="dialog-head"><h2>Load game</h2><button id="lf-story-load-close" type="button" aria-label="Close">✕</button></div><div class="shell-list" id="lf-story-load-list"></div><div class="load-footer"><button class="shell-btn accent" id="lf-story-load-confirm" type="button" disabled style="width:100%">Confirm load</button><p class="shell-note" id="lf-story-load-note"></p></div></dialog>
+  <dialog class="shell-dialog" id="lf-menu-dialog"><div class="dialog-head"><h2>Menu</h2><button type="button" data-close="lf-menu-dialog" aria-label="Close menu">✕</button></div><nav class="menu-list" aria-label="Main menu"><button type="button" id="lf-nav-home">Home</button><button type="button" id="lf-nav-player">Player <small>Player customization</small></button><button type="button" id="lf-nav-game">Game <small>Game customization</small></button><button type="button" id="lf-nav-character">Character <small>Character customization</small></button><button type="button" id="lf-nav-resume">Resume conversation</button><button type="button" id="lf-nav-settings">Settings <small>Pending</small></button></nav><p class="shell-note" id="lf-menu-feedback" role="status"></p></dialog>
+  <dialog class="shell-dialog" id="lf-load-dialog"><div class="dialog-head"><h2 id="lf-load-title">Load character</h2><button type="button" data-close="lf-load-dialog" aria-label="Close">✕</button></div><div class="shell-list" id="lf-load-list"></div><div class="load-footer"><button class="shell-btn accent" id="lf-load-confirm" type="button" disabled style="width:100%">Confirm load</button><p class="shell-note" id="lf-load-note"></p></div></dialog>
+  <dialog id="lf-dev-dialog"><div class="dialog-head"><h2>Development tools</h2><button type="button" data-close="lf-dev-dialog" aria-label="Close">✕</button></div><div class="dev-version"><span>Version</span><strong id="lf-dev-version">UI integration 0.2.0</strong></div><div class="dev-list"><button type="button" id="lf-dev-tester">Integration status</button><button type="button" id="lf-export-txt">Export Game State (.json)</button><button type="button" id="lf-export-chat">Export for debugging chat logic</button><button type="button" id="lf-export-picture">Export for debugging picture generation</button><button id="lf-dev-expand" type="button" aria-expanded="false" aria-controls="lf-dev-output"><span>Development output</span><span id="lf-dev-indicator" style="margin-left:auto">+</span></button><pre class="dev-output" id="lf-dev-output" hidden></pre></div><p class="tool-note" id="lf-dev-feedback" role="status"></p></dialog>
+<dialog id="lf-correction">
+    <div class="dialog-head"><h2>Correct image</h2><button type="button" data-close="lf-correction" aria-label="Close correction">✕</button></div>
+    <div class="field"><label for="lf-correction-instruction">Correction instruction (optional)</label><textarea id="lf-correction-instruction" rows="2" placeholder="For example: show the whole face, improve the lighting"></textarea></div>
+    <div class="dialog-actions"><button type="button" id="lf-prepare-correction">Prepare corrected prompt with AI</button></div>
+    <div class="field"><label for="lf-prompt">Prompt (edit directly)</label><textarea id="lf-prompt" rows="5"></textarea></div>
+    <div class="field"><label for="lf-negative">Negative prompt</label><textarea id="lf-negative" rows="2"></textarea></div>
+    <div class="field-row">
+      <div class="field"><label for="lf-seed">Seed</label><input id="lf-seed" type="number" min="1" max="999999999" step="1"></div>
+      <div class="field"><label for="lf-guidance">Guidance</label><input id="lf-guidance" type="number" min="1" max="30" step="0.5"></div>
+    </div>
+    <p class="tool-note" id="lf-correction-note"></p>
+    <div class="dialog-actions">
+      <button type="button" id="lf-apply-correction" class="primary">Generate corrected image</button>
+      <button type="button" data-close="lf-correction">Cancel</button>
+    </div>
+  </dialog>
+  <dialog id="lf-zoom" class="zoom-dialog">
+    <div class="dialog-head"><button type="button" data-close="lf-zoom" aria-label="Close image">✕</button></div>
+    <div class="zoom-frame" id="lf-zoom-frame"><img id="lf-zoom-img" alt="Generated image enlarged"><div class="live-badge" aria-hidden="true"><span class="live-dot"></span><span>Camera preview</span></div><div class="pov-badge" aria-hidden="true"><span class="pov-eyes" id="lf-zoom-pov-eyes"></span><span>Your point of view</span></div></div>
+  </dialog>
+</div>
