@@ -1,0 +1,40 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const core=require("../core/game-state.js");
+const ui=require("../ui/ui-state.js");
+const player={id:"player-a",name:"Alex",age:35,gender:"male"};
+const other={id:"char-a",name:"Jamie",age:30,gender:"female"};
+const remote={type:"chat",description:"Two adults meet online.",location:"Remote"};
+test("Quick scene uses core as sole clock and channel authority",()=>{
+  const bridge=ui.create(core);
+  let mutations=0; bridge.setListener(()=>mutations++);
+  const game=bridge.newGame(player,"quick");
+  bridge.openScene(other,remote);
+  assert.equal(bridge.clock().now,"2026-12-31T23:55");
+  assert.deepEqual(game.getSnapshot().scene.participants,["player-a","char-a"]);
+  bridge.setWebcam(true);assert.equal(game.getSnapshot().scene.channel,"webcam");
+  bridge.setWebcam(false);assert.equal(game.getSnapshot().scene.channel,"chat");
+  game.advanceClock(6);assert.equal(bridge.clock().now,"2027-01-01T00:01");
+  const restored=core.restoreGame(game.serialize());assert.deepEqual(restored.getSnapshot(),game.getSnapshot());
+  assert.deepEqual(game.getSnapshot().conversations,{});assert.ok(mutations>=5);
+});
+test("Story reuses a single game; participant switches retain core clock",()=>{
+  const bridge=ui.create(core),game=bridge.newGame(player,"story");
+  bridge.openScene(other,remote);game.advanceClock(2);
+  bridge.openScene({...other,id:"char-b",name:"Robin"},remote);
+  bridge.openScene(other,remote);
+  assert.deepEqual(Object.keys(game.getSnapshot().characters),["char-a","char-b"]);
+  assert.equal(bridge.clock().elapsedMinutes,2);
+  bridge.openScene(other,{type:"inperson",description:"At a café."});
+  assert.equal(game.getSnapshot().scene.channel,"in_person");
+  assert.throws(()=>bridge.setWebcam(true),/only available/);
+});
+test("Reject invalid profile and situation before creating a scene",()=>{
+  const b=ui.create(core);assert.throws(()=>b.newGame({...player,age:17},"quick"),/adult age/);
+  const game=b.newGame(player,"quick");
+  assert.throws(()=>b.openScene({...other,name:""} ,remote),/Complete/);
+  assert.throws(()=>b.openScene(other,{type:"chat",description:""}),/Choose/);
+  assert.equal(game.getSnapshot().scene,null);
+  assert.deepEqual(game.getSnapshot().characters,{});
+  b.reset();assert.equal(b.store,null);
+});
