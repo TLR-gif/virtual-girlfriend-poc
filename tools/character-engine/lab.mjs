@@ -1,6 +1,7 @@
 import {generate} from './generator.mjs';
 import {categories,vocabulary,selectQuickSituation} from '../appearance-engine/context.mjs';
 import {createAppearanceState,generateAppearance} from '../appearance-engine/appearance.mjs';
+import {resolveStoryAppearance} from '../appearance-engine/story.mjs';
 import {createGapLog,readGapLog,persistGapLog,exportGapLog,recordGap} from '../appearance-engine/gaps.mjs';
 import {generateSchedule,validateSchedule,getBaselineDay,dateAt,dateIndex,DAY,clock} from './schedule.mjs';
 import {createState,setMeters,actualDay,currentActivity,availability,evaluateDecision,applyDecision,spontaneousProposal} from './state.mjs';
@@ -95,10 +96,10 @@ function renderAppearance(){
 }
 $('quickScene').onclick=()=>{try{const result=selectQuickSituation(catalog,character(),{seed:(data.seed+ ++sceneSequence)>>>0,interaction:data.interaction??'any'});gameContext=result.context;put($('sceneDescription'),result.scene?.description??'No compatible predefined scene; generic fallback.');$('appearanceCategory').value=gameContext.category in categories?gameContext.category:'casual';$('channel').value=gameContext.channel;okay('Quick Game context selected; profile unchanged')}catch(e){error(e)}};
 $('useStory').onclick=()=>{gameContext=null;put($('sceneDescription'),'Story Mode: use the context controls or interpreter JSON.');okay('Story context enabled')};
-function storyContext(){const raw=$('interpreterJSON').value.trim();if(raw)return JSON.parse(raw);return {category:$('unknownCategory').value.trim()||$('appearanceCategory').value,alternative_category:$('alternativeCategory').value,...Object.fromEntries(['environment','temperature','protection','channel','posture','expression','gaze'].map(k=>[k,$(k).value]))}}
+function storyContext(){const raw=$('interpreterJSON').value.trim();if(raw)return raw;return {category:$('unknownCategory').value.trim()||$('appearanceCategory').value,alternative_category:$('alternativeCategory').value,...Object.fromEntries(['environment','temperature','protection','channel','posture','expression','gaze'].map(k=>[k,$(k).value]))}}
 let appearanceEvent=0;
-function rollAppearance(change='none'){
- try{const ctx=gameContext??storyContext();const result=generateAppearance(catalog,wardrobeData,character(),appearanceState,{seed:data.seed,event_id:'lab-'+appearanceSession+'-'+(++appearanceEvent),event_type:change==='none'?'new_interaction':'appearance_change',change,context:ctx,meters:meterValues()});appearanceState=result.state;persistGapLog(appearanceState.gaps,localStore());renderAppearance();refreshLogs();okay('Appearance resolved; profile unchanged')}catch(e){error(e)}
+async function rollAppearance(change='none'){
+ try{const event={seed:data.seed,event_id:'lab-'+appearanceSession+'-'+(++appearanceEvent),event_type:change==='none'?'new_interaction':'appearance_change',change,meters:meterValues()};const result=gameContext?generateAppearance(catalog,wardrobeData,character(),appearanceState,{...event,context:gameContext}):await resolveStoryAppearance(catalog,wardrobeData,character(),appearanceState,event,{response:storyContext()});appearanceState=result.state;persistGapLog(appearanceState.gaps,localStore());renderAppearance();refreshLogs();okay('Appearance resolved; profile unchanged')}catch(e){error(e)}
 }
 $('appearanceRoll').onclick=()=>rollAppearance();$('appearanceChange').onclick=()=>rollAppearance('outfit');$('groomChange').onclick=()=>rollAppearance('grooming');
 $('exportAppearance').onclick=()=>saveJSON({character:character(),current_appearance:appearanceState.current},'character-appearance-'+data.seed+'.json');
