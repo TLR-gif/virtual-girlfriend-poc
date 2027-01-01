@@ -1,0 +1,68 @@
+{
+  "skinColor": [
+    "very fair skin",
+    "fair skin",
+    "light skin",
+    "light-medium skin",
+    "medium skin",
+    "olive skin",
+    "tan skin",
+    "brown skin",
+    "dark brown skin",
+    "deep skin tone"
+  ],
+  "hairStyle": [
+    "straight hair",
+    "wavy hair",
+    "curly hair",
+    "coily hair",
+    "short hair",
+    "bob haircut",
+    "long hair",
+    "ponytail hairstyle",
+    "hair in a bun",
+    "braided hair"
+  ],
+  "hairColor": [
+    "black hair",
+    "dark brown hair",
+    "brown hair",
+    "light brown hair",
+    "blonde hair",
+    "platinum blonde hair",
+    "red hair",
+    "auburn hair",
+    "grey hair",
+    "white hair"
+  ],
+  "facialHair": [
+    "clean-shaven face",
+    "light stubble",
+    "short stubble",
+    "short beard",
+    "full beard",
+    "long beard",
+    "goatee",
+    "mustache",
+    "mustache and beard"
+  ],
+  "bodyType": [
+    "very thin body",
+    "thin body",
+    "average body type",
+    "curvy body",
+    "fat body"
+  ],
+  "height": [
+    "short stature",
+    "average height",
+    "tall stature"
+  ],
+  "breastSize": [
+    "petite breasts",
+    "perky breasts",
+    "medium breasts",
+    "big breasts",
+    "huge breasts"
+  ]
+}

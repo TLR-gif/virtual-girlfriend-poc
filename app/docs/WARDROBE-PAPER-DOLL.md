@@ -87,3 +87,16 @@ Historical source recovered: `HTML.character-studio-image.v20261229-0351.txt`, i
 | WE20 | Implemented generation trace |
 | PD10 / PD11 / PD12 | Implemented and tested in sandbox |
 | WE10 / WE11 / WE12 / PD08 / PD09 | Live integration, runtime persistence, device QA and developer-only placement remain pending |
+
+## Wardrobe Lab v0.5.0 — 2027-01-01
+
+- WE21: Canonical status is now only `worn` / `removed`. Condition is `intact`, `wet`, `dirty` or `damaged`. Legacy `destroyed` status normalizes to `removed` + `damaged`; legacy condition maps to `damaged`. Old destruction actions remain accepted as compatibility aliases for remove + damage; historical records are retained. The demo can rewear a damaged garment. No schema version bump: legacy readers are tolerated by the new engine, but old consumers will not see a dedicated destruction flag in newly produced JSON.
+- PD13: Masked water streaks, stains and jagged damage marks are distinct effects on every SVG garment silhouette; inventory thumbnails also show removed/hidden pieces, and isolated preview retains actual status text. Where relevant, open/closed/unfastened show front-panel geometry or fasteners; rolled shortens sleeves, hems or sock cuffs; adjusted changes placement schematically. Controls offer applicable configurations; previously imported unsupported configurations are preserved and explicitly shown with a normal schematic. Effects are visual conventions, not physical simulation.
+- PD14: Reused the *logical character generator v1.1.0* `catalogs.json` physical keys and exact English categorical values, not the old Character Studio. The extracted reference `app/data/paper-doll-physical.json` contains 10 skin colors, 10 hairstyles, 10 hair colors, 9 facial-hair choices (male), 5 body types, 3 height categories and 5 breast-size categories (female). Values use the same uniform independent draw logic, gender applicability and keys as the logical generator. This is a snapshot of its current development catalog; when both branches integrate, compare with `tools/character-engine/catalogs.json` and use the shared catalog directly. SVG rendering is symbolic and ignores detailed facial features; stature/build scale the entire garment rig, chest shape is approximate and may be obscured by clothes. No body measurements invented. The paper doll exposes a pure normalized appearance adapter for future character-sheet integration. For now, traits are randomized when actors are loaded/reset or explicitly rerolled; wardrobe changes retain appearance. Existing character imports also get random appearance at this stage; age/name remain from their supplied profile. No appearance values are persisted to Game State.
+- Automated tests: legacy migration, catalog identity, gender-dependent applicability, deterministic RNG, visual states/configuration uniqueness, lab menu/status and appearance stability; previous generation and continuity tests retained. No Perchance or live game integration. The standalone tester is the only publishable main-branch change.
+
+| ID | Status |
+|---|---|
+| WE21 | Implemented; legacy state migration tested |
+| PD13 | Implemented; schematic condition/configuration previews; device QA pending |
+| PD14 | Implemented against logical generator v1.1.0 catalog snapshot; live character-sheet connection pending |

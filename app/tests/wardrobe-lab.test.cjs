@@ -14,9 +14,15 @@ test("lab loads, applies a simulated turn, inspects state and runs independent c
  assert.equal(get("historical-situation").children.length,200);
  assert.equal(get("historical-options").children.length,catalog.historical_situations.situations[0].options.length);
  assert.ok(find(get("actors"),"Current wardrobe state"));
+ const traits=(card)=>all(card).filter(n=>n.tagName==="dd").map(n=>n.textContent);
+ const physicalBefore=traits(get("actors").children[0]);assert.equal(physicalBefore.length,7);
+ assert.ok(find(get("actors"),"Randomize physical traits"));
+ assert.ok(all(get("actors")).filter(n=>n.tagName==="select").every(n=>!n.children.some(o=>o.value==="destroyed")));
+ assert.ok(all(get("actors")).some(n=>n.className==="garment-thumb"));
+
  assert.ok(find(get("actors"),"Status: WORN / PUESTA"));
  get("apply").onclick();const updated=JSON.parse(get("snapshot").textContent);assert.equal(updated.wardrobe.player.items[0].status,"removed");assert.deepEqual(updated.wardrobe.character,initial.wardrobe.character);
- assert.ok(find(get("actors").children[0],"Status: REMOVED / RETIRADA"));
+ assert.ok(find(get("actors").children[0],"Status: REMOVED / RETIRADA"));assert.deepEqual(traits(get("actors").children[0]),physicalBefore);
  assert.ok(all(get("actors").children[0]).some(n=>n.textContent.includes("Camisa/blusa [item-1] (chair)")));
  const playerCard=get("actors").children[0],preset=all(playerCard).find(n=>n.tagName==="select"&&n.children.length===85);
  preset.value="9";preset.onchange();assert.equal(find(playerCard,"Apply original outfit").disabled,true);

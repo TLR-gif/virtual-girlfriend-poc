@@ -1,14 +1,14 @@
-/* Wardrobe engine 0.4.0 — pure operations; central Game State owns persistence. */
+/* Wardrobe engine 0.5.0 — pure operations; central Game State owns persistence. */
 (function(root,factory){const api=factory(typeof module==="object"&&module.exports?require("../data/wardrobe-rules.json"):null);if(typeof module==="object"&&module.exports)module.exports=api;else root.VGWardrobe=api;})(globalThis,function(defaultRules){
 "use strict";
-const VERSION="0.4.0",SCHEMA="vg-wardrobe-1";
+const VERSION="0.5.0",SCHEMA="vg-wardrobe-1";
 const clone=x=>JSON.parse(JSON.stringify(x));
 function check(ok,code,message){if(!ok)throw Object.assign(new Error(message),{code});}
 const record=x=>x&&typeof x==="object"&&!Array.isArray(x);
 const text=(x,max=200)=>typeof x==="string"&&x.trim().length<=max?x.trim():"";
 const identifier=x=>typeof x==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(x);
 const norm=x=>String(x).trim().toLowerCase().replace(/\s+/g," ");
-const statuses=["worn","removed","destroyed"], conditions=["intact","wet","dirty","damaged","destroyed"], configs=["normal","open","closed","unfastened","rolled","adjusted"];
+const statuses=["worn","removed"], conditions=["intact","wet","dirty","damaged"], configs=["normal","open","closed","unfastened","rolled","adjusted"];
 const empty=()=>({schema:SCHEMA,initialized:false,revision:0,items:[],history:[]});
 function create(catalog,rules=defaultRules){
  check(record(catalog)&&Array.isArray(catalog.assets),"CATALOG","Missing asset catalog");
@@ -19,15 +19,15 @@ function create(catalog,rules=defaultRules){
  function item(raw){
   check(record(raw)&&identifier(raw.id)&&typeof raw.type==="string"&&text(raw.type,80),"ITEM","Invalid item ID/type");
   const type=resolve(raw.type)||norm(raw.type),asset=assets.get(type);
-  const status=raw.status??"worn",condition=raw.condition??(status==="destroyed"?"destroyed":"intact"),configuration=raw.configuration??"normal";
-  check(statuses.includes(status)&&conditions.includes(condition)&&configs.includes(configuration)&&((status==="destroyed")===(condition==="destroyed")),"ITEM","Invalid item state");
-  const placement=raw.placement??(status==="worn"?"body":"unknown");
+  const legacy=raw.status==="destroyed",status=legacy?"removed":raw.status??"worn",condition=legacy||raw.condition==="destroyed"?"damaged":raw.condition??"intact",configuration=raw.configuration??"normal";
+  check(statuses.includes(status)&&conditions.includes(condition)&&configs.includes(configuration),"ITEM","Invalid item state");
+  const placement=(legacy&&raw.placement==="body"?"unknown":raw.placement)??(status==="worn"?"body":"unknown");
   check(typeof placement==="string"&&text(placement,120)&&(status==="worn"?placement==="body":placement!=="body"),"ITEM","Invalid placement");
   const properties={};for(const k of ["color","material","pattern","cut","footwearStyle"])if(text(raw[k],120))properties[k]=text(raw[k],120);
   return {id:raw.id,type,category:asset?.category||"unknown",description:text(raw.description,200)||asset?.label_es||text(raw.type,80),status,condition,configuration,placement,...properties};
  }
  function withVisibility(s){
-  const worn=s.items.filter(i=>i.status==="worn"),has=(...types)=>worn.some(i=>types.includes(i.type)),hasCat=c=>worn.some(i=>i.category===c),closed=i=>["closed","normal"].includes(i.configuration);
+  const worn=s.items.filter(i=>i.status==="worn"),has=(...types)=>worn.some(i=>types.includes(i.type)),hasCat=c=>worn.some(i=>i.category===c),closed=i=>!["shirt","jacket","cardigan","coat","robe","vest"].includes(i.type)||!["open","unfastened"].includes(i.configuration);
   const closedUpper=worn.filter(i=>["tshirt","shirt","tank","top_generic","sweater","hoodie","dress","jumpsuit","nightgown","swimsuit"].includes(i.type)||(["jacket","cardigan","coat","robe"].includes(i.type)&&i.configuration==="closed")).filter(closed);
   const fullyCoverLower=has("trousers","shorts","skirt","dress","jumpsuit","nightgown","swimsuit","swim_bottom")||worn.some(i=>["robe","coat"].includes(i.type)&&i.configuration==="closed");
   for(const i of s.items){
@@ -72,17 +72,17 @@ function create(catalog,rules=defaultRules){
   const s=read(raw);check(s.initialized,"UNINITIALIZED","Initialize wardrobe first");check(Array.isArray(changes)&&changes.length>0&&changes.length<=40,"ACTION","Invalid change batch");
   for(const a of changes){check(record(a)&&typeof a.action==="string","ACTION","Invalid action");const action=a.action;
    if(action==="add"){check(s.items.length<80,"ITEM","Wardrobe full");const n=item(a.item);check(!s.items.some(x=>x.id===n.id),"ITEM","Duplicate item ID");s.items.push(n);log(s,action,n.id,n.description);continue;}
-   const i=s.items.find(x=>x.id===a.id);check(i,"UNKNOWN_ITEM","Unknown item ID");check(i.status!=="destroyed","DESTROYED","Destroyed item cannot change");
+   const i=s.items.find(x=>x.id===a.id);check(i,"UNKNOWN_ITEM","Unknown item ID");
    switch(action){
     case "wear":check(i.status==="removed","ACTION","Already worn");i.status="worn";i.placement="body";break;
     case "remove":check(i.status==="worn","ACTION","Not worn");i.status="removed";i.placement=text(a.placement,120)||"unknown";break;
     case "configure":check(configs.includes(a.configuration),"ACTION","Invalid configuration");i.configuration=a.configuration;break;
-    case "condition":check(conditions.includes(a.condition)&&a.condition!=="destroyed","ACTION","Invalid condition");i.condition=a.condition;break;
-    case "destroy":i.status="destroyed";i.condition="destroyed";i.placement=text(a.placement,120)||"unknown";break;
+    case "condition":check(conditions.includes(a.condition)||a.condition==="destroyed","ACTION","Invalid condition");i.condition=a.condition==="destroyed"?"damaged":a.condition;break;
+    case "destroy":i.status="removed";i.condition="damaged";i.placement=text(a.placement,120)||"unknown";break;
     case "move":check(i.status==="removed"&&text(a.placement,120),"ACTION","Only removed items can move");i.placement=a.placement;break;
     default:check(false,"ACTION","Unknown action");
    }
-   Object.assign(i,item(i));log(s,action,i.id,i.description);
+   Object.assign(i,item(i));log(s,action==="destroy"?"remove":action,i.id,i.description);
   }
   valid(s,context);s.revision++;return withVisibility(s);
  }
@@ -165,5 +165,5 @@ function create(catalog,rules=defaultRules){
  function wornDescription(raw){return read(raw).items.filter(i=>i.status==="worn").map(i=>({id:i.id,type:i.type,description:i.description,condition:i.condition,configuration:i.configuration,visibility:i.visibility,color:i.color,material:i.material,pattern:i.pattern,cut:i.cut}));}
  return Object.freeze({read,initialize,apply,issues,resolve,fromPreset,generate,generateDetailed,completePreset,historicalOptions,generateHistorical,validateMany,resetOutfit,wornDescription,commitInitial:(store,actor,token,items)=>commit(store,actor,token,(s,c)=>initialize(s,items,c)),commitReset:(store,actor,token,items)=>commit(store,actor,token,(s,c)=>resetOutfit(s,items,c)),commitChanges:(store,actor,token,changes)=>commit(store,actor,token,(s,c)=>apply(s,changes,c)),assets:()=>[...assets.values()].map(clone)});
 }
-return Object.freeze({VERSION,SCHEMA,create,empty,configs,conditions});
+return Object.freeze({VERSION,SCHEMA,create,empty,configs,conditions,statuses});
 });
