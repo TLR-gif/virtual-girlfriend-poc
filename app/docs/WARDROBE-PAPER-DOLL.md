@@ -47,3 +47,10 @@ Run `node --test app/tests/*.test.cjs`. Before changes 44 tests passed. New test
 | PD07 | Tested | Separate demo Game State, no production wiring |
 | PD08 | Partial | Automated continuity tested, real scene validation pending |
 | PD09 | Undecided | Developer-only for now |
+
+## Wardrobe Lab v0.2.0 — 2027-01-01
+
+- Load a local JSON file or paste an export. Supported: `vg-game-1` Game State, diagnostic `game` wrapper, report `snapshot` wrapper, individual profile, array of profiles, or player/characters collections. Select each actor independently or retain a dummy. Copy only name, adult age, gender, outfit and structured wardrobe; do not copy conversations or private profile fields. A profile-only exact catalog preset maps to an initial outfit; unmatched text or unknown legacy schema is explicitly marked unresolved. No automatic inference from free text.
+- The lab constructs a disposable Game State with internal actor IDs. Imported state and original file remain untouched. No localStorage, IndexedDB, uploads, AI calls, automatic persistence, or export button. Refresh/reset discards edits. JSON is shown for inspection. Select status, configuration, condition and placement; rejected changes restore controls. Conditions are symbolic CSS effects. Five new SVG variants show closed jacket/coat/cardigan/robe and open shirt; other configurations still appear as text.
+- For an offline/mobile-friendly distribution, download `app/tools/wardrobe-lab/wardrobe-lab-standalone.html` from this branch and open it as a local HTML document. All scripts, catalog and SVGs are embedded, CSP blocks all network requests. Regenerate with `python3 app/tools/wardrobe-lab/build-standalone.py`. The branch also contains modular HTML for HTTP serving. No production Pages branch/settings changed; GitHub file view is not a running web app.
+- 65 tests pass (44 existing + 21 Wardrobe/Paper Doll/Lab tests). Real-browser visual QA is still pending because Chromium binary unavailable in executor. WE07/PD06 improved; WE12/PD08 remain partial until visual testing on the user's actual devices. No changes to WE10/WE11/PD09.
