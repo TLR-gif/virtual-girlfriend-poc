@@ -1,0 +1,23 @@
+{
+  "name": "VG Perchance Remote POC",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "node",
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {}
+  },
+  "forwardPorts": [
+    6080
+  ],
+  "portsAttributes": {
+    "5901": {
+      "onAutoForward": "ignore"
+    },
+    "6080": {
+      "label": "Perchance desktop — PRIVATE",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "node --version && google-chrome --version"
+}
