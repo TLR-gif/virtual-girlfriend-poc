@@ -18,6 +18,7 @@ test("lab loads, applies a simulated turn, inspects state and runs independent c
  const physicalBefore=traits(get("actors").children[0]);assert.equal(physicalBefore.length,7);
  assert.ok(find(get("actors"),"Randomize physical traits"));
  const femaleCard=()=>get("actors").children[1];
+ find(femaleCard(),"Surface: character skin").onclick();assert.ok(find(femaleCard(),"Surface: neutral grey"));assert.deepEqual(JSON.parse(get("snapshot").textContent),initial);
  find(femaleCard(),"Preview base mannequin").onclick();
  assert.ok(find(femaleCard(),"Adult base mannequin · actual wardrobe unchanged"));
  assert.deepEqual(JSON.parse(get("snapshot").textContent),initial);

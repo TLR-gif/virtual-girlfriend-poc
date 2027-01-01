@@ -39,5 +39,7 @@ test("adult female mannequin renders all five logical chest profiles without bui
  assert.equal(P.layers({items:[],initialized:true},catalog,{gender:"female"}).garments.length,0);
  assert.equal(fs.readFileSync(path.join(__dirname,"../modules/paper-doll/assets/bodies/female.svg"),"utf8").trim(),P.bodySvg(a));
  assert.equal(P.headTransform("female","glasses").scale,"scale(0.79)");assert.deepEqual(P.headTransform("female","hat"),P.headTransform("female","mask"));
- assert.equal(P.headTransform("female","dress"),null);assert.equal(P.headTransform("male","glasses"),null);
+ assert.equal(P.headTransform("female","dress"),null);assert.deepEqual(P.headTransform("male","glasses"),P.headTransform("female","glasses"));
 });
+
+test("both adult mannequins use the same fixed pose and every garment has a new shaded vector on the shared rig",()=>{const assets=path.join(__dirname,"../modules/paper-doll/assets/garments");const variants=fs.readdirSync(assets).filter(f=>f.endsWith(".svg"));assert.equal(variants.length,47);for(const file of variants){const svg=fs.readFileSync(path.join(assets,file),"utf8");assert.match(svg,/viewBox="0 0 180 330"/);assert.match(svg,/linearGradient id="cloth"/);assert.doesNotMatch(svg,/<script|<image|<foreignObject/);}for(const gender of ["male","female"]){const a=P.normalizeAppearance({gender});const skin=P.bodySvg(a),gray=P.bodySvg(a,{neutral:true});assert.match(skin,/data-part="fixed-frontal-limbs"/);assert.match(skin,/clipPath id="body-outline"/);assert.notEqual(skin,gray);assert.match(gray,/#c8cbca/);assert.equal(P.layers({items:[],initialized:true},catalog,{gender}).garments.length,0);}});
