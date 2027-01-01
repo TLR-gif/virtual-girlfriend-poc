@@ -1,0 +1,9 @@
+{
+  "version": "0.4.0",
+  "provenance": "Original Character Studio 20261229-0351 initial wardrobe instructions; probabilities below are new tester defaults, not historical statistics.",
+  "underwear": {"casual":99,"work":100,"formal":99,"sport":99,"home":95,"sleep":85,"beach":99,"cold":99,"bath":0},
+  "bra": {"casual":95,"work":98,"formal":95,"sport":99,"home":65,"sleep":5,"beach":95,"cold":95,"bath":0},
+  "hosiery": {"sneakers":99,"boots":99,"shoes":95,"loafers":65,"heels":35,"sandals":2,"flip-flops":0,"slippers":35,"barefoot":10},
+  "tightsWithDress": 75,
+  "maxInitialGarments": 10
+}

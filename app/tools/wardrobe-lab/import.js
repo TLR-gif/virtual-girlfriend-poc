@@ -25,10 +25,10 @@ function candidates(input){
  return result;
 }
 function prepare(entry,engine,catalog){
- const profile=copy(entry.profile);let state=engine.empty?engine.empty():{schema:"vg-wardrobe-1",initialized:false,revision:0,items:[],history:[]},note="";
- if(entry.wardrobe!==undefined){try{state=engine.read(entry.wardrobe);if(state.initialized){note="Structured wardrobe copied; source unchanged.";return {profile,state,note};}}catch(e){note="Legacy wardrobe not imported: "+e.message+". ";}}
- const outfit=profile.outfit.trim();if(outfit){const matches=catalog.presets.filter(x=>x.outfit.trim().toLowerCase()===outfit.toLowerCase());const p=matches.find(x=>x.status!=="partial");if(p){state=engine.initialize({},engine.fromPreset(p));note+="Initial outfit mapped from catalog (not live wardrobe).";}else note+="Outfit text not mapped; initialize manually. No garments inferred.";}else note+="No recorded wardrobe; initialize manually or generate a demo outfit.";
- return {profile,state,note};
+ const profile=copy(entry.profile);let log;let state=engine.empty?engine.empty():{schema:"vg-wardrobe-1",initialized:false,revision:0,items:[],history:[]},note="";
+ if(entry.wardrobe!==undefined){try{state=engine.read(entry.wardrobe);if(state.initialized){note="Structured wardrobe copied; source unchanged.";return {profile,state,note,log};}}catch(e){note="Legacy wardrobe not imported: "+e.message+". ";}}
+ const outfit=profile.outfit.trim();if(outfit){const matches=catalog.presets.filter(x=>x.outfit.trim().toLowerCase()===outfit.toLowerCase());const p=matches.find(x=>x.status!=="partial");if(p){const run=engine.completePreset(p,{gender:profile.gender,rng:()=>0});state=engine.initialize({},run.items);log=run.log;note+="Initial outfit mapped from catalog and completed with default rules (not live wardrobe).";}else note+="Outfit text not mapped; initialize manually. No garments inferred.";}else note+="No recorded wardrobe; initialize manually or generate a demo outfit.";
+ return {profile,state,note,log};
 }
 return Object.freeze({candidates,prepare});
 });

@@ -61,3 +61,29 @@ Run `node --test app/tests/*.test.cjs`. Before changes 44 tests passed. New test
 - WE07 / PD06: always-visible written state per actor, grouped by worn/removed/destroyed; status, condition, configuration and placement explicitly labelled per item. Isolated SVG preview does not alter this state. Preset and generation selectors preserve their selection during redraws.
 - PD03 / PD04: original stylized adult fashion-mannequin SVG bases with softer proportions, simple face/hair and shaded surfaces; shared 180×330 anchors retained for all 42 garment types and 5 variants. Still schematic; individual fit, garment color and remaining configuration geometry are pending.
 - Automated suite: 66 passed; 49 SVG files parsed. Existing Game State, engine, game integrations and production files unchanged. Standalone HTML regenerated for isolated Pages tool; no persistence, AI, Perchance or live game connectivity.
+
+## Wardrobe Lab v0.4.0 — 2027-01-01
+
+Historical source recovered: `HTML.character-studio-image.v20261229-0351.txt`, initial wardrobe generation instructions (stable IDs; situation base authoritative; decompose into individual garments including implied hosiery/underwear; context/identity/preferences and known weather only; dress replaces main top/bottom; no outdoor coat in bedroom or swimwear outside water context; hidden garments remain worn; preserve garment details and actor isolation). The old code used an AI call. The new rules are deterministic conditional logic with injected RNG and a separate JSON config. Numerical odds in `app/data/wardrobe-rules.json` are newly agreed tester defaults, not historical measurements.
+
+- WE13 / PD11: item IDs shown in current summary, item cards and history; duplicate IDs and mutually exclusive worn slots/layers rejected (including on structured import). Separate identical garment types in inventory retain their separate identities. No two worn pairs of shoes. Optional color/material/pattern/cut attributes are preserved when supplied.
+- WE14–WE17: complete basic layers and footwear for initial outfits; context-based underwear/bra and shoe-dependent hosiery draws (heels/loafers/flip-flops recognized from historical source). Separate tights/socks permitted; swimwear suppresses inferred underwear/hosiery. Initial beach/bath/sleep and coat constraints checked; unusual transitions can be represented as warnings. Dress and lower garments, incompatible main tops, duplicate base swimwear and duplicate layers rejected. Explicit garment mappings are authoritative. Weather is not fabricated; cold context is selectable. The 10-garment cap is for generation, not ongoing inventory. Style/gender preference is deliberately basic, not a reconstruction of missing original trait scores.
+- WE19: 200 source situations, 1,918 alternatives preserved verbatim. Of 373 distinct strings, 301 have schematic mappings (1,608 occurrences); 72 distinct / 310 occurrences remain marked partial. Role/timing labels preserved; random selection excludes qualified options unless explicitly matched, and selecting a qualified option requires the operator to confirm suitability by applying it. Generic costumes, unspecified ensembles and fitting-only ambiguous swimwear need review, not invented garments. Former 85 presets are still available (82 applicable); completion adds implied layers. Historical context classification is a provisional interpretation of the named outfit, not the live scene/weather. Schematic types do not guarantee exact fabric, cut, or colors.
+- WE20: per-actor generation log with base/template or historical source, each D100 probability and decision, inferred base pieces, and compatibility checks. Imported structured wardrobes are not regenerated; exact profile-only mapped outfits are completed and logged.
+- PD10: derived visible / partially_visible / hidden / not_applicable; hidden clothes remain worn and individually inspectable; removed and destroyed are not rendered. This is coverage approximation, not pixel-exact physical occlusion. Layer order improved (sweater over shirt, coat over jacket, socks over tights).
+- PD12: New test outfit resets only selected actor's temporary inventory, Change outfit retains previous garments as removed and adds fresh IDs; rejected operations atomic. Core Game State API and persistence architecture unchanged.
+- WE18: seeded 10,000-outfit validation with totals, independent context counters, observed D100 rates and capped failure samples; additionally all mapped historical occurrences tested for both genders. 72 automated tests passed; the tests cover 44 original game tests, engine, import, lab wiring and SVG catalog. No live game integration or Perchance modification, no auto-saving. Published standalone copy only in main at tools/wardrobe-lab/index.html.
+
+### WE / PD register update
+| ID | Status |
+|---|---|
+| WE03 / PD02 | Partial: 1,608 historical occurrences mapped; 310 remain unresolved |
+| WE13 | Implemented and tested |
+| WE14 | Implemented for tester contexts; historical trait scoring still pending |
+| WE15 / WE16 | Implemented configurable probabilities |
+| WE17 | Implemented initial compatibility and transition validation; further visual/context review pending |
+| WE18 | Implemented seeded 10,000 outfit validation |
+| WE19 | Partial: schematic normalization; ambiguous source options preserved |
+| WE20 | Implemented generation trace |
+| PD10 / PD11 / PD12 | Implemented and tested in sandbox |
+| WE10 / WE11 / WE12 / PD08 / PD09 | Live integration, runtime persistence, device QA and developer-only placement remain pending |
