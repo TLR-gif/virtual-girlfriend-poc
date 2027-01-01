@@ -1,0 +1,600 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wardrobe Lab · VG</title><style>.pd-stage{position:relative;aspect-ratio:180/330;width:min(100%,210px);margin:0 auto;background:radial-gradient(ellipse at center,#36354c,#222334 75%);border:1px solid #49465d;border-radius:14px;overflow:hidden}.pd-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.pd-summary{text-align:center;color:#b9b7c8;font-size:.8rem;margin:.5rem 0}.pd-warning{color:#ffd394;font-size:.85rem}
+</style><style>:root{color-scheme:dark;font:15px system-ui,sans-serif;background:#191925;color:#eeeaf4;--border:#49425b;--accent:#f58ba1}*{box-sizing:border-box}body{margin:0}main{max-width:1220px;margin:auto;padding:clamp(12px,3vw,32px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}h1{font-size:clamp(24px,4vw,36px);margin:0}h2{font-size:18px;margin:0 0 12px}p{margin:5px 0}header p,.muted{color:#b5aec6;font-size:13px}.actors,.workspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel,.actor-card{background:#242335;border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;min-width:0}.actor-header{display:flex;justify-content:space-between;align-items:center;gap:10px}.actor-content{display:grid;grid-template-columns:minmax(100px,0.8fr) minmax(0,1.2fr);gap:12px}.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.toolbar>*{flex:1;min-width:100px}button,select,input,textarea{font:inherit;color:inherit;background:#302d43;border:1px solid #625972;border-radius:8px;padding:8px;max-width:100%}button{cursor:pointer}button:hover,button:focus-visible{border-color:var(--accent)}button.primary,#apply,#selftest{background:#883e5c;border-color:#dc8299}label{display:block;color:#c9c2d5;font-size:13px;margin:8px 0 4px}textarea,pre{width:100%;font:12px ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{max-height:400px;overflow:auto;background:#1a1928;padding:10px;border-radius:8px}#status{padding:10px 12px;border-radius:8px;background:#302c43;margin:12px 0;color:#d9d4e5}#status.error{color:#ffb5ad}.item{border-bottom:1px solid var(--border);padding:8px 0}.item strong{display:block}.item small{color:#b9b3ca}.item .toolbar button,.item select{font-size:12px;min-width:60px}.warn{color:#ffcc91;font-size:12px}.history{font-size:12px;color:#b9b3ca;max-height:135px;overflow:auto}@media(max-width:850px){.actors,.workspace{grid-template-columns:1fr}}@media(max-width:390px){.actor-content{grid-template-columns:1fr}.pd-stage{width:140px}}
+.notice{background:#263e36;border:1px solid #47705d;border-radius:10px;padding:12px;color:#d0f0dd;margin-bottom:12px}.workspace select{width:100%}.workspace{margin:8px 0}.pd-layer[data-condition="wet"]{filter:brightness(.72) saturate(1.3)}.pd-layer[data-condition="dirty"]{filter:sepia(.55) brightness(.77)}.pd-layer[data-condition="damaged"]{opacity:.68}
+</style><script>globalThis.VGLabCatalog={"version": "0.1.0-draft", "purpose": "Read-only visual catalog; not a wardrobe engine or authoritative game-state schema.", "sources": [{"file": "HTML.AI-DATING-APP.v2.0.3-UNIFIED-THEME.txt", "lines": "1215,1244", "role": "current profile presets / free-text outfit"}, {"file": "LISTS.character-studio-image.v20261229-0351.txt", "lines": "13–93", "role": "75 image studio presets"}, {"file": "VG-Game-State-v0.1.0.zip", "role": "wardrobe indexed by actor; item schema not yet fixed"}, {"file": "situation_wardrobe_options.txt", "role": "supplementary reference; production connection unverified"}], "viewBox": [0, 0, 180, 330], "assets": [{"id": "shoes", "label_es": "Zapatos", "category": "footwear", "z": 80, "aliases": ["shoe", "shoes", "loafers", "flats", "formal shoes", "dance shoes", "heels", "pumps"], "asset": "assets/garments/shoes.svg"}, {"id": "sneakers", "label_es": "Zapatillas", "category": "footwear", "z": 80, "aliases": ["sneaker", "sneakers", "trainer", "trainers"], "asset": "assets/garments/sneakers.svg"}, {"id": "boots", "label_es": "Botas", "category": "footwear", "z": 80, "aliases": ["boot", "boots", "ankle boots", "work boots", "winter boots"], "asset": "assets/garments/boots.svg"}, {"id": "sandals", "label_es": "Sandalias", "category": "footwear", "z": 80, "aliases": ["sandal", "sandals", "flip-flops"], "asset": "assets/garments/sandals.svg"}, {"id": "slippers", "label_es": "Zapatillas de casa", "category": "footwear", "z": 80, "aliases": ["slipper", "slippers"], "asset": "assets/garments/slippers.svg"}, {"id": "socks", "label_es": "Calcetines", "category": "hosiery", "z": 15, "aliases": ["sock", "socks"], "asset": "assets/garments/socks.svg"}, {"id": "tights", "label_es": "Medias/pantis", "category": "hosiery", "z": 15, "aliases": ["tights", "stockings", "pantyhose"], "asset": "assets/garments/tights.svg"}, {"id": "briefs", "label_es": "Ropa interior inferior", "category": "underwear_bottom", "z": 20, "aliases": ["briefs", "underpants", "panties", "knickers"], "asset": "assets/garments/briefs.svg"}, {"id": "boxers", "label_es": "Bóxer", "category": "underwear_bottom", "z": 20, "aliases": ["boxers", "boxer briefs"], "asset": "assets/garments/boxers.svg"}, {"id": "bra", "label_es": "Sujetador", "category": "underwear_top", "z": 21, "aliases": ["bra", "sports bra"], "asset": "assets/garments/bra.svg"}, {"id": "trousers", "label_es": "Pantalón largo", "category": "bottom", "z": 40, "aliases": ["trousers", "pants", "jeans", "chinos", "joggers", "leggings"], "asset": "assets/garments/trousers.svg"}, {"id": "shorts", "label_es": "Pantalón corto", "category": "bottom", "z": 40, "aliases": ["shorts", "training shorts"], "asset": "assets/garments/shorts.svg"}, {"id": "skirt", "label_es": "Falda", "category": "bottom", "z": 40, "aliases": ["skirt", "sarong"], "asset": "assets/garments/skirt.svg"}, {"id": "swim_bottom", "label_es": "Bañador inferior", "category": "bottom", "z": 40, "aliases": ["swim trunks", "swim briefs", "swim shorts", "board shorts", "swim bottoms"], "asset": "assets/garments/swim_bottom.svg"}, {"id": "tshirt", "label_es": "Camiseta", "category": "top", "z": 45, "aliases": ["t-shirt", "tee", "henley", "polo"], "asset": "assets/garments/tshirt.svg"}, {"id": "shirt", "label_es": "Camisa/blusa", "category": "top", "z": 45, "aliases": ["shirt", "blouse", "dress shirt", "oxford shirt", "button-up shirt", "button-down shirt"], "asset": "assets/garments/shirt.svg"}, {"id": "tank", "label_es": "Top sin mangas", "category": "top", "z": 45, "aliases": ["tank", "camisole", "tank top"], "asset": "assets/garments/tank.svg"}, {"id": "sweater", "label_es": "Jersey", "category": "top", "z": 45, "aliases": ["sweater", "turtleneck", "sweatshirt", "mock-neck sweater"], "asset": "assets/garments/sweater.svg"}, {"id": "hoodie", "label_es": "Sudadera con capucha", "category": "top", "z": 45, "aliases": ["hoodie"], "asset": "assets/garments/hoodie.svg"}, {"id": "swim_top", "label_es": "Parte superior de baño", "category": "top", "z": 45, "aliases": ["bikini top", "tankini top", "rash guard"], "asset": "assets/garments/swim_top.svg"}, {"id": "dress", "label_es": "Vestido", "category": "one_piece", "z": 50, "aliases": ["dress", "sundress", "evening gown", "cocktail dress", "shirt dress", "slip dress"], "asset": "assets/garments/dress.svg"}, {"id": "jumpsuit", "label_es": "Mono", "category": "one_piece", "z": 50, "aliases": ["jumpsuit", "overalls", "leotard"], "asset": "assets/garments/jumpsuit.svg"}, {"id": "swimsuit", "label_es": "Bañador completo", "category": "one_piece", "z": 50, "aliases": ["one-piece swimsuit", "swimsuit"], "asset": "assets/garments/swimsuit.svg"}, {"id": "nightgown", "label_es": "Camisón", "category": "one_piece", "z": 50, "aliases": ["nightshirt", "nightgown"], "asset": "assets/garments/nightgown.svg"}, {"id": "jacket", "label_es": "Chaqueta/americana", "category": "outerwear", "z": 60, "aliases": ["jacket", "blazer", "bomber jacket", "overshirt"], "asset": "assets/garments/jacket.svg"}, {"id": "cardigan", "label_es": "Cárdigan", "category": "outerwear", "z": 60, "aliases": ["cardigan"], "asset": "assets/garments/cardigan.svg"}, {"id": "coat", "label_es": "Abrigo/gabardina", "category": "outerwear", "z": 60, "aliases": ["coat", "overcoat", "trench coat", "parka"], "asset": "assets/garments/coat.svg"}, {"id": "vest", "label_es": "Chaleco", "category": "outerwear", "z": 60, "aliases": ["vest", "waistcoat"], "asset": "assets/garments/vest.svg"}, {"id": "robe", "label_es": "Bata/albornoz", "category": "outerwear", "z": 60, "aliases": ["robe", "bathrobe", "dressing gown"], "asset": "assets/garments/robe.svg"}, {"id": "shawl", "label_es": "Chal", "category": "outerwear", "z": 60, "aliases": ["shawl"], "asset": "assets/garments/shawl.svg"}, {"id": "glasses", "label_es": "Gafas", "category": "accessories", "z": 90, "aliases": ["glasses", "sunglasses", "goggles"], "asset": "assets/garments/glasses.svg"}, {"id": "hat", "label_es": "Sombrero/gorra", "category": "accessories", "z": 90, "aliases": ["hat", "cap", "helmet"], "asset": "assets/garments/hat.svg"}, {"id": "scarf", "label_es": "Bufanda", "category": "accessories", "z": 90, "aliases": ["scarf"], "asset": "assets/garments/scarf.svg"}, {"id": "belt", "label_es": "Cinturón", "category": "accessories", "z": 90, "aliases": ["belt"], "asset": "assets/garments/belt.svg"}, {"id": "tie", "label_es": "Corbata/pajarita", "category": "accessories", "z": 90, "aliases": ["tie", "bow tie"], "asset": "assets/garments/tie.svg"}, {"id": "jewelry", "label_es": "Joyería", "category": "accessories", "z": 90, "aliases": ["jewellery", "jewelry", "necklace", "earrings", "bracelet"], "asset": "assets/garments/jewelry.svg"}, {"id": "gloves", "label_es": "Guantes", "category": "accessories", "z": 90, "aliases": ["gloves"], "asset": "assets/garments/gloves.svg"}, {"id": "mask", "label_es": "Máscara", "category": "accessories", "z": 90, "aliases": ["mask"], "asset": "assets/garments/mask.svg"}, {"id": "pocket_square", "label_es": "Pañuelo de bolsillo", "category": "accessories", "z": 90, "aliases": ["pocket square"], "asset": "assets/garments/pocket_square.svg"}, {"id": "apron", "label_es": "Delantal", "category": "accessories", "z": 90, "aliases": ["apron"], "asset": "assets/garments/apron.svg"}, {"id": "towel", "label_es": "Toalla envolvente", "category": "other", "z": 55, "aliases": ["wrapped bath towel", "wrapped towel", "bath towel"], "asset": "assets/garments/towel.svg"}, {"id": "top_generic", "label_es": "Top (tipo no precisado)", "category": "top", "z": 45, "aliases": ["top", "sports top"], "asset": "assets/garments/top_generic.svg"}], "composites": {"suit": ["jacket", "trousers"], "three-piece suit": ["jacket", "vest", "trousers"], "tuxedo": ["jacket", "trousers"], "bikini": ["swim_top", "swim_bottom"], "tankini": ["swim_top", "swim_bottom"], "tracksuit": ["jacket", "trousers"], "pyjamas": ["shirt", "trousers"]}, "presets": [{"source": "main_app", "outfit": "Casual T-shirt and jeans", "asset_ids": ["tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "main_app", "outfit": "Button-up shirt and chinos", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "main_app", "outfit": "Knit sweater and tailored trousers", "asset_ids": ["sweater", "trousers"], "status": "mapped_explicit"}, {"source": "main_app", "outfit": "Denim jacket over a plain top and jeans", "asset_ids": ["jacket", "top_generic", "trousers"], "status": "mapped_explicit"}, {"source": "main_app", "outfit": "Cardigan and tailored trousers", "asset_ids": ["cardigan", "trousers"], "status": "mapped_explicit"}, {"source": "main_app", "outfit": "Relaxed linen shirt and trousers", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "main_app", "outfit": "Sporty sweatshirt and joggers", "asset_ids": ["sweater", "trousers"], "status": "mapped_explicit"}, {"source": "main_app", "outfit": "Smart blazer with a shirt and trousers", "asset_ids": ["jacket", "shirt", "trousers"], "status": "mapped_explicit"}, {"source": "main_app", "outfit": "Cozy hoodie and jeans", "asset_ids": ["hoodie", "trousers"], "status": "mapped_explicit"}, {"source": "main_app", "outfit": "Simple casual outfit with neutral layers", "asset_ids": [], "status": "partial"}, {"source": "randomOutfits", "outfit": "elegant black dress", "asset_ids": ["dress"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "cream knit sweater and dark denim jeans", "asset_ids": ["sweater", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "tailored charcoal trousers and a crisp white shirt", "asset_ids": ["trousers", "shirt"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "black leather jacket over a white tee with slim jeans", "asset_ids": ["jacket", "tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "olive linen shirt and beige chinos", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "charcoal wool coat over a smart casual outfit", "asset_ids": ["coat"], "status": "partial"}, {"source": "randomOutfits", "outfit": "navy cardigan over a striped shirt with tailored trousers", "asset_ids": ["cardigan", "shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "light blue oxford shirt with rolled sleeves and khaki pants", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "dark turtleneck and wide-leg wool trousers", "asset_ids": ["sweater", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "camel trench coat with a simple scarf and dark jeans", "asset_ids": ["coat", "scarf", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "rust corduroy jacket over an off-white shirt", "asset_ids": ["jacket", "shirt"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "sleek monochromatic grey ensemble", "asset_ids": [], "status": "partial"}, {"source": "randomOutfits", "outfit": "burgundy velvet blazer with black trousers", "asset_ids": ["jacket", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "white cotton shirt loosely tucked into brown leather trousers", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "soft cashmere sweater and pleated trousers", "asset_ids": ["sweater", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "forest green shirt with warm brown corduroy pants", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "black tailored vest over a crisp shirt with dark trousers", "asset_ids": ["vest", "shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "linen summer shirt and relaxed beige trousers", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "leather bomber jacket over a dark henley and jeans", "asset_ids": ["jacket", "tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "plaid overshirt with a plain tee and straight-leg jeans", "asset_ids": ["jacket", "tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "champagne silk shirt and tailored black trousers", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "quilted jacket over a fine-knit sweater and dark pants", "asset_ids": ["jacket", "sweater", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "minimalist black turtleneck and tailored dinner trousers", "asset_ids": ["sweater", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "denim jacket over a simple white blouse with dark jeans", "asset_ids": ["jacket", "shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomOutfits", "outfit": "rolled-sleeve linen shirt and linen trousers", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "elegant black dress", "asset_ids": ["dress"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "ivory silk blouse and tailored charcoal trousers", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "fitted burgundy velvet dress with a modest neckline", "asset_ids": ["dress"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "soft cashmere cardigan and pleated midi skirt", "asset_ids": ["cardigan", "skirt"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "forest green wrap dress with ankle boots", "asset_ids": ["dress", "boots"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "striped Breton top and high-waisted trousers", "asset_ids": ["top_generic", "trousers"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "champagne satin slip dress with a light shawl", "asset_ids": ["dress", "shawl"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "white cotton shirt tucked into a brown leather skirt", "asset_ids": ["shirt", "skirt"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "emerald satin blouse and black pencil skirt", "asset_ids": ["shirt", "skirt"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "bohemian floral maxi dress", "asset_ids": ["dress"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "black cocktail dress with delicate silver jewellery", "asset_ids": ["dress", "jewelry"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "cobalt blue sheath dress with a thin belt", "asset_ids": ["dress", "belt"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "warm wool sweater and tartan skirt", "asset_ids": ["sweater", "skirt"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "cream blouse and a flowing A-line skirt", "asset_ids": ["shirt", "skirt"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "dark velvet off-shoulder evening gown", "asset_ids": ["dress"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "tailored blazer and matching high-waisted shorts", "asset_ids": ["jacket", "shorts"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "lilac sundress with a light denim jacket", "asset_ids": ["dress", "jacket"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "black ribbed knit dress with a leather belt", "asset_ids": ["dress", "belt"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "white linen shirt dress with rolled sleeves", "asset_ids": ["dress"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "sage green blouse and wide-leg cream trousers", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "satin camisole under a structured blazer with tailored pants", "asset_ids": ["tank", "jacket", "trousers"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "vintage-inspired tea dress with a thin waist belt", "asset_ids": ["dress", "belt"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "deep red evening dress with a subtle shimmer", "asset_ids": ["dress"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "cropped knit cardigan over a silk top and pleated skirt", "asset_ids": ["cardigan", "top_generic", "skirt"], "status": "mapped_explicit"}, {"source": "randomFemaleOutfits", "outfit": "crisp white shirt and a pleated tennis skirt", "asset_ids": ["shirt", "skirt"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "tailored navy suit with a crisp white shirt", "asset_ids": ["jacket", "trousers", "shirt"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "charcoal three-piece suit with a silk tie", "asset_ids": ["jacket", "vest", "trousers", "tie"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "black leather jacket over a white tee and slim jeans", "asset_ids": ["jacket", "tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "light blue oxford shirt and rolled chinos", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "dark grey wool overcoat over a tailored suit", "asset_ids": ["coat", "jacket", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "white linen shirt and relaxed beige trousers", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "navy blazer over a fine knit polo and tailored pants", "asset_ids": ["jacket", "tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "olive field jacket with a plain tee and dark jeans", "asset_ids": ["jacket", "tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "tuxedo with a black bow tie and polished shoes", "asset_ids": ["jacket", "trousers", "tie", "shoes"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "brown tweed jacket with a cream shirt and corduroy trousers", "asset_ids": ["jacket", "shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "fitted black shirt with dark tailored trousers", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "checkered flannel shirt over a white tee and jeans", "asset_ids": ["shirt", "tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "cream cable-knit sweater and charcoal wool trousers", "asset_ids": ["sweater", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "casual bomber jacket, grey henley and straight jeans", "asset_ids": ["jacket", "tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "crisp white dress shirt with rolled sleeves and navy chinos", "asset_ids": ["shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "slim dark suit with a burgundy tie and pocket square", "asset_ids": ["jacket", "trousers", "tie", "pocket_square"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "sage knit polo and tailored stone-coloured trousers", "asset_ids": ["tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "rugged denim jacket over a dark shirt and work boots", "asset_ids": ["jacket", "shirt", "boots"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "burgundy cashmere sweater over a collared shirt", "asset_ids": ["sweater", "shirt"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "tailored grey waistcoat with a white shirt and dark trousers", "asset_ids": ["vest", "shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "black mock-neck sweater and slim black trousers", "asset_ids": ["sweater", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "camel suede jacket over a cream tee and dark denim", "asset_ids": ["jacket", "tshirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "short-sleeve linen shirt and tailored shorts", "asset_ids": ["shirt", "shorts"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "patterned knit cardigan over a white shirt and chinos", "asset_ids": ["cardigan", "shirt", "trousers"], "status": "mapped_explicit"}, {"source": "randomMaleOutfits", "outfit": "classic trench coat over a smart casual shirt and trousers", "asset_ids": ["coat", "shirt", "trousers"], "status": "mapped_explicit"}], "policy": {"unknown": "Show original label and unmapped status; never infer absent items or treat unknown as removed.", "removed": "Only authoritative worn=false marks an item removed.", "empty": "An empty or absent wardrobe is uninitialized unless explicitly marked complete by the future wardrobe engine.", "layering": "Render sorted by z then supplied layer order; report collisions rather than modifying state.", "aliases": "Exact normalized garment-type matches only; do not use substring matching on narrative text.", "base": "Neutral stylized adult mannequin, no anatomical details; same coordinates for all layers.", "display": "SVG IDs identify generic silhouettes, not distinct materials, colours, or cuts. Generic tops remain generic."}};globalThis.VGLabAssets={"assets/bodies/female.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cellipse cx=\"90\" cy=\"35\" rx=\"20\" ry=\"25\" fill=\"#c5c8d0\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003crect x=\"80\" y=\"54\" width=\"20\" height=\"14\" rx=\"3\" fill=\"#c5c8d0\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003cpath d=\"M77 63 Q62 65 58 79 L47 149 Q42 164 49 165 Q56 166 59 151 L70 104 L75 132 Q66 151 68 171 L74 220 L77 295 H88 L90 187 L93 295 H104 L108 220 L112 171 Q114 151 105 132 L110 104 L121 151 Q124 166 131 165 Q138 164 133 149 L122 79 Q118 65 103 63Z\" fill=\"#c5c8d0\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M77 291 H88 V305 H67 Q65 298 77 291Z M93 291 H104 Q117 298 113 305 H93Z\" fill=\"#c5c8d0\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M90 73 V136\" fill=\"none\" stroke=\"#a4a8b4\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/bodies/male.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cellipse cx=\"90\" cy=\"35\" rx=\"20\" ry=\"25\" fill=\"#c5c8d0\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003crect x=\"80\" y=\"54\" width=\"20\" height=\"14\" rx=\"3\" fill=\"#c5c8d0\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003cpath d=\"M77 63 L58 69 L49 91 L42 149 Q38 165 49 165 L60 151 L70 104 L70 169 L74 220 L77 295 H88 L90 187 L93 295 H104 L108 220 L110 169 L110 104 L120 151 L131 165 Q142 165 138 149 L131 91 L122 69 L103 63Z\" fill=\"#c5c8d0\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M77 291 H88 V305 H67 Q65 298 77 291Z M93 291 H104 Q117 298 113 305 H93Z\" fill=\"#c5c8d0\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M90 73 V136\" fill=\"none\" stroke=\"#a4a8b4\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/briefs.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M69 145 H111 L108 165 L90 177 L72 165Z\" fill=\"#ae93bc\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/sneakers.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M76 291 H88 L90 307 H65 Q62 299 76 291Z M93 291 H105 Q118 299 116 307 H92Z\" fill=\"#e6e9ee\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M68 300 H87 M94 300 H113\" fill=\"none\" stroke=\"#607a91\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/jacket.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L59 72 L46 151 L59 155 L72 103 L69 153 H88 V82Z M102 64 L121 72 L134 151 L121 155 L108 103 L111 153 H92 V82Z\" fill=\"#4e586d\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M78 65 L69 82 L88 111 M102 65 L111 82 L92 111\" fill=\"none\" stroke=\"#8b98b0\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/tights.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M68 143 H112 L114 176 L107 294 H93 L90 188 L87 294 H73 L66 176Z\" fill=\"#83899c\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/mask.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M69 29 Q90 36 111 29 L109 45 Q101 49 90 41 Q79 49 71 45Z\" fill=\"#826b9b\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/scarf.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M72 59 Q90 68 108 59 L113 73 L102 78 L108 119 H97 L91 78 Q80 79 67 72Z\" fill=\"#cc8656\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/bra.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M75 75 L80 91 Q90 86 100 91 L105 75 L110 76 L110 107 Q100 113 90 106 Q80 113 70 107 L70 76Z\" fill=\"#ae93bc\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/coat-closed.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L59 72 L46 151 L59 155 L72 103 L63 218 H88 V82Z M102 64 L121 72 L134 151 L121 155 L108 103 L117 218 H92 V82Z\" fill=\"#90775b\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M78 64 L90 82 L102 64 L107 218 H73Z\" fill=\"#90775b\" stroke=\"#353d4b\" stroke-width=\"1.5\"/>\u003cpath d=\"M90 82 V218\" stroke=\"#353d4b\" fill=\"none\"/>\u003c/svg>\n", "assets/garments/glasses.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003crect x=\"70\" y=\"30\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#b2d8e6\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003crect x=\"92\" y=\"30\" width=\"18\" height=\"12\" rx=\"3\" fill=\"#b2d8e6\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003cpath d=\"M88 35 H92\" fill=\"none\" stroke=\"#353d4b\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/tie.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M86 76 H94 L97 85 L94 92 L99 132 L90 141 L81 132 L86 92 L83 85Z\" fill=\"#8a4464\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/slippers.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M76 291 H88 L90 307 H65 Q62 299 76 291Z M93 291 H105 Q118 299 116 307 H92Z\" fill=\"#ac8ca4\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/hoodie.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 Q90 75 102 64 L121 73 L134 151 L121 154 L109 99 L107 143 H73 L71 99 L59 154 L46 151 L59 73Z\" fill=\"#8a85bc\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M75 66 Q66 47 90 47 Q114 47 105 66 L90 79Z\" fill=\"#8a85bc\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M84 79 V105 M96 79 V105\" fill=\"none\" stroke=\"#353d4b\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/shirt.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 Q90 75 102 64 L121 73 L134 151 L121 154 L109 99 L107 143 H73 L71 99 L59 154 L46 151 L59 73Z\" fill=\"#e3e5e9\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M78 65 L72 80 L90 76 L108 80 L102 65 M90 76 V143\" fill=\"none\" stroke=\"#353d4b\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/robe.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L59 72 L46 151 L59 155 L72 103 L63 218 H88 V82Z M102 64 L121 72 L134 151 L121 155 L108 103 L117 218 H92 V82Z\" fill=\"#b7b1cb\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003crect x=\"64\" y=\"135\" width=\"52\" height=\"8\" rx=\"3\" fill=\"#8982a4\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003c/svg>\n", "assets/garments/cardigan-closed.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L59 72 L46 151 L59 155 L72 103 L69 153 H88 V82Z M102 64 L121 72 L134 151 L121 155 L108 103 L111 153 H92 V82Z\" fill=\"#b49069\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M78 64 L90 82 L102 64 L107 153 H73Z\" fill=\"#b49069\" stroke=\"#353d4b\" stroke-width=\"1.5\"/>\u003cpath d=\"M90 82 V153\" stroke=\"#353d4b\" fill=\"none\"/>\u003c/svg>\n", "assets/garments/swimsuit.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L84 85 L96 85 L102 64 L112 69 L108 112 L113 149 L108 165 L90 177 L72 165 L67 149 L72 112 L68 69Z\" fill=\"#3b9faa\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/trousers.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M68 143 H112 L114 176 L107 294 H93 L90 188 L87 294 H73 L66 176Z\" fill=\"#58789b\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M90 148 V181 M72 151 L81 162 M108 151 L99 162\" fill=\"none\" stroke=\"#a4b8cb\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/jacket-closed.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L59 72 L46 151 L59 155 L72 103 L69 153 H88 V82Z M102 64 L121 72 L134 151 L121 155 L108 103 L111 153 H92 V82Z\" fill=\"#4e586d\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M78 65 L69 82 L88 111 M102 65 L111 82 L92 111\" fill=\"none\" stroke=\"#8b98b0\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003cpath d=\"M78 64 L90 82 L102 64 L107 153 H73Z\" fill=\"#4e586d\" stroke=\"#353d4b\" stroke-width=\"1.5\"/>\u003cpath d=\"M90 82 V153\" stroke=\"#353d4b\" fill=\"none\"/>\u003c/svg>\n", "assets/garments/shawl.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M62 64 Q90 75 118 64 L127 99 L105 119 L90 84 L75 119 L53 99Z\" fill=\"#c6a69a\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/top_generic.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 Q90 77 102 64 L121 73 L130 104 L113 109 L109 96 L107 143 H73 L71 96 L67 109 L50 104 L59 73Z\" fill=\"#d5a5bf\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/robe-closed.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L59 72 L46 151 L59 155 L72 103 L63 218 H88 V82Z M102 64 L121 72 L134 151 L121 155 L108 103 L117 218 H92 V82Z\" fill=\"#b7b1cb\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003crect x=\"64\" y=\"135\" width=\"52\" height=\"8\" rx=\"3\" fill=\"#8982a4\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003cpath d=\"M78 64 L90 82 L102 64 L107 218 H73Z\" fill=\"#b7b1cb\" stroke=\"#353d4b\" stroke-width=\"1.5\"/>\u003cpath d=\"M90 82 V218\" stroke=\"#353d4b\" fill=\"none\"/>\u003c/svg>\n", "assets/garments/jewelry.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 65 Q90 91 102 65\" fill=\"none\" stroke=\"#c9a158\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003cellipse cx=\"90\" cy=\"80\" rx=\"3\" ry=\"3\" fill=\"#d9b866\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003c/svg>\n", "assets/garments/swim_bottom.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M68 143 H112 L114 176 L110 207 H93 L90 180 L87 207 H70 L66 176Z\" fill=\"#3b9faa\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M69 151 H111\" fill=\"none\" stroke=\"#d0f0ef\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/vest.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 65 L90 88 L102 65 L113 72 L108 144 H72 L67 72Z\" fill=\"#595b78\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M90 88 V144\" fill=\"none\" stroke=\"#353d4b\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/gloves.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M47 140 L59 143 L57 160 Q54 168 48 165 L43 158Z M121 143 L133 140 L137 158 Q132 168 125 165Z\" fill=\"#675266\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/shoes.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M76 291 H88 L90 307 H65 Q62 299 76 291Z M93 291 H105 Q118 299 116 307 H92Z\" fill=\"#414857\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/sandals.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M76 291 H88 L90 307 H65 Q62 299 76 291Z M93 291 H105 Q118 299 116 307 H92Z\" fill=\"#d4ab80\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M70 297 H87 M94 297 H112\" fill=\"none\" stroke=\"#704534\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/cardigan.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L59 72 L46 151 L59 155 L72 103 L69 153 H88 V82Z M102 64 L121 72 L134 151 L121 155 L108 103 L111 153 H92 V82Z\" fill=\"#b49069\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/nightgown.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L90 77 L102 64 L115 74 L110 112 L103 132 L126 222 Q90 228 54 222 L77 132 L70 112 L65 74Z\" fill=\"#b9a2c9\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/pocket_square.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M103 89 L108 84 L112 90 L112 96 H103Z\" fill=\"#f1e4cd\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/boots.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M73 253 H89 L90 307 H65 Q62 299 76 291Z M92 253 H108 L105 291 Q118 299 116 307 H92Z\" fill=\"#765343\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/skirt.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M69 143 H111 L129 221 Q90 229 51 221Z\" fill=\"#a4799e\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/towel.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M68 91 H112 L120 212 H60Z\" fill=\"#c5bcdc\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M105 91 L95 212\" fill=\"none\" stroke=\"#8d86a3\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/shirt-open.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L59 73 L46 151 L59 154 L71 99 L73 143 H87 V80Z M102 64 L121 73 L134 151 L121 154 L109 99 L107 143 H93 V80Z\" fill=\"#e3e5e9\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M78 65 L72 80 L87 85 M102 65 L108 80 L93 85\" fill=\"none\" stroke=\"#353d4b\" stroke-width=\"1.3\"/>\u003c/svg>\n", "assets/garments/jumpsuit.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M68 143 H112 L114 176 L107 294 H93 L90 188 L87 294 H73 L66 176Z\" fill=\"#837bad\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M78 64 L83 82 Q90 90 97 82 L102 64 L112 69 L108 143 H72 L68 69Z\" fill=\"#837bad\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/dress.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L90 77 L102 64 L115 74 L110 112 L103 132 L126 222 Q90 228 54 222 L77 132 L70 112 L65 74Z\" fill=\"#b66f89\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/belt.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003crect x=\"68\" y=\"141\" width=\"44\" height=\"7\" rx=\"3\" fill=\"#59453c\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003crect x=\"86\" y=\"140\" width=\"8\" height=\"9\" rx=\"3\" fill=\"#d3b27a\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003c/svg>\n", "assets/garments/hat.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M66 31 L70 12 Q90 4 110 12 L114 31 L127 34 H53Z\" fill=\"#657895\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/swim_top.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M75 75 L80 91 Q90 86 100 91 L105 75 L110 76 L110 107 Q100 113 90 106 Q80 113 70 107 L70 76Z\" fill=\"#3b9faa\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/tank.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L83 82 Q90 90 97 82 L102 64 L112 69 L108 143 H72 L68 69Z\" fill=\"#e3ac72\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/coat.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 L59 72 L46 151 L59 155 L72 103 L63 218 H88 V82Z M102 64 L121 72 L134 151 L121 155 L108 103 L117 218 H92 V82Z\" fill=\"#90775b\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/tshirt.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 Q90 77 102 64 L121 73 L130 104 L113 109 L109 96 L107 143 H73 L71 96 L67 109 L50 104 L59 73Z\" fill=\"#a8c3a9\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/shorts.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M68 143 H112 L114 176 L110 207 H93 L90 180 L87 207 H70 L66 176Z\" fill=\"#5e8d92\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/sweater.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M78 64 Q90 75 102 64 L121 73 L134 151 L121 154 L109 99 L107 143 H73 L71 99 L59 154 L46 151 L59 73Z\" fill=\"#627a9a\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003cpath d=\"M74 135 H106\" fill=\"none\" stroke=\"#b7c8dc\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/boxers.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M68 145 H112 L113 180 H93 L90 167 L87 180 H67Z\" fill=\"#ae93bc\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n", "assets/garments/apron.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M80 71 H100 L104 111 L119 213 H61 L76 111Z\" fill=\"#778e87\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003crect x=\"78\" y=\"155\" width=\"24\" height=\"17\" rx=\"3\" fill=\"#a6bbb4\" stroke=\"#353d4b\" stroke-width=\"1.2\"/>\u003c/svg>\n", "assets/garments/socks.svg": "\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 180 330\">\u003cpath d=\"M75 270 H88 V305 H68 V299 L77 291Z M93 270 H106 L105 291 L114 299 V305 H93Z\" fill=\"#e9edf0\" stroke=\"#353d4b\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\u003c/svg>\n"};globalThis.VGLabAssetResolver=(path)=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(globalThis.VGLabAssets[path]||"");</script></head><body><main>
+<header><div><h1>Wardrobe Lab</h1><p>Virtual Girlfriend APP · Development sandbox · v0.2.0</p></div><button id="reset">Reset to dummy characters</button></header>
+<p class="notice">Temporary sandbox only. No AI, no connection to the live game, no automatic saving. Imported JSON stays in this tab.</p>
+<div id="status" role="status" aria-live="polite">Loading catalog…</div>
+<section class="panel"><h2>Load existing characters</h2><label for="import-file">Local profile or Game State JSON file</label><input id="import-file" type="file" accept=".json,application/json"><details><summary>Or paste JSON</summary><textarea id="import-json" rows="4" placeholder="Paste exported JSON"></textarea><button id="parse-import">Read profiles</button></details><div class="workspace"><div><label for="import-player">Player</label><select id="import-player"><option value="">Dummy player</option></select></div><div><label for="import-character">Character</label><select id="import-character"><option value="">Dummy character</option></select></div></div><button id="load-import" class="primary">Load selected profiles into sandbox</button><p id="import-note" class="muted">Use a Game State export or a character profile with a name, adult age and gender. No source file is modified.</p></section>
+<section class="actors" id="actors" aria-label="Actors"></section>
+<section class="panel workspace"><div><h2>Simulated chat change</h2><label for="actor">Actor</label><select id="actor"><option value="player">Player</option><option value="character">Character</option></select><label for="changes">JSON actions</label><textarea id="changes" rows="6">[{"action":"remove","id":"item-1","placement":"chair"}]</textarea><button id="apply">Validate &amp; apply</button><p class="muted">Atomic batch, no AI calls. A rejected change leaves Game State unchanged.</p></div><div><h2>State inspection</h2><button id="selftest">Run continuity checks</button><pre id="report"></pre></div></section>
+<details class="panel"><summary>Sandbox Game State JSON</summary><pre id="snapshot"></pre></details>
+</main><script>/*
+ * Virtual Girlfriend APP - Game State v0.1.0
+ * Browser: window.VGGameState. Node: require().
+ * No DOM, network, AI, IndexedDB or dependencies. The host owns these.
+ */
+(function (root, factory) {
+  "use strict";
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.VGGameState = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  const VERSION = "0.1.0";
+  const SCHEMA = "vg-game-1";
+  const CHAT_SCHEMA = "vg-chat-1";
+  const MODES = ["quick", "story"];
+  const CHANNELS = ["chat", "in_person", "webcam"];
+  const RESERVED = new Set(["__proto__", "constructor", "prototype"]);
+  const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  const object = v => v !== null && typeof v === "object" && !Array.isArray(v)
+    && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+  const integer = (v, min = 0) => Number.isSafeInteger(v) && v >= min;
+  class StateError extends Error {
+    constructor(code, message) { super(message); this.name = "VGStateError"; this.code = code; }
+  }
+  function check(condition, code, message) {
+    if (!condition) throw new StateError(code, message);
+  }
+  function json(value, seen = new Set()) {
+    if (value === null || typeof value === "string" || typeof value === "boolean") return;
+    if (typeof value === "number") {
+      check(Number.isFinite(value), "INVALID_DATA", "Non-finite number"); return;
+    }
+    check(Array.isArray(value) || object(value), "INVALID_DATA", "Only plain JSON data are supported");
+    check(!seen.has(value), "INVALID_DATA", "Circular reference");
+    seen.add(value);
+    if (Array.isArray(value)) {
+      for (let i = 0; i < value.length; i++) {
+        check(has(value, i), "INVALID_DATA", "Sparse array"); json(value[i], seen);
+      }
+    } else for (const [k,v] of Object.entries(value)) {
+      check(!RESERVED.has(k), "INVALID_DATA", "Reserved property: " + k); json(v, seen);
+    }
+    seen.delete(value);
+  }
+  function copy(value) { json(value); return JSON.parse(JSON.stringify(value)); }
+  function parse(value) {
+    try { return copy(typeof value === "string" ? JSON.parse(value) : value); }
+    catch (e) { if (e instanceof StateError) throw e; throw new StateError("INVALID_DATA", "Invalid JSON"); }
+  }
+  function eq(a,b) {
+    if (a === b) return true;
+    if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    const aa=Object.keys(a).sort(), bb=Object.keys(b).sort();
+    return aa.length===bb.length && aa.every((k,i)=>k===bb[i] && eq(a[k],b[k]));
+  }
+  function text(v, name, max=6000) {
+    check(typeof v === "string" && v.trim().length > 0 && v.length <= max,
+      "INVALID_DATA", "Invalid " + name); return v.trim();
+  }
+  function id(v, name="id") {
+    check(typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$/.test(v) && !RESERVED.has(v),
+      "INVALID_ID", "Invalid " + name); return v;
+  }
+  function uniqueId(prefix) {
+    const uuid = typeof globalThis.crypto?.randomUUID === "function" ? globalThis.crypto.randomUUID()
+      : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    return prefix + "-" + uuid;
+  }
+  function profile(value) {
+    const p = copy(value);
+    check(object(p), "INVALID_PROFILE", "Profile must be an object");
+    id(p.id, "profile id"); p.name = text(p.name, "name", 200);
+    if (typeof p.age === "number") check(integer(p.age, 18), "INVALID_PROFILE", "Adult profiles only");
+    return p;
+  }
+  // Floating game calendar: UTC arithmetic used solely to avoid real timezone/DST effects.
+  // Never interpret these times as real-world appointments or change time on page reload.
+  function dateMinute(v) {
+    check(typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v),
+      "INVALID_TIME", "Use YYYY-MM-DDTHH:mm (game time, no timezone)");
+    const ms = Date.parse(v + ":00Z");
+    check(Number.isFinite(ms) && new Date(ms).toISOString().slice(0,16) === v,
+      "INVALID_TIME", "Invalid game date"); return ms;
+  }
+  function clockNow(clock) {
+    const ms=dateMinute(clock.startAt)+clock.elapsedMinutes*60000;
+    check(integer(clock.elapsedMinutes) && Number.isFinite(ms) && Math.abs(ms) <= 8640000000000000,
+      "INVALID_TIME", "Invalid elapsed game time");
+    const result = new Date(ms).toISOString().slice(0,16);
+    dateMinute(result); return result;
+  }
+  function session(value) {
+    const s = parse(value);
+    check(object(s) && s.schema === CHAT_SCHEMA && object(s.profile) && object(s.relationship_state)
+      && CHANNELS.includes(s.channel) && typeof s.situation === "string" && Array.isArray(s.history)
+      && (s.pending === null || object(s.pending)), "INVALID_SESSION", "Unsupported or incomplete chat session");
+    const r=s.relationship_state;
+    check(integer(r.turns) && integer(r.elapsed_minutes) && integer(r.initial_known_minutes)
+      && integer(r.known_minutes) && r.known_minutes===r.initial_known_minutes+r.elapsed_minutes,
+      "INVALID_SESSION", "Invalid chat counters");
+    for (const k of ["rapport","sexual_attraction","romantic_interest"]) {
+      check(typeof r[k] === "number" && Number.isFinite(r[k]) && r[k]>=0 && r[k]<=100,
+        "INVALID_SESSION","Invalid relationship value: "+k);
+    }
+    check(s.history.length%2===0 && s.history.every((m,i)=>object(m)
+      && m.role===(i%2?"character":"protagonist") && typeof m.content==="string" && m.content.trim()),
+      "INVALID_SESSION","Invalid chat history");
+    // Full personality/evidence validation belongs to VGChatEngine.restoreSession.
+    return s;
+  }
+  function actorExists(s,a) { return s.player.id===a || has(s.characters,a); }
+  function sceneExists(s) { check(s.scene!==null,"NO_SCENE","Start a scene first"); return s.scene; }
+  function sceneActor(s,a) {
+    id(a,"actor"); check(sceneExists(s).participants.includes(a),"NOT_PRESENT","Actor not in active scene");
+  }
+  function advance(s, minutes) {
+    check(integer(minutes,1), "INVALID_TIME", "Advance by a positive whole number of game minutes");
+    s.clock.elapsedMinutes += minutes; clockNow(s.clock);
+  }
+  function touchScene(s) { if (s.scene) s.scene.revision++; }
+  function unlocked(s) { check(s.game.pendingTurn===null,"TURN_ACTIVE","Complete or discard the pending turn first"); }
+  function sameScene(s,expected) {
+    const sc=sceneExists(s);
+    check(object(expected) && sc.id===expected.sceneId && sc.revision===expected.sceneRevision,
+      "STALE_SCENE","Scene has changed"); return sc;
+  }
+  function pending(s,token) {
+    const p=s.game.pendingTurn;
+    check(p && p.id===token,"STALE_TURN","Missing or outdated pending turn");
+    sameScene(s,p); return p;
+  }
+  function conversation(s,characterId) {
+    id(characterId,"characterId");
+    check(has(s.conversations,characterId),"NO_CONVERSATION","Conversation does not exist");
+    return s.conversations[characterId];
+  }
+  function stateOf(s) { return s.relationship_state; }
+  function samePrevious(before,after) {
+    check(eq(before.profile,after.profile),"PROFILE_CHANGED","Chat session profile changed");
+    check(eq(stateOf(before),stateOf(after)) && eq(before.history,after.history),
+      "TURN_MISMATCH","Failed or discarded turn cannot change committed history or relationship");
+  }
+  function asRecord(value,label) {
+    const v=copy(value); check(object(v),"INVALID_DATA",label+" must be an object"); return v;
+  }
+
+  function validate(s) {
+    json(s);
+    check(object(s) && s.schema===SCHEMA,"UNSUPPORTED_SCHEMA","Unsupported Game State format");
+    check(integer(s.revision),"INVALID_STATE","Invalid state revision");
+    profile(s.player);
+    for(const k of ["characters","relationships","wardrobe","visualState","conversations","memories","images","calendar"]) {
+      check(object(s[k]),"INVALID_STATE","Missing state block: "+k);
+    }
+    check(object(s.game) && MODES.includes(s.game.mode),"INVALID_STATE","Invalid game mode");
+    id(s.game.id,"game id");
+    check(object(s.clock),"INVALID_STATE","Missing game clock"); clockNow(s.clock);
+    for(const [k,v] of Object.entries(s.characters)) {
+      id(k); check(profile(v).id===k && k!==s.player.id,"INVALID_PROFILE","Character id conflict");
+    }
+    for(const k of Object.keys(s.wardrobe).concat(Object.keys(s.visualState))) {
+      check(actorExists(s,k),"INVALID_STATE","Unknown actor in visual data");
+    }
+    for(const k of Object.keys(s.wardrobe)) check(object(s.wardrobe[k]),"INVALID_STATE","Invalid wardrobe");
+    for(const k of Object.keys(s.visualState)) check(object(s.visualState[k]),"INVALID_STATE","Invalid visual state");
+    if(s.scene!==null) {
+      const sc=s.scene;
+      check(object(sc)&&integer(sc.revision,1)&&CHANNELS.includes(sc.channel)
+        &&typeof sc.situation==="string"&&typeof sc.location==="string"&&Array.isArray(sc.participants)
+        &&sc.participants.length===2&&sc.participants[0]===s.player.id&&has(s.characters,sc.participants[1]),
+        "INVALID_STATE","Invalid one-character scene");
+      id(sc.id,"scene id");
+    }
+    for(const [k,c] of Object.entries(s.conversations)) {
+      check(has(s.characters,k)&&object(c)&&c.characterId===k&&c.playerId===s.player.id,
+        "INVALID_STATE","Invalid conversation participants");
+      const chat=session(c.engineSession);
+      check(Array.isArray(c.transcript)&&c.transcript.length===chat.relationship_state.turns,
+        "INVALID_STATE","Transcript and engine turn counter differ");
+      let lastMinute=0;
+      for(let i=0;i<c.transcript.length;i++){
+        const t=c.transcript[i];
+        check(object(t)&&t.turnId===i+1&&typeof t.playerMessage==="string"&&t.playerMessage.trim()
+          &&typeof t.characterResponse==="string"&&t.characterResponse.trim()
+          &&integer(t.gameMinute)&&t.gameMinute>=lastMinute&&t.gameMinute<=s.clock.elapsedMinutes,
+          "INVALID_STATE","Invalid transcript turn"); lastMinute=t.gameMinute;
+        id(t.sceneId,"transcript scene id");
+      }
+      check(has(s.relationships,k)&&s.relationships[k].characterId===k
+        &&s.relationships[k].playerId===s.player.id&&s.relationships[k].conversationKey===k,
+        "INVALID_STATE","Missing or invalid relationship reference");
+      // A pending engine turn can only exist in the active host pending turn.
+      if(chat.pending) check(s.game.pendingTurn?.characterId===k,"INVALID_STATE","Orphan pending engine turn");
+    }
+    for(const k of Object.keys(s.relationships)) check(has(s.conversations,k),"INVALID_STATE","Orphan relationship");
+    const p=s.game.pendingTurn;
+    if(p!==null){
+      check(object(p)&&["awaiting","retryable"].includes(p.status),"INVALID_STATE","Invalid pending turn");
+      id(p.id); id(p.characterId); text(p.playerMessage,"pending message");
+      const sc=sameScene(s,p); check(sc.participants[1]===p.characterId,"INVALID_STATE","Wrong pending participant");
+      const c=conversation(s,p.characterId);
+      if(c.engineSession.pending) {
+        const ep=c.engineSession.pending;
+        check(ep.turn_id===c.engineSession.relationship_state.turns+1
+          &&ep.snapshot?.message===p.playerMessage,"INVALID_STATE","Engine pending turn mismatch");
+      }
+    }
+    for(const [k,img] of Object.entries(s.images)){
+      check(object(img)&&img.id===k&&["pending","ready","failed"].includes(img.status)
+        &&integer(img.sceneRevision,1)&&integer(img.gameMinute)&&img.gameMinute<=s.clock.elapsedMinutes,
+        "INVALID_STATE","Invalid image entry"); id(k); id(img.sceneId);
+      if(img.status==="ready") text(img.assetRef,"asset reference",2048);
+    }
+    return s;
+  }
+
+  function createInitial({player,mode="quick",startAt,gameId=uniqueId("game")}={}) {
+    const p=profile(player);
+    check(MODES.includes(mode),"INVALID_MODE","Use quick or story");
+    dateMinute(startAt);
+    return validate({schema:SCHEMA,coreVersion:VERSION,revision:0,player:p,characters:{},relationships:{},
+      game:{id:id(gameId),mode,pendingTurn:null},clock:{startAt,elapsedMinutes:0},
+      scene:null,wardrobe:{},visualState:{},conversations:{},memories:{},images:{},calendar:{}});
+  }
+
+  function createStore(source) {
+    let current=validate(parse(source));
+    const listeners=new Set();
+    function mutate(type,fn) {
+      const draft=copy(current);
+      const result=fn(draft);
+      draft.revision++;
+      validate(draft); current=draft;
+      for(const listener of [...listeners]) {
+        try {listener(copy(current),type);} catch(_) { /* Listener errors cannot undo an accepted operation. */ }
+      }
+      return result===undefined ? copy(current) : copy(result);
+    }
+    const api={
+      getSnapshot:()=>copy(current),
+      serialize:()=>JSON.stringify(current),
+      getClock:()=>({...copy(current.clock),now:clockNow(current.clock),
+        weekday:new Date(dateMinute(clockNow(current.clock))).getUTCDay()}),
+      getRelationship(characterId) {
+        // The serialized chat session is the one authoritative source of affinity.
+        return copy(conversation(current,characterId).engineSession.relationship_state);
+      },
+      getConversation(characterId){return copy(conversation(current,characterId));},
+      getPendingTurn:()=>copy(current.game.pendingTurn),
+      getSceneToken(){const sc=sceneExists(current);return {sceneId:sc.id,sceneRevision:sc.revision};},
+      getCurrentImages(){
+        const sc=current.scene;
+        return copy(sc ? Object.values(current.images).filter(i=>i.status==="ready"
+          && i.sceneId===sc.id&&i.sceneRevision===sc.revision) : []);
+      },
+      subscribe(listener){
+        check(typeof listener==="function","INVALID_DATA","Listener must be a function");
+        listeners.add(listener);return ()=>listeners.delete(listener);
+      },
+      addCharacter(character){
+        return mutate("character:add",s=>{
+          unlocked(s);const p=profile(character);
+          check(!actorExists(s,p.id),"DUPLICATE_ID","Actor id already exists");
+          s.characters[p.id]=p; s.wardrobe[p.id]={};s.visualState[p.id]={};
+        });
+      },
+      startScene({characterId,channel="chat",situation="",location="",sceneId=uniqueId("scene")}={}){
+        return mutate("scene:start",s=>{
+          unlocked(s);id(characterId);
+          check(has(s.characters,characterId),"UNKNOWN_CHARACTER","Character not registered");
+          check(CHANNELS.includes(channel),"INVALID_CHANNEL","Invalid conversation channel");
+          check(typeof location==="string"&&typeof situation==="string"&&situation.length<=6000,"INVALID_DATA","Invalid scene description");
+          const used = s.scene?.id===sceneId || Object.values(s.images).some(i=>i.sceneId===sceneId)
+            || Object.values(s.conversations).some(c=>c.transcript.some(t=>t.sceneId===sceneId));
+          check(!used,"DUPLICATE_ID","Scene id already used");
+          s.scene={id:id(sceneId),revision:1,participants:[s.player.id,characterId],channel,situation:situation.trim(),location:location.trim()};
+        });
+      },
+      updateScene(patch,expected){
+        return mutate("scene:update",s=>{
+          unlocked(s);const sc=sameScene(s,expected);
+          check(object(patch)&&Object.keys(patch).every(k=>["location","situation","channel"].includes(k)),
+            "INVALID_DATA","Only location, situation and channel may change here");
+          if(has(patch,"channel"))check(CHANNELS.includes(patch.channel),"INVALID_CHANNEL","Invalid channel");
+          for(const k of ["location","situation"])if(has(patch,k))check(typeof patch[k]==="string"&&(k!=="situation"||patch[k].length<=6000),"INVALID_DATA","Invalid "+k);
+          const normalized=copy(patch);
+          for(const k of ["location","situation"])if(has(normalized,k))normalized[k]=normalized[k].trim();
+          Object.assign(sc,normalized);touchScene(s);
+        });
+      },
+      setWardrobe(actor,record,expected){
+        return mutate("wardrobe:replace",s=>{
+          unlocked(s);sameScene(s,expected);sceneActor(s,actor);
+          // Caller must use the future Wardrobe Engine to validate clothing rules first.
+          s.wardrobe[actor]=asRecord(record,"Wardrobe");touchScene(s);
+        });
+      },
+      setVisualState(actor,record,expected){
+        return mutate("visual:replace",s=>{
+          unlocked(s);sameScene(s,expected);sceneActor(s,actor);
+          s.visualState[actor]=asRecord(record,"Visual state");touchScene(s);
+        });
+      },
+      advanceClock(minutes){
+        return mutate("clock:advance",s=>{unlocked(s);advance(s,minutes);touchScene(s);});
+      },
+      registerConversation(characterId,serializedSession){
+        return mutate("conversation:register",s=>{
+          unlocked(s);id(characterId);check(has(s.characters,characterId),"UNKNOWN_CHARACTER","Character not registered");
+          check(!has(s.conversations,characterId),"DUPLICATE_CONVERSATION","Reuse this player-character pair");
+          const c=session(serializedSession);
+          check(c.pending===null&&c.relationship_state.turns===0&&c.relationship_state.elapsed_minutes===0
+            &&c.history.length===0,"INVALID_SESSION","Register a fresh session; restore full Game State for existing games");
+          s.conversations[characterId]={playerId:s.player.id,characterId,engineSession:c,transcript:[]};
+          s.relationships[characterId]={playerId:s.player.id,characterId,conversationKey:characterId};
+        });
+      },
+      beginTurn({characterId,playerMessage,requestId=uniqueId("request")}={}){
+        return mutate("turn:begin",s=>{
+          unlocked(s);const sc=sceneExists(s);sceneActor(s,characterId);
+          check(sc.participants[1]===characterId,"INVALID_TURN","Choose the active character");
+          const c=conversation(s,characterId);
+          check(c.engineSession.pending===null,"TURN_ACTIVE","Restore or discard engine pending turn");
+          s.game.pendingTurn={id:id(requestId),characterId,sceneId:sc.id,sceneRevision:sc.revision,
+            playerMessage:text(playerMessage,"player message"),status:"awaiting"};
+          return s.game.pendingTurn;
+        });
+      },
+      checkpointTurn(token,serializedSession){
+        return mutate("turn:checkpoint",s=>{
+          const p=pending(s,token),c=conversation(s,p.characterId),after=session(serializedSession);
+          samePrevious(c.engineSession,after);
+          check(after.pending!==null&&after.pending.turn_id===after.relationship_state.turns+1
+            &&after.pending.snapshot?.message===p.playerMessage,"TURN_MISMATCH","Wrong pending engine turn");
+          check(after.channel===s.scene.channel&&after.situation===s.scene.situation,"TURN_MISMATCH","Wrong pending engine context");
+          c.engineSession=after;p.status="awaiting";
+        });
+      },
+      saveFailedTurn(token,serializedSession){
+        return mutate("turn:failed",s=>{
+          const p=pending(s,token),c=conversation(s,p.characterId),after=session(serializedSession);
+          samePrevious(c.engineSession,after);
+          if(after.pending) {
+            check(after.pending.turn_id===after.relationship_state.turns+1
+              &&after.pending.snapshot?.message===p.playerMessage,"TURN_MISMATCH","Wrong failed engine turn");
+          }
+          c.engineSession=after;p.status="retryable";
+        });
+      },
+      discardPendingTurn(token,serializedSession){
+        return mutate("turn:discard",s=>{
+          const p=pending(s,token),c=conversation(s,p.characterId),after=session(serializedSession);
+          samePrevious(c.engineSession,after);
+          check(after.pending===null,"TURN_ACTIVE","First call chatEngine.discardPending(session)");
+          c.engineSession=after;s.game.pendingTurn=null;
+        });
+      },
+      commitChatTurn(token,{turn,serializedSession}={}){
+        return mutate("turn:commit",s=>{
+          const p=pending(s,token),sc=sceneExists(s),c=conversation(s,p.characterId);
+          const before=c.engineSession,after=session(serializedSession);
+          const b=stateOf(before),a=stateOf(after);
+          check(object(turn)&&after.pending===null&&turn.turn_id===b.turns+1&&a.turns===b.turns+1
+            &&eq(a,turn.relationship_state)&&eq(before.profile,after.profile),"TURN_MISMATCH","Mismatched completed engine turn");
+          check(after.channel===sc.channel&&after.situation===sc.situation,"TURN_MISMATCH","Engine context differs from active scene");
+          if(before.pending)check(before.pending.turn_id===turn.turn_id,"TURN_MISMATCH","Unexpected retry turn");
+          const reply=text(turn.character_response,"character reply");
+          const h=after.history;
+          check(h.length>=2&&h[h.length-2].content===p.playerMessage&&h[h.length-1].content===reply,
+            "TURN_MISMATCH","Engine history does not match message and reply");
+          const delta=a.elapsed_minutes-b.elapsed_minutes;
+          check(integer(delta,1),"INVALID_TIME","Invalid engine elapsed time delta");
+          advance(s,delta);
+          c.engineSession=after;
+          c.transcript.push({turnId:turn.turn_id,sceneId:sc.id,channel:sc.channel,
+            gameMinute:s.clock.elapsedMinutes,playerMessage:p.playerMessage,characterResponse:reply});
+          s.game.pendingTurn=null;touchScene(s);
+          return {turnId:turn.turn_id,elapsedMinutes:delta,clockNow:clockNow(s.clock),sceneId:sc.id,sceneRevision:sc.revision};
+        });
+      },
+      beginSceneImage({imageId=uniqueId("image"),parameters={}}={}){
+        return mutate("image:begin",s=>{
+          const sc=sceneExists(s);id(imageId);check(!has(s.images,imageId),"DUPLICATE_ID","Image id already used");
+          const snapshot={scene:copy(sc),clock:{...s.clock,now:clockNow(s.clock)},
+            actors:sc.participants.map(a=>({profile:copy(a===s.player.id?s.player:s.characters[a]),
+              wardrobe:copy(s.wardrobe[a]||{}),visualState:copy(s.visualState[a]||{})}))};
+          s.images[imageId]={id:imageId,sceneId:sc.id,sceneRevision:sc.revision,gameMinute:s.clock.elapsedMinutes,
+            status:"pending",parameters:asRecord(parameters,"Image parameters"),snapshot};
+          return s.images[imageId];
+        });
+      },
+      finishSceneImage(imageId,{assetRef,error}={}){
+        return mutate("image:finish",s=>{
+          id(imageId);check(has(s.images,imageId)&&s.images[imageId].status==="pending","STALE_IMAGE","No pending image");
+          const img=s.images[imageId];
+          check((assetRef!==undefined)!==(error!==undefined),"INVALID_DATA","Provide assetRef or error, not both");
+          if(error!==undefined){img.status="failed";img.error=text(error,"image error",2048);}
+          else {img.status="ready";img.assetRef=text(assetRef,"asset reference",2048);}
+          const sc=s.scene;
+          return {image:img,isCurrent:img.status==="ready"&&!!sc&&sc.id===img.sceneId&&sc.revision===img.sceneRevision};
+        });
+      }
+    };
+    return Object.freeze(api);
+  }
+
+  return Object.freeze({VERSION,SCHEMA,CHAT_SCHEMA,StateError,
+    createGame:options=>createStore(createInitial(options)),
+    restoreGame:serialized=>createStore(serialized),
+    validateSnapshot:serialized=>copy(validate(parse(serialized)))});
+});
+
+</script><script>/* Wardrobe engine 0.1.0 — pure operations; central Game State owns persistence. */
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.VGWardrobe=api;})(globalThis,function(){
+"use strict";
+const VERSION="0.1.0",SCHEMA="vg-wardrobe-1";
+const clone=x=>JSON.parse(JSON.stringify(x));
+function check(ok,code,message){if(!ok)throw Object.assign(new Error(message),{code});}
+const record=x=>x&&typeof x==="object"&&!Array.isArray(x);
+const text=(x,max=200)=>typeof x==="string"&&x.trim().length<=max?x.trim():"";
+const identifier=x=>typeof x==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(x);
+const norm=x=>String(x).trim().toLowerCase().replace(/\s+/g," ");
+const statuses=["worn","removed","destroyed"], conditions=["intact","wet","dirty","damaged","destroyed"], configs=["normal","open","closed","unfastened","rolled","adjusted"];
+const empty=()=>({schema:SCHEMA,initialized:false,revision:0,items:[],history:[]});
+function create(catalog){
+ check(record(catalog)&&Array.isArray(catalog.assets),"CATALOG","Missing asset catalog");
+ const assets=new Map(),aliases=new Map();
+ for(const a of catalog.assets){check(identifier(a.id)&&!assets.has(a.id)&&identifier(a.category)&&Number.isFinite(a.z),"CATALOG","Invalid or duplicate asset");assets.set(a.id,clone(a));for(const word of [a.id,...a.aliases||[]]){const k=norm(word);if(!aliases.has(k))aliases.set(k,a.id);else if(aliases.get(k)!==a.id)aliases.set(k,null);}}
+ const resolve=type=>aliases.get(norm(type))||null;
+ function item(raw){
+  check(record(raw)&&identifier(raw.id)&&typeof raw.type==="string"&&text(raw.type,80),"ITEM","Invalid item ID/type");
+  const type=resolve(raw.type)||norm(raw.type),asset=assets.get(type);
+  const status=raw.status??"worn",condition=raw.condition??(status==="destroyed"?"destroyed":"intact"),configuration=raw.configuration??"normal";
+  check(statuses.includes(status)&&conditions.includes(condition)&&configs.includes(configuration)&&((status==="destroyed")===(condition==="destroyed")),"ITEM","Invalid item state");
+  const placement=raw.placement??(status==="worn"?"body":"unknown");
+  check(typeof placement==="string"&&text(placement,120)&&(status==="worn"?placement==="body":placement!=="body"),"ITEM","Invalid placement");
+  return {id:raw.id,type,category:asset?.category||"unknown",description:text(raw.description,200)||text(raw.type,80),status,condition,configuration,placement};
+ }
+ function read(raw){
+  if(raw==null||(record(raw)&&Object.keys(raw).length===0))return empty();
+  check(record(raw)&&raw.schema===SCHEMA&&typeof raw.initialized==="boolean"&&Number.isSafeInteger(raw.revision)&&raw.revision>=0&&Array.isArray(raw.items)&&raw.items.length<=80&&Array.isArray(raw.history)&&raw.history.length<=200,"SCHEMA","Unrecognized wardrobe; explicit migration required");
+  const out={schema:SCHEMA,initialized:raw.initialized,revision:raw.revision,items:raw.items.map(item),history:clone(raw.history)};
+  check(new Set(out.items.map(i=>i.id)).size===out.items.length&&(out.initialized||out.items.length===0),"ITEM","Duplicate IDs or uninitialized items");return out;
+ }
+ function issues(state,{location=""}={}){
+  const worn=state.items.filter(i=>i.status==="worn"),out=[],by=c=>worn.filter(i=>i.category===c);
+  for(const category of ["footwear","hosiery","underwear_bottom","underwear_top","bottom","one_piece"]){const list=by(category);if(list.length>1)out.push({severity:"error",code:"DUPLICATE_SLOT",ids:list.map(i=>i.id),message:"Multiple worn items: "+category});}
+  const dress=by("one_piece").filter(i=>["dress","nightgown","swimsuit"].includes(i.type)),bottom=by("bottom");
+  if(dress.length&&bottom.length)out.push({severity:"error",code:"DRESS_BOTTOM",ids:[...dress,...bottom].map(i=>i.id),message:"One-piece and separate bottom overlap"});
+  for(const i of worn){if(!assets.has(i.type))out.push({severity:"warning",code:"UNMAPPED",ids:[i.id],message:"Unmapped type: "+i.type});if(i.type==="coat"&&/bedroom|dormitorio/i.test(location))out.push({severity:"warning",code:"CONTEXT",ids:[i.id],message:"Coat unusual in bedroom"});}
+  return out;
+ }
+ function valid(s,context){const errors=issues(s,context).filter(x=>x.severity==="error");check(!errors.length,"INCOMPATIBLE",errors.map(x=>x.message).join("; "));}
+ function log(s,action,id,detail){s.history.push({revision:s.revision+1,action,itemId:id,detail});s.history=s.history.slice(-200);}
+ function initialize(raw,items,context={}){
+  const s=read(raw);check(!s.initialized,"ALREADY_INITIALIZED","Wardrobe already initialized");check(Array.isArray(items)&&items.length<=80,"ITEM","Invalid initial list");
+  s.items=items.map(item);check(new Set(s.items.map(x=>x.id)).size===s.items.length,"ITEM","Duplicate IDs");s.initialized=true;valid(s,context);log(s,"initialize",null,"Initial wardrobe");s.revision++;return s;
+ }
+ function apply(raw,changes,context={}){
+  const s=read(raw);check(s.initialized,"UNINITIALIZED","Initialize wardrobe first");check(Array.isArray(changes)&&changes.length>0&&changes.length<=40,"ACTION","Invalid change batch");
+  for(const a of changes){check(record(a)&&typeof a.action==="string","ACTION","Invalid action");const action=a.action;
+   if(action==="add"){check(s.items.length<80,"ITEM","Wardrobe full");const n=item(a.item);check(!s.items.some(x=>x.id===n.id),"ITEM","Duplicate item ID");s.items.push(n);log(s,action,n.id,n.description);continue;}
+   const i=s.items.find(x=>x.id===a.id);check(i,"UNKNOWN_ITEM","Unknown item ID");check(i.status!=="destroyed","DESTROYED","Destroyed item cannot change");
+   switch(action){
+    case "wear":check(i.status==="removed","ACTION","Already worn");i.status="worn";i.placement="body";break;
+    case "remove":check(i.status==="worn","ACTION","Not worn");i.status="removed";i.placement=text(a.placement,120)||"unknown";break;
+    case "configure":check(configs.includes(a.configuration),"ACTION","Invalid configuration");i.configuration=a.configuration;break;
+    case "condition":check(conditions.includes(a.condition)&&a.condition!=="destroyed","ACTION","Invalid condition");i.condition=a.condition;break;
+    case "destroy":i.status="destroyed";i.condition="destroyed";i.placement=text(a.placement,120)||"unknown";break;
+    case "move":check(i.status==="removed"&&text(a.placement,120),"ACTION","Only removed items can move");i.placement=a.placement;break;
+    default:check(false,"ACTION","Unknown action");
+   }
+   Object.assign(i,item(i));log(s,action,i.id,i.description);
+  }
+  valid(s,context);s.revision++;return s;
+ }
+ function fromPreset(preset){check(record(preset)&&Array.isArray(preset.asset_ids),"PRESET","Invalid preset");check(preset.status!=="partial","PRESET","Partial outfit requires manual clarification");return preset.asset_ids.map((type,n)=>({id:"item-"+(n+1),type,description:assets.get(type)?.label_es||type}));}
+ const templates={casual:[["tshirt","trousers","sneakers"],["shirt","trousers","shoes"]],formal:[["shirt","trousers","jacket","shoes"],["dress","shoes"]],sport:[["tshirt","shorts","sneakers"],["tank","trousers","sneakers"]],home:[["tshirt","trousers","slippers"],["hoodie","trousers","socks"]],beach:[["swim_top","swim_bottom","sandals"],["swim_bottom","tshirt","sandals"]],cold:[["shirt","sweater","trousers","coat","boots","scarf"],["hoodie","trousers","coat","boots"]]};
+ function generate({situation="casual",style="",rng=Math.random}={}){const options=templates[situation];check(options,"PRESET","Unknown situation");const pref=style==="dress"&&situation==="formal"?1:style==="classic"&&situation==="casual"?1:null;const r=pref===null?rng():0;check(Number.isFinite(r)&&r>=0&&r<1,"RNG","Invalid random value");return fromPreset({asset_ids:options[pref??Math.floor(r*options.length)]});}
+ function commit(store,actor,token,transform){const snap=store.getSnapshot();check(snap.scene?.participants.includes(actor),"ACTOR","Actor not in active scene");const revision=store.getSceneToken();check(token&&token.sceneId===revision.sceneId&&token.sceneRevision===revision.sceneRevision,"STALE_SCENE","Scene revision changed");const state=transform(snap.wardrobe[actor],{location:snap.scene.location});store.setWardrobe(actor,state,token);return state;}
+ function wornDescription(raw){return read(raw).items.filter(i=>i.status==="worn").map(i=>({id:i.id,type:i.type,description:i.description,condition:i.condition,configuration:i.configuration}));}
+ return Object.freeze({read,initialize,apply,issues,resolve,fromPreset,generate,wornDescription,commitInitial:(store,actor,token,items)=>commit(store,actor,token,(s,c)=>initialize(s,items,c)),commitChanges:(store,actor,token,changes)=>commit(store,actor,token,(s,c)=>apply(s,changes,c)),assets:()=>[...assets.values()].map(clone)});
+}
+return Object.freeze({VERSION,SCHEMA,create,empty,configs,conditions});
+});
+</script><script>(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.VGPaperDoll=api;})(globalThis,function(){
+"use strict";
+function layers(state,catalog,{gender="female"}={}){
+ const by=new Map(catalog.assets.map(a=>[a.id,a])),unknown=[],garments=[],omitted=[];
+ for(const item of state.items||[]){if(item.status!=="worn"){omitted.push(item);continue;}const a=by.get(item.type);if(!a){unknown.push(item);continue;}const variant=(["jacket","coat","cardigan","robe"].includes(item.type)&&item.configuration==="closed")?"closed":(item.type==="shirt"&&["open","unfastened"].includes(item.configuration))?"open":null;garments.push({id:item.id,type:item.type,asset:variant?a.asset.replace(/\.svg$/,"-"+variant+".svg"):a.asset,z:a.z,configuration:item.configuration,condition:item.condition});}
+ garments.sort((a,b)=>a.z-b.z);
+ return {body:"assets/bodies/"+(gender==="male"?"male":"female")+".svg",garments,unknown,omitted,initialized:state.initialized===true};
+}
+function render(container,state,catalog,options={}){
+ const model=layers(state,catalog,options),doc=container.ownerDocument,base=options.baseUrl||"./",stage=doc.createElement("div");stage.className="pd-stage";stage.setAttribute("role","img");stage.setAttribute("aria-label",options.label||"Wardrobe schematic");
+ function image(asset,name,index,garment){const img=doc.createElement("img");img.src=options.assetResolver?options.assetResolver(asset,garment):new URL(asset,new URL(base,doc.baseURI)).href;img.alt="";img.className="pd-layer";img.style.zIndex=String(index);img.dataset.garment=name;if(garment){img.dataset.condition=garment.condition;img.dataset.configuration=garment.configuration;}img.addEventListener("error",()=>{img.remove();const warning=doc.createElement("p");warning.className="pd-warning";warning.textContent="Missing SVG: "+name;container.append(warning);});stage.append(img);}
+ image(model.body,"body",0);model.garments.forEach((g,i)=>image(g.asset,g.id,i+1,g));
+ container.replaceChildren(stage);
+ const summary=doc.createElement("p");summary.className="pd-summary";summary.textContent=!model.initialized?"Wardrobe not initialized":model.garments.length+" mapped • "+model.unknown.length+" unknown • "+model.omitted.length+" not worn";container.append(summary);
+ if(model.unknown.length){const warning=doc.createElement("p");warning.className="pd-warning";warning.textContent="Unmapped: "+model.unknown.map(i=>i.type).join(", ");container.append(warning);}
+ return model;
+}
+return Object.freeze({layers,render});
+});
+</script><script>(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.VGWardrobeLabImport=api;})(globalThis,function(){
+"use strict";
+const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+const copy=x=>JSON.parse(JSON.stringify(x));
+const own=(o,k)=>obj(o)&&Object.hasOwn(o,k)?o[k]:undefined;
+function candidates(input){
+ let data=input;if(typeof data==="string")data=JSON.parse(data);
+ if(!obj(data)&&!Array.isArray(data))throw Error("JSON must contain profiles or a game snapshot");
+ if(obj(data.snapshot))data=data.snapshot;else if(obj(data.game)&&data.game.schema==="vg-game-1")data=data.game;
+ const result=[];
+ function add(raw,role,key,wardrobe){
+  if(!obj(raw)||typeof raw.name!=="string"||!raw.name.trim())return;
+  const age=Number(raw.age??raw.physical?.age);if(!Number.isInteger(age)||age<18||age>120)return;
+  const gender=String(raw.gender??raw.physical?.gender??"").toLowerCase();
+  if(!["male","female","m","f"].includes(gender))return;
+  const profile={name:raw.name.trim().slice(0,120),age,gender:gender==="m"?"male":gender==="f"?"female":gender,outfit:typeof raw.outfit==="string"?raw.outfit.slice(0,1000):""};
+  result.push({key:"import-"+result.length,role:role||"character",sourceId:String(raw.id??key??"").slice(0,120),profile,wardrobe:wardrobe===undefined?undefined:copy(wardrobe)});
+ }
+ const collection=(values,role,wardrobes)=>{if(Array.isArray(values))values.forEach(p=>add(p,role,p?.id,own(wardrobes,p?.id)));else if(obj(values))Object.entries(values).forEach(([k,p])=>add(p,role,k,own(wardrobes,k)));};
+ if(Array.isArray(data))collection(data,"character");
+ else if(data.schema==="vg-game-1"||data.player||data.characters||data.players){add(data.player,"player",data.player?.id,own(data.wardrobe,data.player?.id));collection(data.players,"player",data.wardrobe);collection(data.characters,"character",data.wardrobe);}
+ else if(obj(data.profile))add(data.profile,data.profile.profile_type||data.role,data.profile.id,data.wardrobe);
+ else add(data,data.profile_type,data.id,data.wardrobe);
+ if(!result.length)throw Error("No valid adult profiles found (name, age 18–120, gender male/female)");
+ return result;
+}
+function prepare(entry,engine,catalog){
+ const profile=copy(entry.profile);let state=engine.empty?engine.empty():{schema:"vg-wardrobe-1",initialized:false,revision:0,items:[],history:[]},note="";
+ if(entry.wardrobe!==undefined){try{state=engine.read(entry.wardrobe);if(state.initialized){note="Structured wardrobe copied; source unchanged.";return {profile,state,note};}}catch(e){note="Legacy wardrobe not imported: "+e.message+". ";}}
+ const outfit=profile.outfit.trim();if(outfit){const matches=catalog.presets.filter(x=>x.outfit.trim().toLowerCase()===outfit.toLowerCase());const p=matches.find(x=>x.status!=="partial");if(p){state=engine.initialize({},engine.fromPreset(p));note+="Initial outfit mapped from catalog (not live wardrobe).";}else note+="Outfit text not mapped; initialize manually. No garments inferred.";}else note+="No recorded wardrobe; initialize manually or generate a demo outfit.";
+ return {profile,state,note};
+}
+return Object.freeze({candidates,prepare});
+});
+</script><script>(async function(){
+"use strict";
+const $=id=>document.getElementById(id), el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
+const status=(msg,err=false)=>{$("status").textContent=msg;$("status").classList.toggle("error",err);};
+try{
+ const catalog=globalThis.VGLabCatalog||await (async()=>{const r=await fetch("../../data/wardrobe-catalog.json");if(!r.ok)throw Error("Catalog HTTP "+r.status);return r.json();})();const engine=VGWardrobe.create(catalog);
+ const dummy=()=>[{id:"player",name:"Dummy Player",gender:"male",age:35},{id:"character",name:"Dummy Character",gender:"female",age:30}];let actors=dummy(),game,unsub,serial=0,imports=[];const isolated={};
+ const choices=["casual","formal","sport","home","beach","cold"];
+ const select=(values,selected)=>{const s=el("select");for(const v of values){const o=el("option",typeof v==="string"?v:v.label);o.value=typeof v==="string"?v:v.value;s.append(o);}s.value=selected??s.options[0]?.value;return s;};
+ const btn=(name,fn)=>{const b=el("button",name);b.type="button";b.onclick=()=>attempt(fn);return b;};
+ function attempt(fn){try{fn();status("Ready · revision "+game.getSnapshot().revision);}catch(e){if(game)render();status((e.code?e.code+": ":"")+e.message,true);}}
+ function makeGame(){const d=dummy();const g=VGGameState.createGame({player:d[0],mode:"quick",startAt:"2026-12-31T23:55"});g.addCharacter(d[1]);g.startScene({characterId:"character",channel:"in_person",situation:"Meeting",location:"Cafe"});return g;}
+ function install(entries=[null,null]){
+  const proposed=dummy().map((a,i)=>{const entry=entries[i];if(!entry)return a;const p=VGWardrobeLabImport.prepare(entry,engine,catalog);return {...p.profile,id:a.id,importState:p.state,note:p.note};});
+  const g=VGGameState.createGame({player:{id:proposed[0].id,name:proposed[0].name,gender:proposed[0].gender,age:proposed[0].age},mode:"quick",startAt:"2026-12-31T23:55"});g.addCharacter({id:proposed[1].id,name:proposed[1].name,gender:proposed[1].gender,age:proposed[1].age});g.startScene({characterId:"character",channel:"in_person",situation:"Sandbox",location:"Cafe"});
+  for(const a of proposed){if(a.importState){if(a.importState.initialized)g.setWardrobe(a.id,a.importState,g.getSceneToken());}else engine.commitInitial(g,a.id,g.getSceneToken(),engine.generate({situation:a.id==="player"?"casual":"formal",style:a.id==="character"?"dress":"classic",rng:()=>0}));}
+  unsub?.();actors=proposed;game=g;serial=0;Object.keys(isolated).forEach(k=>delete isolated[k]);unsub=game.subscribe(render);render();
+ }
+ function reset(){imports=[];$("import-json").value="";$("import-file").value="";populateImports();install();}
+ function populateImports(){for(const [id,role] of [["import-player","player"],["import-character","character"]]){const selectEl=$(id);selectEl.replaceChildren();const blank=el("option","Dummy "+role);blank.value="";selectEl.append(blank);for(const item of imports){const option=el("option",item.profile.name+" · "+item.profile.age+" · "+item.role);option.value=item.key;selectEl.append(option);}selectEl.value="";}}
+ function parseImport(raw){const parsed=VGWardrobeLabImport.candidates(raw);imports=parsed;populateImports();$("import-note").textContent=parsed.length+" profile(s) available. Select one or both slots.";status("Profiles read into memory only.");}
+ function nextId(id){const used=engine.read(game.getSnapshot().wardrobe[id]).items;let v;do{v="lab-"+(++serial);}while(used.some(i=>i.id===v));return v;}
+ function change(id,actions){engine.commitChanges(game,id,game.getSceneToken(),actions);}
+ function replaceOutfit(id,situation,style){const previous=engine.read(game.getSnapshot().wardrobe[id]);if(!previous.initialized){engine.commitInitial(game,id,game.getSceneToken(),engine.generate({situation,style}));return;}const actions=previous.items.filter(i=>i.status==="worn").map(i=>({action:"remove",id:i.id,placement:"wardrobe"}));actions.push(...engine.generate({situation,style}).map(item=>({action:"add",item:{...item,id:nextId(id)}})));change(id,actions);}
+ function render(){const snap=game.getSnapshot();$("actors").replaceChildren();for(const a of actors){
+  const state=engine.read(snap.wardrobe[a.id]),card=el("article",null,"actor-card"),head=el("div",null,"actor-header"),title=el("h2",a.name),gender=select(["male","female"],a.gender);gender.setAttribute("aria-label",a.name+" mannequin");gender.onchange=()=>{a.gender=gender.value;render();};head.append(title,gender);card.append(head);if(a.note)card.append(el("p",a.note,"muted"));if(a.outfit)card.append(el("p","Original outfit: "+a.outfit,"muted"));
+  const top=el("div",null,"toolbar"),situation=select(choices),style=select(["random","classic","dress"]);situation.setAttribute("aria-label","Situation");style.setAttribute("aria-label","Style");top.append(situation,style,btn("Generate",()=>replaceOutfit(a.id,situation.value,style.value)));card.append(top);
+  const grid=el("div",null,"actor-content"),doll=el("div"),list=el("div");const selected=state.items.find(i=>i.id===isolated[a.id]);const visual=selected?{...state,items:[{...selected,status:"worn"}]}:state;VGPaperDoll.render(doll,visual,catalog,{gender:a.gender,baseUrl:"../../modules/paper-doll/",assetResolver:globalThis.VGLabAssetResolver,label:a.name+" wardrobe"});if(selected){doll.append(el("p","Isolated preview: "+selected.description+" (actual state unchanged)","warn"),btn("Show all layers",()=>{delete isolated[a.id];render();}));}grid.append(doll,list);
+  const add=el("div",null,"toolbar"),type=select(catalog.assets.map(x=>({value:x.id,label:x.label_es})));type.setAttribute("aria-label","Garment type");add.append(type,btn("Add",()=>{const item={id:nextId(a.id),type:type.value};if(!state.initialized)engine.commitInitial(game,a.id,game.getSceneToken(),[item]);else change(a.id,[{action:"add",item}]);}));list.append(add);if(!state.initialized)list.append(btn("Initialize empty wardrobe",()=>engine.commitInitial(game,a.id,game.getSceneToken(),[])));
+  for(const i of state.items){const row=el("div",null,"item");row.append(el("strong",i.description),el("small",i.status+" · "+i.condition+" · "+i.configuration+" · "+i.placement),btn("Inspect layer",()=>{isolated[a.id]=i.id;render();}));if(i.status!=="destroyed"){const bar=el("div",null,"toolbar"),config=select(VGWardrobe.configs,i.configuration),condition=select(VGWardrobe.conditions.filter(v=>v!=="destroyed"),i.condition);config.setAttribute("aria-label",i.id+" configuration");condition.setAttribute("aria-label",i.id+" condition");config.onchange=()=>attempt(()=>change(a.id,[{action:"configure",id:i.id,configuration:config.value}]));condition.onchange=()=>attempt(()=>change(a.id,[{action:"condition",id:i.id,condition:condition.value}]));const statusSelect=select(["worn","removed","destroyed"],i.status);statusSelect.setAttribute("aria-label",i.id+" status");statusSelect.onchange=()=>attempt(()=>change(a.id,[{action:statusSelect.value==="destroyed"?"destroy":statusSelect.value==="worn"?"wear":"remove",id:i.id,placement:"wardrobe"}]));bar.append(statusSelect,config,condition);if(i.status==="removed"){const placement=el("input");placement.value=i.placement;placement.setAttribute("aria-label",i.id+" placement");bar.append(placement,btn("Move",()=>change(a.id,[{action:"move",id:i.id,placement:placement.value}])));}row.append(bar);}list.append(row);}
+  card.append(grid);
+  for(const warning of engine.issues(state,{location:snap.scene.location}))card.append(el("p",warning.message,"warn"));
+  const history=el("details",null,"history");history.append(el("summary","History ("+state.history.length+")"));for(const h of state.history.slice().reverse())history.append(el("p",h.revision+" · "+h.action+" · "+h.detail));card.append(history);$("actors").append(card);
+ }$("snapshot").textContent=JSON.stringify(snap,null,2);}
+ $("reset").onclick=()=>attempt(reset);$("apply").onclick=()=>attempt(()=>change($("actor").value,JSON.parse($("changes").value)));
+ $("parse-import").onclick=()=>attempt(()=>parseImport($("import-json").value));
+ $("import-file").onchange=async()=>{try{const file=$("import-file").files?.[0];if(!file)return;if(file.size>10000000)throw Error("Maximum JSON size 10 MB");parseImport(await file.text());}catch(e){status(e.message,true);}finally{$("import-file").value="";}};
+ $("load-import").onclick=()=>attempt(()=>install([imports.find(x=>x.key===$("import-player").value),imports.find(x=>x.key===$("import-character").value)]));
+ $("selftest").onclick=()=>attempt(()=>{const g=makeGame(),results=[];function check(name,fn){try{if(!fn())throw Error("Assertion false");results.push("PASS "+name);}catch(e){results.push("FAIL "+name+": "+e.message);}}
+  const original=engine.generate({rng:()=>0});engine.commitInitial(g,"player",g.getSceneToken(),original);engine.commitInitial(g,"character",g.getSceneToken(),original);
+  check("Actor isolation",()=>{const before=JSON.stringify(g.getSnapshot().wardrobe.character);engine.commitChanges(g,"player",g.getSceneToken(),[{action:"remove",id:"item-1",placement:"chair"}]);return before===JSON.stringify(g.getSnapshot().wardrobe.character);});
+  check("Removed garment absent from layers",()=>!VGPaperDoll.layers(engine.read(g.getSnapshot().wardrobe.player),catalog).garments.some(i=>i.id==="item-1"));
+  check("Save/restore continuity",()=>JSON.stringify(VGGameState.restoreGame(g.serialize()).getSnapshot())===g.serialize());
+  check("Rejected batch leaves snapshot unchanged",()=>{const before=g.serialize();try{engine.commitChanges(g,"player",g.getSceneToken(),[{action:"add",item:{id:"duplicate-shoe",type:"boots"}}]);return false;}catch(e){return g.serialize()===before;}});
+  $("report").textContent=results.join("\n");});
+ reset();status("Ready · isolated demo game. No live data or AI.");
+}catch(e){status("Cannot start lab: "+e.message,true);}
+})();
+</script></body></html>
