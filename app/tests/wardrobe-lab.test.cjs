@@ -17,6 +17,14 @@ test("lab loads, applies a simulated turn, inspects state and runs independent c
  const traits=(card)=>all(card).filter(n=>n.tagName==="dd").map(n=>n.textContent);
  const physicalBefore=traits(get("actors").children[0]);assert.equal(physicalBefore.length,7);
  assert.ok(find(get("actors"),"Randomize physical traits"));
+ const femaleCard=()=>get("actors").children[1];
+ find(femaleCard(),"Preview base mannequin").onclick();
+ assert.ok(find(femaleCard(),"Adult base mannequin · actual wardrobe unchanged"));
+ assert.deepEqual(JSON.parse(get("snapshot").textContent),initial);
+ assert.equal(all(femaleCard()).find(n=>n.className==="pd-rig").children.length,1);
+ find(femaleCard(),"Show all layers").onclick();
+ assert.ok(all(femaleCard()).find(n=>n.className==="pd-rig").children.length>1);
+ assert.deepEqual(JSON.parse(get("snapshot").textContent),initial);
  assert.ok(all(get("actors")).filter(n=>n.tagName==="select").every(n=>!n.children.some(o=>o.value==="destroyed")));
  assert.ok(all(get("actors")).some(n=>n.className==="garment-thumb"));
 

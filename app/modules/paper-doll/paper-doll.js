@@ -7,7 +7,19 @@ const hairMap=Object.fromEntries(physicalCatalog.hairStyle.map((k,i)=>[k,["strai
 const beardMap=Object.fromEntries(physicalCatalog.facialHair.map((k,i)=>[k,["none","stubble","short stubble","short beard","full beard","long beard","goatee","moustache","combo"][i]]));
 const builds=Object.fromEntries(physicalCatalog.bodyType.map((k,i)=>[k,[.79,.88,1,1.15,1.3][i]]));
 const heights=Object.fromEntries(physicalCatalog.height.map((k,i)=>[k,[.78,.89,1][i]]));
-const chestWidths=Object.fromEntries(physicalCatalog.breastSize.map((k,i)=>[k,[3,1.5,0,-2,-4][i]]));
+// Shared 180 × 330 rig; female head/accessories share one scale and pivot.
+const adultHead={scale:.79,x:90,y:61};
+const chestProfiles=Object.fromEntries(physicalCatalog.breastSize.map((key,i)=>[key,{volume:[2,4,6,8,10][i],width:[12,13,14,15,16][i]}]));
+function headTransform(gender,type){return gender==="female"&&["hat","glasses","mask"].includes(type)?{origin:"50% "+(adultHead.y/330*100)+"%",scale:"scale("+adultHead.scale+")"}:null;}
+function femaleOutline(profile){
+ const b=profile.volume/5;
+ return "M84 53 L83 61 Q79 64 68 67 Q59 70 57 81 L49 118 L45 147 Q42 152 43 158 L45 163 Q47 168 49 166 L51 159 Q52 164 54 161 L57 150 L61 143 L70 104 Q"+(70-b)+" 110 74 119 Q78 128 78 139 Q76 148 71 159 Q67 172 72 188 Q76 206 79 229 Q76 247 78 266 L80 287 Q78 293 70 299 Q67 304 72 305 H84 Q88 305 88 301 L88 286 Q90 266 87 247 Q87 237 88 230 Q87 210 90 186 Q93 210 92 230 Q93 237 93 247 Q90 266 92 286 L92 301 Q92 305 96 305 H108 Q113 304 110 299 L102 287 L102 266 Q104 247 101 229 Q104 206 108 188 Q113 172 109 159 Q104 148 102 139 Q102 128 106 119 Q"+(110+b)+" 110 110 104 L119 143 L123 150 L126 161 Q128 164 129 159 L131 166 Q133 168 135 163 L137 158 Q138 152 135 147 L131 118 L123 81 Q121 70 112 67 Q101 64 97 61 L96 53Z";
+}
+function bustSurface(profile){
+ // One continuous, softly shaded sculptural volume; no anatomical markings.
+ const w=profile.width,v=profile.volume,y=101+v*.45;
+ return '<path data-part="chest-volume" d="M'+(90-w-3)+' 84 Q'+(90-w-2)+' 77 84 80 Q90 83 96 80 Q'+(90+w+2)+' 77 '+(90+w+3)+' 84 Q'+(90+w+5)+' 98 '+(90+w-1)+' '+y+' Q98 '+(y+5)+' 90 '+(y-2)+' Q82 '+(y+5)+' '+(90-w+1)+' '+y+' Q'+(90-w-5)+' 98 '+(90-w-3)+' 84Z" fill="url(#chest-shadow)" opacity=".72"/>';
+}
 const bodyPaths={"male": "M82 51 L80 62 Q69 64 59 70 Q54 74 51 84 L44 141 Q42 152 43 159 Q43 166 48 167 Q54 169 57 161 L63 140 L71 105 Q74 123 73 143 L71 163 Q70 175 73 188 L75 220 L77 290 Q72 294 67 300 Q64 306 71 306 H87 Q89 306 89 302 L89 224 L90 187 L92 224 L92 302 Q92 306 96 306 H110 Q117 306 113 300 L104 290 L106 220 L107 188 Q110 175 109 163 L107 143 Q106 123 109 105 L117 140 L123 161 Q126 169 132 167 Q137 166 137 159 Q138 152 136 141 L129 84 Q126 74 121 70 Q111 64 100 62 L98 51Z", "female": "M82 51 L81 62 Q63 65 58 79 L47 143 Q45 150 44 156 Q43 165 49 167 Q53 169 56 162 L62 143 L71 104 Q73 119 76 132 Q69 148 69 162 Q68 174 72 187 L75 220 L77 290 Q72 294 68 299 Q65 306 72 306 H87 Q89 306 89 302 L89 224 L90 187 L92 224 L92 302 Q92 306 96 306 H110 Q115 306 112 300 L104 290 L106 220 L109 187 Q113 174 111 162 Q111 148 104 132 Q107 119 109 104 L118 143 L124 162 Q127 169 131 167 Q137 165 136 156 L133 143 L122 79 Q117 65 99 62 L98 51Z"};
 
 function randomAppearance(gender="female",rng=Math.random){
@@ -28,7 +40,7 @@ const hairFront={
  short:"M70 34 Q62 10 82 9 Q99 3 112 18 L111 34 L105 23 Q88 27 75 22Z",
  "side part":"M70 34 Q63 12 82 7 Q111 4 113 31 L106 33 L102 18 Q90 29 73 25Z",
  curly:"M70 35 Q59 31 65 23 Q59 13 70 12 Q72 2 83 7 Q93 -1 100 8 Q118 4 115 18 Q123 27 110 36 L105 23 Q95 29 85 23 Q78 29 73 24Z",
- bob:"M69 51 Q60 28 68 15 Q80 4 97 8 Q117 9 115 36 L113 53 L105 51 L107 26 Q94 17 74 29 L76 51Z",
+ bob:"M69 51 Q60 28 68 15 Q80 4 97 8 Q117 9 115 36 Q116 54 108 57 L105 51 L107 26 Q94 17 74 29 L76 51 Q74 57 70 55Z",
  "long straight":"M68 35 Q62 10 90 7 Q119 8 113 35 L108 69 L102 68 L107 25 Q90 19 74 28 L79 68 L72 69Z",
  "long wavy":"M69 35 Q61 9 90 7 Q119 9 113 35 Q108 48 115 58 L110 76 L103 70 Q109 47 106 26 Q89 17 74 28 Q70 51 77 69 L70 76 Q64 57 69 35Z",
  ponytail:"M70 34 Q64 11 89 8 Q114 11 111 34 L106 26 Q91 17 74 26Z",
@@ -36,7 +48,7 @@ const hairFront={
  braids:"M70 34 Q64 12 90 8 Q113 12 111 34 L106 23 L90 19 L74 24Z"
 };
 const hairBack={
- bob:'<path d="M66 31 Q62 8 90 8 Q121 9 115 50 L114 62 H66Z"/>',
+ bob:'<path d="M66 31 Q62 8 90 8 Q121 9 115 50 Q116 59 109 62 Q104 63 96 58 Q83 63 72 61 Q64 59 66 31Z"/>',
  "long straight":'<path d="M66 30 Q62 8 90 8 Q118 8 114 30 L120 107 Q90 116 60 107Z"/>',
  "long wavy":'<path d="M66 25 Q68 6 90 7 Q117 7 115 30 Q110 49 121 63 Q110 80 123 99 Q110 115 96 103 Q82 116 68 104 Q52 110 61 91 Q68 78 59 64 Q70 48 66 25Z"/>',
  ponytail:'<path d="M104 20 Q134 10 130 40 Q125 65 138 77 Q111 78 115 51 L104 29Z"/>',
@@ -46,8 +58,13 @@ const hairBack={
 const beardPaths={"short stubble":"M72 40 Q90 64 108 40 Q107 58 90 62 Q73 58 72 40Z","long beard":"M71 35 L77 44 Q90 40 103 44 L109 35 Q114 61 100 78 L90 90 L80 78 Q66 61 71 35Z",combo:"M71 38 L76 44 L82 48 Q90 39 98 48 L104 44 L109 38 Q109 61 90 66 Q71 61 71 38Z",stubble:'M72 40 Q90 64 108 40 Q107 58 90 62 Q73 58 72 40Z',moustache:'M90 45 Q84 42 79 48 Q85 48 90 47 Q95 48 101 48 Q96 42 90 45Z',goatee:'M84 49 Q90 53 96 49 L96 56 Q90 65 84 56Z',"short beard":'M71 38 L76 44 L82 48 Q90 43 98 48 L104 44 L109 38 Q109 60 90 65 Q71 60 71 38Z',"full beard":'M71 35 L77 44 Q90 40 103 44 L109 35 Q113 60 101 69 L90 74 L79 69 Q67 60 71 35Z'};
 function bodySvg(appearance){
  const a=normalizeAppearance(appearance),[skin,shade]=palette.skin[a.skinColor],hair=palette.hair[a.hairColor];
- let body=bodyPaths[a.gender];if(a.gender==="female"&&a.breastSize!=="medium breasts"){let n=chestWidths[a.breastSize];body=body.replace("Q73 119 76 132", "Q"+(73+n)+" 119 76 132").replace("Q107 119 109 104","Q"+(107-n)+" 119 109 104");}
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 330"><defs><linearGradient id="skin"><stop stop-color="'+shade+'"/><stop offset=".37" stop-color="'+skin+'"/><stop offset=".7" stop-color="'+skin+'"/><stop offset="1" stop-color="'+shade+'"/></linearGradient></defs><ellipse cx="90" cy="311" rx="33" ry="5" fill="#171526" opacity=".27"/><g fill="'+hair+'">'+(hairBack[hairMap[a.hairStyle]]||"")+'</g><path d="'+body+'" fill="url(#skin)" stroke="'+shade+'" stroke-width="1.1"/><path d="M78 64 Q90 71 102 64 M90 177 V187" fill="none" stroke="'+shade+'" stroke-width="1"/><path d="M70 31 Q70 13 90 13 Q110 13 110 31 L108 43 Q106 54 96 60 Q90 63 84 60 Q74 54 72 43Z" fill="url(#skin)" stroke="'+shade+'"/>'+(hairFront[hairMap[a.hairStyle]]?'<path d="'+hairFront[hairMap[a.hairStyle]]+'" fill="'+hair+'"/>':"")+'<g fill="#494144"><ellipse cx="81" cy="37" rx="2" ry="2.5"/><ellipse cx="99" cy="37" rx="2" ry="2.5"/></g><path d="M85 50 Q90 52 95 50" fill="none" stroke="'+shade+'"/>'+(beardPaths[beardMap[a.facialHair]]?'<path d="'+beardPaths[beardMap[a.facialHair]]+'" fill="'+hair+'" opacity="'+(a.facialHair==="light stubble"?".28":a.facialHair==="short stubble"?".48":".92")+'"/>':"")+'</svg>';
+ if(a.gender==="female"){
+  const profile=chestProfiles[a.breastSize],head="translate("+adultHead.x+" "+adultHead.y+") scale("+adultHead.scale+") translate(-"+adultHead.x+" -"+adultHead.y+")";
+  const hairstyle=hairMap[a.hairStyle],back=hairBack[hairstyle]||"",front=hairFront[hairstyle]||"";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 330"><title>Adult fashion mannequin</title><defs><linearGradient id="skin" x1="0" x2="1" y1="0" y2=".16"><stop stop-color="'+shade+'"/><stop offset=".24" stop-color="'+skin+'"/><stop offset=".55" stop-color="'+skin+'"/><stop offset=".87" stop-color="'+skin+'"/><stop offset="1" stop-color="'+shade+'"/></linearGradient><linearGradient id="chest-shadow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+skin+'" stop-opacity="0"/><stop offset=".62" stop-color="'+skin+'" stop-opacity=".12"/><stop offset=".94" stop-color="'+shade+'" stop-opacity=".65"/><stop offset="1" stop-color="'+shade+'" stop-opacity=".05"/></linearGradient><linearGradient id="hair" x1="0" x2="1" y1="0" y2=".5"><stop stop-color="'+hair+'"/><stop offset=".45" stop-color="'+hair+'"/><stop offset=".65" stop-color="'+hair+'"/><stop offset="1" stop-color="'+hair+'"/></linearGradient></defs><ellipse cx="90" cy="311" rx="33" ry="5" fill="#171526" opacity=".27"/><g transform="'+head+'" fill="url(#hair)" stroke="'+hair+'" stroke-width=".5">'+back+'</g><path data-part="adult-female-outline" d="'+femaleOutline(profile)+'" fill="url(#skin)" stroke="'+shade+'" stroke-width=".95" stroke-linejoin="round"/><path d="M83 64 Q90 70 97 64 M70 76 Q78 70 85 74 M95 74 Q102 70 110 76" fill="none" stroke="'+shade+'" stroke-width=".85" stroke-opacity=".53" stroke-linecap="round"/>'+bustSurface(profile)+'<path d="M78 135 Q76 145 73 153 M102 135 Q104 145 107 153 M79 221 Q81 227 85 232 M101 221 Q99 227 95 232" fill="none" stroke="'+shade+'" stroke-width=".75" stroke-opacity=".32" stroke-linecap="round"/><g transform="'+head+'" data-part="adult-head"><path d="M70 31 Q69 15 85 13 Q105 10 110 28 L108 42 Q106 49 98 55 L93 59 Q90 61 87 59 L82 55 Q74 49 72 42Z" fill="url(#skin)" stroke="'+shade+'" stroke-width=".85"/>'+(front?'<path d="'+front+'" fill="url(#hair)" stroke="'+hair+'" stroke-width=".45"/><path d="M75 20 Q86 11 99 15" stroke="#ffffff" stroke-opacity=".20" stroke-width="1.5" stroke-linecap="round" fill="none"/>':"")+'<g stroke="#51434a" stroke-linecap="round" fill="none"><path d="M76 33 Q80 30 85 32 M95 32 Q100 30 104 33" stroke-width="1"/><path d="M76 37 Q80 34.8 85 37 M95 37 Q100 34.8 104 37" stroke-width="1.15"/></g><g fill="#51434a"><ellipse cx="81" cy="36.5" rx="1.35" ry="1.15"/><ellipse cx="99" cy="36.5" rx="1.35" ry="1.15"/></g><path d="M90 38 L88 44 L91 44 M85 50 Q90 51.4 95 50" fill="none" stroke="'+shade+'" stroke-width=".9" stroke-linecap="round"/></g></svg>';
+ }
+ const body=bodyPaths.male;
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 330"><defs><linearGradient id="skin"><stop stop-color="'+shade+'"/><stop offset=".37" stop-color="'+skin+'"/><stop offset=".7" stop-color="'+skin+'"/><stop offset="1" stop-color="'+shade+'"/></linearGradient></defs><ellipse cx="90" cy="311" rx="33" ry="5" fill="#171526" opacity=".27"/><g fill="'+hair+'">'+(hairBack[hairMap[a.hairStyle]]||"")+'</g><path d="'+body+'" fill="url(#skin)" stroke="'+shade+'" stroke-width="1.1"/><path d="M78 64 Q90 71 102 64" fill="none" stroke="'+shade+'" stroke-width="1"/><path d="M70 31 Q70 13 90 13 Q110 13 110 31 L108 43 Q106 54 96 60 Q90 63 84 60 Q74 54 72 43Z" fill="url(#skin)" stroke="'+shade+'"/>'+(hairFront[hairMap[a.hairStyle]]?'<path d="'+hairFront[hairMap[a.hairStyle]]+'" fill="'+hair+'"/>':"")+'<g fill="#494144"><ellipse cx="81" cy="37" rx="2" ry="2.5"/><ellipse cx="99" cy="37" rx="2" ry="2.5"/></g><path d="M85 50 Q90 52 95 50" fill="none" stroke="'+shade+'"/>'+(beardPaths[beardMap[a.facialHair]]?'<path d="'+beardPaths[beardMap[a.facialHair]]+'" fill="'+hair+'" opacity="'+(a.facialHair==="light stubble"?".28":a.facialHair==="short stubble"?".48":".92")+'"/>':"")+'</svg>';
 }
 const openable=["shirt","jacket","coat","cardigan","robe"],rollSleeves=["shirt","tshirt","sweater","hoodie","jacket","coat","cardigan","robe","top_generic"],rollLegs=["trousers","shorts","socks"];
 function configurationOptions(type){return ["normal",...(openable.includes(type)?["open","closed","unfastened"]:[]),...(rollSleeves.includes(type)||rollLegs.includes(type)?["rolled"]:[]),"adjusted"];}
@@ -70,7 +87,7 @@ function render(container,state,catalog,options={}){
  function image(asset,name,index,garment){
   const layer=doc.createElement("div"),img=doc.createElement("img");layer.className="pd-layer";layer.style.zIndex=String(index);layer.dataset.garment=name;img.alt="";img.className="pd-image";
   img.src=asset.startsWith("data:")?asset:options.assetResolver?options.assetResolver(asset,garment):new URL(asset,new URL(base,doc.baseURI)).href;
-  if(garment){const v=garment.visual;layer.dataset.condition=v.condition;layer.dataset.configuration=v.configuration;if(v.clip)layer.style.clipPath=v.clip;if(v.transform)layer.style.transform=v.transform;
+  if(garment){const v=garment.visual;layer.dataset.condition=v.condition;layer.dataset.configuration=v.configuration;if(v.clip)layer.style.clipPath=v.clip;const fit=options.garmentOnly?null:headTransform(appearance.gender,garment.type);if(fit)layer.style.transformOrigin=fit.origin;if(v.transform||fit)layer.style.transform=[v.transform,fit?.scale].filter(Boolean).join(" ");
    if(v.condition!=="intact"||v.fastened){const fx=doc.createElement("span");fx.className="pd-effect";fx.dataset.condition=v.condition;fx.dataset.fastened=String(v.fastened);fx.style.maskImage='url("'+img.src+'")';fx.style.webkitMaskImage=fx.style.maskImage;layer.append(img,fx);}else layer.append(img);
   }else layer.append(img);
   img.addEventListener("error",()=>{img.remove();const warning=doc.createElement("p");warning.className="pd-warning";warning.textContent="Missing SVG: "+name;container.append(warning);});rig.append(layer);
@@ -81,5 +98,5 @@ function render(container,state,catalog,options={}){
  if(model.unknown.length){const warning=doc.createElement("p");warning.className="pd-warning";warning.textContent="Unmapped: "+model.unknown.map(i=>i.type).join(", ");container.append(warning);}
  return model;
 }
-return Object.freeze({layers,render,randomAppearance,normalizeAppearance,bodySvg,physicalCatalog,configurationOptions,visualState});
+return Object.freeze({layers,render,randomAppearance,normalizeAppearance,bodySvg,physicalCatalog,configurationOptions,visualState,headTransform});
 });

@@ -100,3 +100,9 @@ Historical source recovered: `HTML.character-studio-image.v20261229-0351.txt`, i
 | WE21 | Implemented; legacy state migration tested |
 | PD13 | Implemented; schematic condition/configuration previews; device QA pending |
 | PD14 | Implemented against logical generator v1.1.0 catalog snapshot; live character-sheet connection pending |
+
+## Wardrobe Lab v0.5.1 — 2027-01-01
+
+- PD15: Redrawn female base as an original stylized adult fashion mannequin, with mature proportions, smaller head, adult face cues, refined limbs and smoothly shaded chest volume, without explicit anatomy or built-in clothing. Five chest profiles use the existing logical-generator category labels. Existing shared 180×330 garment anchors retained; female hats, masks and glasses share the resized head transform. The static fallback SVG matches the generated body.
+- PD16: Added a reversible **Preview base mannequin** mode for each actor. This hides clothing layers visually only, leaving the actor's current outfit, JSON, inventory, and history unchanged; Show all layers restores the view. Garment generation and individual inspection restore their respective layer previews.
+- Validation: 76 automated tests (including previous 10,000-outfit stress test); SVG render inspection of base, five chest profiles, and a dressed mannequin with glasses. Chest and body shapes remain schematic; a front-view 2D rig cannot accurately model individual garment fit or every physical proportion. No production integration or Perchance change.

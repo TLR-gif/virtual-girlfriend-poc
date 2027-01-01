@@ -31,3 +31,13 @@ test("each mapped garment supports distinct condition marks and applicable confi
 test("appearance is deterministic when rng injected and SVG encoded from controlled values",()=>{for(const gender of ["male","female"]){const a=P.randomAppearance(gender,()=>0),b=P.randomAppearance(gender,()=>.99);assert.notDeepEqual(a,b);assert.deepEqual(P.randomAppearance(gender,()=>0),a);assert.match(P.bodySvg(a),/viewBox="0 0 180 330"/);assert.notEqual(P.bodySvg(a),P.bodySvg(b));assert.doesNotMatch(P.bodySvg({...a,hairColor:"<script>",skinColor:"<script>"}),/<script>/);}});
 
 test("Paper Doll uses exact logical-generator schema, gender exclusions and source values",()=>{const physical=require("../data/paper-doll-physical.json");assert.deepEqual(P.physicalCatalog,physical);for(const gender of ["male","female"]){for(let n=0;n<10;n++){const a=P.randomAppearance(gender,()=>n/10);assert.ok(Object.entries(a).every(([key,v])=>key==="gender"||physical[key].includes(v)));assert.equal(Object.hasOwn(a,"facialHair"),gender==="male");assert.equal(Object.hasOwn(a,"breastSize"),gender==="female");assert.deepEqual(P.normalizeAppearance(a),a);}}for(const key of ["skinColor","hairStyle","hairColor","facialHair"]){const vals=physical[key].map(v=>P.bodySvg({...P.randomAppearance("male",()=>.3),[key]:v}));assert.equal(new Set(vals).size,vals.length,key);}});
+
+test("adult female mannequin renders all five logical chest profiles without built-in garments",()=>{
+ const a=P.normalizeAppearance({gender:"female",hairStyle:"bob haircut"}),svgs=P.physicalCatalog.breastSize.map(breastSize=>P.bodySvg({...a,breastSize}));
+ assert.equal(new Set(svgs).size,5);
+ for(const svg of svgs){assert.match(svg,/Adult fashion mannequin/);assert.match(svg,/data-part="adult-female-outline"/);assert.match(svg,/data-part="chest-volume"/);assert.match(svg,/data-part="adult-head"/);assert.doesNotMatch(svg,/<image|<script|data-garment/);}
+ assert.equal(P.layers({items:[],initialized:true},catalog,{gender:"female"}).garments.length,0);
+ assert.equal(fs.readFileSync(path.join(__dirname,"../modules/paper-doll/assets/bodies/female.svg"),"utf8").trim(),P.bodySvg(a));
+ assert.equal(P.headTransform("female","glasses").scale,"scale(0.79)");assert.deepEqual(P.headTransform("female","hat"),P.headTransform("female","mask"));
+ assert.equal(P.headTransform("female","dress"),null);assert.equal(P.headTransform("male","glasses"),null);
+});
