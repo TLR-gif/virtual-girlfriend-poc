@@ -19,10 +19,10 @@ export function validateSchedule(s) {
   return issues;
 }
 export function generateSchedule(character,rules,seed=1) {
-  const log=[],d=dice(hashSeed(seed,'schedule-v1',character.name,character.occupation),log),events=[];
+  const log=[],d=dice(hashSeed(seed,'schedule-v1',character.name,character.occupation),log),events=[],catalog_gaps=[];
   const traits=character.personality??{}, discipline=traits.discipline??3;
-  const pool=rules.occupation_overrides[character.occupation]??rules.occupation_profiles[rules.occupations[character.occupation]];
-  if(!pool)throw Error('No occupation profile: '+character.occupation);
+  let pool=Object.hasOwn(rules.occupation_overrides,character.occupation)?rules.occupation_overrides[character.occupation]:Object.hasOwn(rules.occupations,character.occupation)?rules.occupation_profiles[rules.occupations[character.occupation]]:null;
+  if(!pool){pool=rules.occupation_profiles.creative.filter(x=>x.type==='flexible');catalog_gaps.push({kind:'occupation',requested:String(character.occupation).toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,60)||'unknown',category:'schedule',fallback:'provisional_flexible_work',missing:'logical'});}
   const profile=d.pick('work_profile',pool,pool.map(x=>x.weight));
   const shift=d.pick('work_start_variation',rules.start_variations.values,rules.start_variations.weights);
   const remote=d.chance('remote_work',100*profile.remote_chance);
@@ -97,6 +97,7 @@ export function generateSchedule(character,rules,seed=1) {
   }
   const interests=character.preferences?.interests??[],loves=character.preferences?.loves??[];
   const hobbies=[];
+  for(const entry of interests)if(!Object.hasOwn(rules.hobbies,entry.id))catalog_gaps.push({kind:'hobby',requested:entry.id,category:'schedule',fallback:'no_reserved_time',missing:'logical'});
   for(const entry of new Map([...interests,...loves].filter(x=>rules.hobbies[x.id]).map(x=>[x.id,x])).values()){
     const h=rules.hobbies[entry.id],inLove=loves.some(x=>x.id===entry.id);
     const mods={loves:inLove?15:0,initiative:8*center(traits.initiative),discipline:4*center(discipline),social:h.social==='group'?8*center(traits.sociability):h.social==='solo'?-4*center(traits.sociability):0};
@@ -119,7 +120,7 @@ export function generateSchedule(character,rules,seed=1) {
     hobbies.push({id:entry.id,label:entry.label,commitment,practice_type,frequency_per_week:frequency,minutes,booked_event_ids:booked});
   }
   events.sort((a,b)=>a.start-b.start);
-  const result={version:rules.version,seed,cycle_days:CYCLE_DAYS,epoch:EPOCH,calendar:'game-local wall clock (UTC arithmetic)',discipline,routine_traits:{curiosity:traits.curiosity??3,initiative:traits.initiative??3},work:{profile:profile.id,type:profile.type,holidays_free:profile.holidays_free,phone_access:profile.phone_access,remote,commute_minutes:commute,start_variation_minutes:shift},sleep:{chronotype:chronotype.id,preferred_wake:clock(chronotype.wake),duration_minutes:duration,preparation_minutes:prep,wind_down_minutes:wind},hobbies,events,generation_log:log};
+  const result={version:rules.version,seed,cycle_days:CYCLE_DAYS,epoch:EPOCH,calendar:'game-local wall clock (UTC arithmetic)',discipline,routine_traits:{curiosity:traits.curiosity??3,initiative:traits.initiative??3},work:{profile:profile.id,type:profile.type,holidays_free:profile.holidays_free,phone_access:profile.phone_access,remote,commute_minutes:commute,start_variation_minutes:shift},sleep:{chronotype:chronotype.id,preferred_wake:clock(chronotype.wake),duration_minutes:duration,preparation_minutes:prep,wind_down_minutes:wind},hobbies,events,generation_log:log,catalog_gaps};
   const issues=validateSchedule(result);if(issues.length)throw Error(issues.join('; '));return result;
 }
 // Convert cyclic baseline into date-specific absolute events. Event IDs include cycle occurrence.
