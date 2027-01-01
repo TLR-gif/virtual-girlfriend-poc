@@ -52,8 +52,9 @@ function pressures(c,m,r){
 }
 function rate(o,c,p){
  const usual=c.general_outfit_style?.outfit;
+ const practicalScore=['outdoor_weather_travel','sports_dance_fitness','professional_uniforms_workwear_fittings'].includes(o.category)?8:o.category==='casual_everyday'?6:4;
  const affinity=usual?(o.id===usual.id?.65:0)+(o.category===usual.category?.3:0)-.025*(Math.abs(o.sexy_level-usual.sexy_level)+Math.abs(o.formality_level-usual.formality_level)):0;
- return Math.exp((o.sexy_level-5.5)/4.5*p.sexy+(o.formality_level-5.5)/4.5*p.formal+affinity);
+ return Math.exp((o.sexy_level-5.5)/4.5*p.sexy+(o.formality_level-5.5)/4.5*p.formal+affinity+((practicalScore-5.5)/4.5)*p.practicality);
 }
 function pickPool(catalog,c,ctx){
  const outfitMap=new Map(catalog.game.outfits.map(o=>[o.id,o]));
@@ -73,7 +74,7 @@ function pickPool(catalog,c,ctx){
  return requested.map(id=>outfitMap.get(id)).filter(o=>valid(o,c));
 }
 export function createAppearanceState(){return {schema:'vg-appearance-state-1',current:null,last_event:null,revision:0,processed:[],gaps:createGapLog()}}
-export function generateAppearance(catalog,data,character,state,{event_id,event_type='new_interaction',context={},meters={},seed=1,change='none',wardrobe_changes=[]}={}){
+export function generateAppearance(catalog,data,character,state,{event_id,event_type='new_interaction',context={},meters={},seed=1,change='none',wardrobe_changes=[],preserve_wardrobe=false}={}){
  if(!isAdult(character)||state?.schema!=='vg-appearance-state-1'||typeof event_id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(event_id)||!['new_interaction','appearance_change'].includes(event_type)||!['none','outfit','grooming','both'].includes(change)||!Array.isArray(wardrobe_changes))throw Error('Invalid appearance event');
  if(state.processed.includes(event_id))return {state,appearance:state.current,replayed:true};
  if(event_type==='appearance_change'&&!state.current)throw Error('Initialize appearance first');
@@ -84,20 +85,21 @@ export function generateAppearance(catalog,data,character,state,{event_id,event_
  if(ctx.source==='quick'&&!ctx.scene_id)gap('scene','quick_no_compatible_scene',ctx.category,'logical');
  const p=pressures(character,meters,catalog.character.generation_rules.wardrobe_generation);
  const changedContext=prev&&signature(ctx)!==(prev.selection.context_signature??signature(prev.context));
- const reroll=!prev||change==='outfit'||change==='both'||(event_type==='new_interaction'&&changedContext&&(ctx.channel!=='chat'||ctx.classification==='exact'||ctx.category==='extreme_weather'));
+ const reroll=!prev||change==='outfit'||change==='both'||(event_type==='new_interaction'&&!preserve_wardrobe&&changedContext&&(ctx.channel!=='chat'||ctx.classification==='exact'||ctx.category==='extreme_weather'));
  // A classified current chat context may change clothing; an unknown chat subject never does. Explicit changes still apply.
  let wardrobe=prev?.wardrobe,selection=prev?.selection,presentation=prev?.presentation;
  if(reroll){
   const pool=pickPool(catalog,character,ctx);
-  let options=pool.filter(o=>mapping(data,o));
-  // Unqualified ambiguous/minimal outfits cannot safely infer specific garments.
-  const offer=options.length?pick('outfit',options,options.map(o=>rate(o,character,p)),p):null;
-  let preset=offer?mapping(data,offer):null,level='exact',resolved=offer?.id??'generic_'+ctx.category;
+  const options=pool.filter(o=>mapping(data,o));
+  // Draw from the full logical pool first. Missing visual mappings must not silently distort the probability distribution.
+  const desired=pool.length?pick('outfit',pool,pool.map(o=>rate(o,character,p)),p):null;
+  let offer=desired,preset=offer?mapping(data,offer):null,level='exact',resolved=offer?.id??'generic_'+ctx.category;
   if(!preset){
    level=ctx.classification==='not_cataloged'?'not_cataloged':'equivalent';
-   const requested=pool.length?pick('unmapped_outfit',pool,pool.map(o=>rate(o,character,p)),p):null;
-   gap('outfit',requested?.id??ctx.requested_category,resolved,'logical_and_visual');
-   preset=visualTemplates(ctx,character);
+   const equivalents=options.filter(o=>o.id!==desired?.id);
+   if(equivalents.length){offer=pick('equivalent_outfit',equivalents,equivalents.map(o=>rate(o,character,p)),p);preset=mapping(data,offer);resolved=offer.id}
+   else {offer=null;resolved='generic_'+ctx.category;preset=visualTemplates(ctx,character)}
+   gap('outfit',desired?.id??ctx.requested_category,resolved,'logical_and_visual');
   }
   if(ctx.category==='extreme_weather'){
    level='equivalent';gap('specialist_gear','extreme_weather_equipment',resolved,'logical_and_visual');
@@ -127,7 +129,7 @@ export function generateAppearance(catalog,data,character,state,{event_id,event_
    const keep=80-items.length, archived=prior.slice(-keep);next.archived_wardrobe=[...(next.archived_wardrobe??[]),...prior.slice(0,Math.max(0,prior.length-keep))];
    wardrobe=engine.initialize({},[...archived,...items]);wardrobe.revision=old.revision+1;wardrobe.history=[...old.history,{revision:wardrobe.revision,action:'new_outfit',itemId:null,detail:'New interaction / explicit clothing change'}].slice(-200);
   }else wardrobe=engine.initialize({},items);
-  selection={resolution:level,outfit_id:resolved,reference:resolved===offer?.id?offer.description:preset.outfit,category:ctx.category,context_signature:signature(ctx),provisional:level!=='exact'};
+  selection={resolution:level,requested_outfit_id:desired?.id??null,outfit_id:resolved,reference:resolved===offer?.id?offer.description:preset.outfit,category:ctx.category,context_signature:signature(ctx),provisional:level!=='exact'};
  }
  if(wardrobe_changes.length){
   // The host only invokes this on completed events, never on a proposed change.
@@ -139,7 +141,7 @@ export function generateAppearance(catalog,data,character,state,{event_id,event_
   presentation={...presentation,grooming};
  }
  const appearance={schema:'vg-current-appearance-1',revision:state.revision+1,identity:{name:character.name,age:character.age,gender:character.gender,physical:copy(character.physical??{})},context:ctx,
-  presentation,selection,wardrobe,ai:{physical:copy(character.physical??{}),presentation,clothing:engine.wornDescription(wardrobe),outfit_reference:selection.reference,provisional:selection.provisional,posture:ctx.posture,expression:ctx.expression,gaze:ctx.gaze},generation_log:log};
+  presentation,selection,wardrobe,ai:{name:character.name,age:character.age,gender:character.gender,physical:copy(character.physical??{}),presentation,clothing:engine.wornDescription(wardrobe),outfit_reference:selection.reference,provisional:selection.provisional,posture:ctx.posture,expression:ctx.expression,gaze:ctx.gaze},generation_log:log};
  next.current=appearance;next.last_event=event_id;next.revision++;next.processed.push(event_id);
  return {state:next,appearance,replayed:false};
 }
