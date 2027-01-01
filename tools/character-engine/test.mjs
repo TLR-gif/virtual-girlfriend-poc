@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {generate} from './generator.mjs';
+import {selectQuickSituation} from '../appearance-engine/context.mjs';
 import {generateSchedule,validateSchedule,getBaselineDay,dateAt,DAY} from './schedule.mjs';
 import {createState,actualDay,evaluateDecision,applyDecision,availability,setMeters,spontaneousProposal} from './state.mjs';
 const catalog=JSON.parse(readFileSync(new URL('./catalogs.json',import.meta.url)));
@@ -15,10 +16,15 @@ for(const mode of ['quick','story']){
   assert(c.age>=18&&c.age<=35);assert.equal(c.gender,gender);assert.equal(Object.keys(c.personality).length,13);
   assert(!('facialHair' in c.physical)||gender==='male');assert(!('breastSize' in c.physical)||gender==='female');
   for(const list of Object.values(c.preferences)){assert(list.length>=3&&list.length<=7);assert.equal(new Set(list.map(x=>x.id)).size,list.length)}
-  const scene=catalog.game.situations.find(s=>s.id===c.initial_situation.id);
-  assert(scene.compatible_relationships.some(r=>r.relationship===c.relationship.id&&c.known_for.minutes>=(r.min_acquaintance_minutes??0)&&c.known_for.minutes<=(r.max_acquaintance_minutes??Infinity)));
-  if(interaction!=='any')assert.equal(scene.interaction_type,catalog.character.generation_rules.interaction_type_map[interaction]);
-  assert(['U',gender==='male'?'M':'F'].includes(c.situation_wardrobe.outfit.gender));
+  assert(!('initial_situation' in c));assert(!('situation_wardrobe' in c));
+  assert(['U',gender==='male'?'M':'F'].includes(c.general_outfit_style.outfit.gender));
+  if(mode==='quick'){
+   const q=selectQuickSituation(catalog,c,{seed,interaction});
+   if(q.scene){const scene=catalog.game.situations.find(s=>s.id===q.scene.id);
+   assert(scene.compatible_relationships.some(r=>r.relationship===c.relationship.id&&c.known_for.minutes>=(r.min_acquaintance_minutes??0)&&c.known_for.minutes<=(r.max_acquaintance_minutes??Infinity)));
+   if(interaction!=='any')assert.equal(scene.interaction_type,catalog.character.generation_rules.interaction_type_map[interaction]);}
+   else assert(q.unavailable);
+  }
   if(cat==='partners')assert(['romantic_partners','spouses'].includes(c.relationship.id));
   if(cat==='strangers')assert.equal(c.relationship.id,'strangers');
   if(mode==='story'&&cat==='other')assert(!['romantic_partners','spouses','strangers'].includes(c.relationship.id));
@@ -60,4 +66,6 @@ assert.equal(availability({kind:'sleep'}).phone_possible,false);
 assert.equal(availability({kind:'work',phone_access:'none'}).phone_possible,false);
 assert.throws(()=>setMeters(state,{engagement:101}));
 assert.deepEqual(actualDay(s,JSON.parse(JSON.stringify(state2)),rules,day),actualDay(s,state2,rules,day));
+const unknown=generate(catalog,{seed:99}).character;unknown.occupation='Uncatalogued occupation';unknown.preferences.interests.push({id:'new_hobby',label:'New hobby'});const provisional=generateSchedule(unknown,rules,99);assert.deepEqual(validateSchedule(provisional),[]);assert(provisional.catalog_gaps.some(g=>g.kind==='occupation'));assert(provisional.catalog_gaps.some(g=>g.kind==='hobby'));
 console.log(JSON.stringify({summary,agendaCount,actualDays,determinism:'pass',decisionChecks:'pass',errors:0},null,2));
+

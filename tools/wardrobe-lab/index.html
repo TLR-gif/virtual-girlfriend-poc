@@ -729,11 +729,14 @@ function candidates(input){
   const age=Number(raw.age??raw.physical?.age);if(!Number.isInteger(age)||age<18||age>120)return;
   const gender=String(raw.gender??raw.physical?.gender??"").toLowerCase();
   if(!["male","female","m","f"].includes(gender))return;
-  const profile={name:raw.name.trim().slice(0,120),age,gender:gender==="m"?"male":gender==="f"?"female":gender,outfit:typeof raw.outfit==="string"?raw.outfit.slice(0,1000):""};
+  const profile={name:raw.name.trim().slice(0,120),age,gender:gender==="m"?"male":gender==="f"?"female":gender,outfit:typeof raw.outfit==="string"?raw.outfit.slice(0,1000):"",physical:obj(raw.physical)?copy(raw.physical):undefined};
   result.push({key:"import-"+result.length,role:role||"character",sourceId:String(raw.id??key??"").slice(0,120),profile,wardrobe:wardrobe===undefined?undefined:copy(wardrobe)});
  }
  const collection=(values,role,wardrobes)=>{if(Array.isArray(values))values.forEach(p=>add(p,role,p?.id,own(wardrobes,p?.id)));else if(obj(values))Object.entries(values).forEach(([k,p])=>add(p,role,k,own(wardrobes,k)));};
- if(Array.isArray(data))collection(data,"character");
+ if(data.schema==="vg-current-appearance-1"&&obj(data.identity))add(data.identity,"character",data.identity.id,data.wardrobe);
+ else if(obj(data.character)&&(obj(data.current_appearance)||obj(data.appearance_state?.current))) {const current=data.current_appearance||data.appearance_state.current;add({...data.character,physical:current.identity?.physical??data.character.physical},"character",data.character.id,current.wardrobe);}
+ else if(obj(data.character))add(data.character,"character",data.character.id,data.wardrobe);
+ else if(Array.isArray(data))collection(data,"character");
  else if(data.schema==="vg-game-1"||data.player||data.characters||data.players){add(data.player,"player",data.player?.id,own(data.wardrobe,data.player?.id));collection(data.players,"player",data.wardrobe);collection(data.characters,"character",data.wardrobe);}
  else if(obj(data.profile))add(data.profile,data.profile.profile_type||data.role,data.profile.id,data.wardrobe);
  else add(data,data.profile_type,data.id,data.wardrobe);
@@ -753,7 +756,7 @@ return Object.freeze({candidates,prepare});
 const $=id=>document.getElementById(id), el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
 const status=(msg,err=false)=>{$("status").textContent=msg;$("status").classList.toggle("error",err);};
 try{
- const catalog=globalThis.VGLabCatalog||await (async()=>{const r=await fetch("../../data/wardrobe-catalog.json");if(!r.ok)throw Error("Catalog HTTP "+r.status);return r.json();})();const rules=globalThis.VGLabRules||await (async()=>{const r=await fetch("../../data/wardrobe-rules.json");if(!r.ok)throw Error("Rules HTTP "+r.status);return r.json();})();const engine=VGWardrobe.create(catalog,rules);
+ const catalog=globalThis.VGLabCatalog||await (async()=>{const r=await fetch("../../data/wardrobe-catalog.json");if(!r.ok)throw Error("Catalog HTTP "+r.status);return r.json();})();const rules=globalThis.VGLabRules||await (async()=>{const r=await fetch("../../data/wardrobe-rules.json");if(!r.ok)throw Error("Rules HTTP "+r.status);return r.json();})();const shared=await import("../appearance-engine/wardrobe-core.mjs").then(m=>m.default).catch(()=>VGWardrobe);const engine=shared.create(catalog,rules);
  const dummy=()=>[{id:"player",name:"Dummy Player",gender:"male",age:35},{id:"character",name:"Dummy Character",gender:"female",age:30}];let actors=dummy(),game,unsub,serial=0,imports=[];const isolated={}, view={}, generationLogs={};
  const choices=["casual","work","formal","sport","home","sleep","bath","beach","cold"];
  const select=(values,selected)=>{const s=el("select");for(const v of values){const o=el("option",typeof v==="string"?v:v.label);o.value=typeof v==="string"?v:v.value;s.append(o);}s.value=selected??s.options[0]?.value;return s;};
@@ -764,7 +767,7 @@ try{
   const proposed=dummy().map((a,i)=>{const entry=entries[i];if(!entry)return a;const p=VGWardrobeLabImport.prepare(entry,engine,catalog);return {...p.profile,id:a.id,importState:p.state,note:p.note,importLog:p.log};});
   const g=VGGameState.createGame({player:{id:proposed[0].id,name:proposed[0].name,gender:proposed[0].gender,age:proposed[0].age},mode:"quick",startAt:"2026-12-31T23:55"});g.addCharacter({id:proposed[1].id,name:proposed[1].name,gender:proposed[1].gender,age:proposed[1].age});g.startScene({characterId:"character",channel:"in_person",situation:"Sandbox",location:"Cafe"});
   const initialLogs={};for(const a of proposed){if(a.importState){if(a.importState.initialized)g.setWardrobe(a.id,a.importState,g.getSceneToken());if(a.importLog)initialLogs[a.id]=a.importLog;}else {const result=engine.generateDetailed({situation:a.id==="player"?"casual":"formal",style:a.id==="character"?"dress":"classic",gender:a.gender,rng:()=>0});engine.commitInitial(g,a.id,g.getSceneToken(),result.items);initialLogs[a.id]=result.log;}}
-  unsub?.();actors=proposed.map(a=>({...a,appearance:VGPaperDoll.randomAppearance(a.gender)}));game=g;serial=0;Object.keys(isolated).forEach(k=>delete isolated[k]);Object.keys(view).forEach(k=>delete view[k]);Object.keys(generationLogs).forEach(k=>delete generationLogs[k]);Object.assign(generationLogs,initialLogs);unsub=game.subscribe(render);render();
+  unsub?.();actors=proposed.map(a=>({...a,appearance:a.physical?VGPaperDoll.normalizeAppearance(a.physical,a.gender):VGPaperDoll.randomAppearance(a.gender)}));game=g;serial=0;Object.keys(isolated).forEach(k=>delete isolated[k]);Object.keys(view).forEach(k=>delete view[k]);Object.keys(generationLogs).forEach(k=>delete generationLogs[k]);Object.assign(generationLogs,initialLogs);unsub=game.subscribe(render);render();
  }
  function reset(){imports=[];$("import-json").value="";$("import-file").value="";populateImports();install();}
  function populateImports(){for(const [id,role] of [["import-player","player"],["import-character","character"]]){const selectEl=$(id);selectEl.replaceChildren();const blank=el("option","Dummy "+role);blank.value="";selectEl.append(blank);for(const item of imports){const option=el("option",item.profile.name+" · "+item.profile.age+" · "+item.role);option.value=item.key;selectEl.append(option);}selectEl.value="";}}
