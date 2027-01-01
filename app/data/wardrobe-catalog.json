@@ -1,0 +1,1357 @@
+{
+  "version": "0.1.0-draft",
+  "purpose": "Read-only visual catalog; not a wardrobe engine or authoritative game-state schema.",
+  "sources": [
+    {
+      "file": "HTML.AI-DATING-APP.v2.0.3-UNIFIED-THEME.txt",
+      "lines": "1215,1244",
+      "role": "current profile presets / free-text outfit"
+    },
+    {
+      "file": "LISTS.character-studio-image.v20261229-0351.txt",
+      "lines": "13–93",
+      "role": "75 image studio presets"
+    },
+    {
+      "file": "VG-Game-State-v0.1.0.zip",
+      "role": "wardrobe indexed by actor; item schema not yet fixed"
+    },
+    {
+      "file": "situation_wardrobe_options.txt",
+      "role": "supplementary reference; production connection unverified"
+    }
+  ],
+  "viewBox": [
+    0,
+    0,
+    180,
+    330
+  ],
+  "assets": [
+    {
+      "id": "shoes",
+      "label_es": "Zapatos",
+      "category": "footwear",
+      "z": 80,
+      "aliases": [
+        "shoe",
+        "shoes",
+        "loafers",
+        "flats",
+        "formal shoes",
+        "dance shoes",
+        "heels",
+        "pumps"
+      ],
+      "asset": "assets/garments/shoes.svg"
+    },
+    {
+      "id": "sneakers",
+      "label_es": "Zapatillas",
+      "category": "footwear",
+      "z": 80,
+      "aliases": [
+        "sneaker",
+        "sneakers",
+        "trainer",
+        "trainers"
+      ],
+      "asset": "assets/garments/sneakers.svg"
+    },
+    {
+      "id": "boots",
+      "label_es": "Botas",
+      "category": "footwear",
+      "z": 80,
+      "aliases": [
+        "boot",
+        "boots",
+        "ankle boots",
+        "work boots",
+        "winter boots"
+      ],
+      "asset": "assets/garments/boots.svg"
+    },
+    {
+      "id": "sandals",
+      "label_es": "Sandalias",
+      "category": "footwear",
+      "z": 80,
+      "aliases": [
+        "sandal",
+        "sandals",
+        "flip-flops"
+      ],
+      "asset": "assets/garments/sandals.svg"
+    },
+    {
+      "id": "slippers",
+      "label_es": "Zapatillas de casa",
+      "category": "footwear",
+      "z": 80,
+      "aliases": [
+        "slipper",
+        "slippers"
+      ],
+      "asset": "assets/garments/slippers.svg"
+    },
+    {
+      "id": "socks",
+      "label_es": "Calcetines",
+      "category": "hosiery",
+      "z": 15,
+      "aliases": [
+        "sock",
+        "socks"
+      ],
+      "asset": "assets/garments/socks.svg"
+    },
+    {
+      "id": "tights",
+      "label_es": "Medias/pantis",
+      "category": "hosiery",
+      "z": 15,
+      "aliases": [
+        "tights",
+        "stockings",
+        "pantyhose"
+      ],
+      "asset": "assets/garments/tights.svg"
+    },
+    {
+      "id": "briefs",
+      "label_es": "Ropa interior inferior",
+      "category": "underwear_bottom",
+      "z": 20,
+      "aliases": [
+        "briefs",
+        "underpants",
+        "panties",
+        "knickers"
+      ],
+      "asset": "assets/garments/briefs.svg"
+    },
+    {
+      "id": "boxers",
+      "label_es": "Bóxer",
+      "category": "underwear_bottom",
+      "z": 20,
+      "aliases": [
+        "boxers",
+        "boxer briefs"
+      ],
+      "asset": "assets/garments/boxers.svg"
+    },
+    {
+      "id": "bra",
+      "label_es": "Sujetador",
+      "category": "underwear_top",
+      "z": 21,
+      "aliases": [
+        "bra",
+        "sports bra"
+      ],
+      "asset": "assets/garments/bra.svg"
+    },
+    {
+      "id": "trousers",
+      "label_es": "Pantalón largo",
+      "category": "bottom",
+      "z": 40,
+      "aliases": [
+        "trousers",
+        "pants",
+        "jeans",
+        "chinos",
+        "joggers",
+        "leggings"
+      ],
+      "asset": "assets/garments/trousers.svg"
+    },
+    {
+      "id": "shorts",
+      "label_es": "Pantalón corto",
+      "category": "bottom",
+      "z": 40,
+      "aliases": [
+        "shorts",
+        "training shorts"
+      ],
+      "asset": "assets/garments/shorts.svg"
+    },
+    {
+      "id": "skirt",
+      "label_es": "Falda",
+      "category": "bottom",
+      "z": 40,
+      "aliases": [
+        "skirt",
+        "sarong"
+      ],
+      "asset": "assets/garments/skirt.svg"
+    },
+    {
+      "id": "swim_bottom",
+      "label_es": "Bañador inferior",
+      "category": "bottom",
+      "z": 40,
+      "aliases": [
+        "swim trunks",
+        "swim briefs",
+        "swim shorts",
+        "board shorts",
+        "swim bottoms"
+      ],
+      "asset": "assets/garments/swim_bottom.svg"
+    },
+    {
+      "id": "tshirt",
+      "label_es": "Camiseta",
+      "category": "top",
+      "z": 45,
+      "aliases": [
+        "t-shirt",
+        "tee",
+        "henley",
+        "polo"
+      ],
+      "asset": "assets/garments/tshirt.svg"
+    },
+    {
+      "id": "shirt",
+      "label_es": "Camisa/blusa",
+      "category": "top",
+      "z": 45,
+      "aliases": [
+        "shirt",
+        "blouse",
+        "dress shirt",
+        "oxford shirt",
+        "button-up shirt",
+        "button-down shirt"
+      ],
+      "asset": "assets/garments/shirt.svg"
+    },
+    {
+      "id": "tank",
+      "label_es": "Top sin mangas",
+      "category": "top",
+      "z": 45,
+      "aliases": [
+        "tank",
+        "camisole",
+        "tank top"
+      ],
+      "asset": "assets/garments/tank.svg"
+    },
+    {
+      "id": "sweater",
+      "label_es": "Jersey",
+      "category": "top",
+      "z": 45,
+      "aliases": [
+        "sweater",
+        "turtleneck",
+        "sweatshirt",
+        "mock-neck sweater"
+      ],
+      "asset": "assets/garments/sweater.svg"
+    },
+    {
+      "id": "hoodie",
+      "label_es": "Sudadera con capucha",
+      "category": "top",
+      "z": 45,
+      "aliases": [
+        "hoodie"
+      ],
+      "asset": "assets/garments/hoodie.svg"
+    },
+    {
+      "id": "swim_top",
+      "label_es": "Parte superior de baño",
+      "category": "top",
+      "z": 45,
+      "aliases": [
+        "bikini top",
+        "tankini top",
+        "rash guard"
+      ],
+      "asset": "assets/garments/swim_top.svg"
+    },
+    {
+      "id": "dress",
+      "label_es": "Vestido",
+      "category": "one_piece",
+      "z": 50,
+      "aliases": [
+        "dress",
+        "sundress",
+        "evening gown",
+        "cocktail dress",
+        "shirt dress",
+        "slip dress"
+      ],
+      "asset": "assets/garments/dress.svg"
+    },
+    {
+      "id": "jumpsuit",
+      "label_es": "Mono",
+      "category": "one_piece",
+      "z": 50,
+      "aliases": [
+        "jumpsuit",
+        "overalls",
+        "leotard"
+      ],
+      "asset": "assets/garments/jumpsuit.svg"
+    },
+    {
+      "id": "swimsuit",
+      "label_es": "Bañador completo",
+      "category": "one_piece",
+      "z": 50,
+      "aliases": [
+        "one-piece swimsuit",
+        "swimsuit"
+      ],
+      "asset": "assets/garments/swimsuit.svg"
+    },
+    {
+      "id": "nightgown",
+      "label_es": "Camisón",
+      "category": "one_piece",
+      "z": 50,
+      "aliases": [
+        "nightshirt",
+        "nightgown"
+      ],
+      "asset": "assets/garments/nightgown.svg"
+    },
+    {
+      "id": "jacket",
+      "label_es": "Chaqueta/americana",
+      "category": "outerwear",
+      "z": 60,
+      "aliases": [
+        "jacket",
+        "blazer",
+        "bomber jacket",
+        "overshirt"
+      ],
+      "asset": "assets/garments/jacket.svg"
+    },
+    {
+      "id": "cardigan",
+      "label_es": "Cárdigan",
+      "category": "outerwear",
+      "z": 60,
+      "aliases": [
+        "cardigan"
+      ],
+      "asset": "assets/garments/cardigan.svg"
+    },
+    {
+      "id": "coat",
+      "label_es": "Abrigo/gabardina",
+      "category": "outerwear",
+      "z": 60,
+      "aliases": [
+        "coat",
+        "overcoat",
+        "trench coat",
+        "parka"
+      ],
+      "asset": "assets/garments/coat.svg"
+    },
+    {
+      "id": "vest",
+      "label_es": "Chaleco",
+      "category": "outerwear",
+      "z": 60,
+      "aliases": [
+        "vest",
+        "waistcoat"
+      ],
+      "asset": "assets/garments/vest.svg"
+    },
+    {
+      "id": "robe",
+      "label_es": "Bata/albornoz",
+      "category": "outerwear",
+      "z": 60,
+      "aliases": [
+        "robe",
+        "bathrobe",
+        "dressing gown"
+      ],
+      "asset": "assets/garments/robe.svg"
+    },
+    {
+      "id": "shawl",
+      "label_es": "Chal",
+      "category": "outerwear",
+      "z": 60,
+      "aliases": [
+        "shawl"
+      ],
+      "asset": "assets/garments/shawl.svg"
+    },
+    {
+      "id": "glasses",
+      "label_es": "Gafas",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "glasses",
+        "sunglasses",
+        "goggles"
+      ],
+      "asset": "assets/garments/glasses.svg"
+    },
+    {
+      "id": "hat",
+      "label_es": "Sombrero/gorra",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "hat",
+        "cap",
+        "helmet"
+      ],
+      "asset": "assets/garments/hat.svg"
+    },
+    {
+      "id": "scarf",
+      "label_es": "Bufanda",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "scarf"
+      ],
+      "asset": "assets/garments/scarf.svg"
+    },
+    {
+      "id": "belt",
+      "label_es": "Cinturón",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "belt"
+      ],
+      "asset": "assets/garments/belt.svg"
+    },
+    {
+      "id": "tie",
+      "label_es": "Corbata/pajarita",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "tie",
+        "bow tie"
+      ],
+      "asset": "assets/garments/tie.svg"
+    },
+    {
+      "id": "jewelry",
+      "label_es": "Joyería",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "jewellery",
+        "jewelry",
+        "necklace",
+        "earrings",
+        "bracelet"
+      ],
+      "asset": "assets/garments/jewelry.svg"
+    },
+    {
+      "id": "gloves",
+      "label_es": "Guantes",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "gloves"
+      ],
+      "asset": "assets/garments/gloves.svg"
+    },
+    {
+      "id": "mask",
+      "label_es": "Máscara",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "mask"
+      ],
+      "asset": "assets/garments/mask.svg"
+    },
+    {
+      "id": "pocket_square",
+      "label_es": "Pañuelo de bolsillo",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "pocket square"
+      ],
+      "asset": "assets/garments/pocket_square.svg"
+    },
+    {
+      "id": "apron",
+      "label_es": "Delantal",
+      "category": "accessories",
+      "z": 90,
+      "aliases": [
+        "apron"
+      ],
+      "asset": "assets/garments/apron.svg"
+    },
+    {
+      "id": "towel",
+      "label_es": "Toalla envolvente",
+      "category": "other",
+      "z": 55,
+      "aliases": [
+        "wrapped bath towel",
+        "wrapped towel",
+        "bath towel"
+      ],
+      "asset": "assets/garments/towel.svg"
+    },
+    {
+      "id": "top_generic",
+      "label_es": "Top (tipo no precisado)",
+      "category": "top",
+      "z": 45,
+      "aliases": [
+        "top",
+        "sports top"
+      ],
+      "asset": "assets/garments/top_generic.svg"
+    }
+  ],
+  "composites": {
+    "suit": [
+      "jacket",
+      "trousers"
+    ],
+    "three-piece suit": [
+      "jacket",
+      "vest",
+      "trousers"
+    ],
+    "tuxedo": [
+      "jacket",
+      "trousers"
+    ],
+    "bikini": [
+      "swim_top",
+      "swim_bottom"
+    ],
+    "tankini": [
+      "swim_top",
+      "swim_bottom"
+    ],
+    "tracksuit": [
+      "jacket",
+      "trousers"
+    ],
+    "pyjamas": [
+      "shirt",
+      "trousers"
+    ]
+  },
+  "presets": [
+    {
+      "source": "main_app",
+      "outfit": "Casual T-shirt and jeans",
+      "asset_ids": [
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "main_app",
+      "outfit": "Button-up shirt and chinos",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "main_app",
+      "outfit": "Knit sweater and tailored trousers",
+      "asset_ids": [
+        "sweater",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "main_app",
+      "outfit": "Denim jacket over a plain top and jeans",
+      "asset_ids": [
+        "jacket",
+        "top_generic",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "main_app",
+      "outfit": "Cardigan and tailored trousers",
+      "asset_ids": [
+        "cardigan",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "main_app",
+      "outfit": "Relaxed linen shirt and trousers",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "main_app",
+      "outfit": "Sporty sweatshirt and joggers",
+      "asset_ids": [
+        "sweater",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "main_app",
+      "outfit": "Smart blazer with a shirt and trousers",
+      "asset_ids": [
+        "jacket",
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "main_app",
+      "outfit": "Cozy hoodie and jeans",
+      "asset_ids": [
+        "hoodie",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "main_app",
+      "outfit": "Simple casual outfit with neutral layers",
+      "asset_ids": [],
+      "status": "partial"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "elegant black dress",
+      "asset_ids": [
+        "dress"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "cream knit sweater and dark denim jeans",
+      "asset_ids": [
+        "sweater",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "tailored charcoal trousers and a crisp white shirt",
+      "asset_ids": [
+        "trousers",
+        "shirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "black leather jacket over a white tee with slim jeans",
+      "asset_ids": [
+        "jacket",
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "olive linen shirt and beige chinos",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "charcoal wool coat over a smart casual outfit",
+      "asset_ids": [
+        "coat"
+      ],
+      "status": "partial"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "navy cardigan over a striped shirt with tailored trousers",
+      "asset_ids": [
+        "cardigan",
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "light blue oxford shirt with rolled sleeves and khaki pants",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "dark turtleneck and wide-leg wool trousers",
+      "asset_ids": [
+        "sweater",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "camel trench coat with a simple scarf and dark jeans",
+      "asset_ids": [
+        "coat",
+        "scarf",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "rust corduroy jacket over an off-white shirt",
+      "asset_ids": [
+        "jacket",
+        "shirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "sleek monochromatic grey ensemble",
+      "asset_ids": [],
+      "status": "partial"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "burgundy velvet blazer with black trousers",
+      "asset_ids": [
+        "jacket",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "white cotton shirt loosely tucked into brown leather trousers",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "soft cashmere sweater and pleated trousers",
+      "asset_ids": [
+        "sweater",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "forest green shirt with warm brown corduroy pants",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "black tailored vest over a crisp shirt with dark trousers",
+      "asset_ids": [
+        "vest",
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "linen summer shirt and relaxed beige trousers",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "leather bomber jacket over a dark henley and jeans",
+      "asset_ids": [
+        "jacket",
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "plaid overshirt with a plain tee and straight-leg jeans",
+      "asset_ids": [
+        "jacket",
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "champagne silk shirt and tailored black trousers",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "quilted jacket over a fine-knit sweater and dark pants",
+      "asset_ids": [
+        "jacket",
+        "sweater",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "minimalist black turtleneck and tailored dinner trousers",
+      "asset_ids": [
+        "sweater",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "denim jacket over a simple white blouse with dark jeans",
+      "asset_ids": [
+        "jacket",
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomOutfits",
+      "outfit": "rolled-sleeve linen shirt and linen trousers",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "elegant black dress",
+      "asset_ids": [
+        "dress"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "ivory silk blouse and tailored charcoal trousers",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "fitted burgundy velvet dress with a modest neckline",
+      "asset_ids": [
+        "dress"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "soft cashmere cardigan and pleated midi skirt",
+      "asset_ids": [
+        "cardigan",
+        "skirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "forest green wrap dress with ankle boots",
+      "asset_ids": [
+        "dress",
+        "boots"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "striped Breton top and high-waisted trousers",
+      "asset_ids": [
+        "top_generic",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "champagne satin slip dress with a light shawl",
+      "asset_ids": [
+        "dress",
+        "shawl"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "white cotton shirt tucked into a brown leather skirt",
+      "asset_ids": [
+        "shirt",
+        "skirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "emerald satin blouse and black pencil skirt",
+      "asset_ids": [
+        "shirt",
+        "skirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "bohemian floral maxi dress",
+      "asset_ids": [
+        "dress"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "black cocktail dress with delicate silver jewellery",
+      "asset_ids": [
+        "dress",
+        "jewelry"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "cobalt blue sheath dress with a thin belt",
+      "asset_ids": [
+        "dress",
+        "belt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "warm wool sweater and tartan skirt",
+      "asset_ids": [
+        "sweater",
+        "skirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "cream blouse and a flowing A-line skirt",
+      "asset_ids": [
+        "shirt",
+        "skirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "dark velvet off-shoulder evening gown",
+      "asset_ids": [
+        "dress"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "tailored blazer and matching high-waisted shorts",
+      "asset_ids": [
+        "jacket",
+        "shorts"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "lilac sundress with a light denim jacket",
+      "asset_ids": [
+        "dress",
+        "jacket"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "black ribbed knit dress with a leather belt",
+      "asset_ids": [
+        "dress",
+        "belt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "white linen shirt dress with rolled sleeves",
+      "asset_ids": [
+        "dress"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "sage green blouse and wide-leg cream trousers",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "satin camisole under a structured blazer with tailored pants",
+      "asset_ids": [
+        "tank",
+        "jacket",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "vintage-inspired tea dress with a thin waist belt",
+      "asset_ids": [
+        "dress",
+        "belt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "deep red evening dress with a subtle shimmer",
+      "asset_ids": [
+        "dress"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "cropped knit cardigan over a silk top and pleated skirt",
+      "asset_ids": [
+        "cardigan",
+        "top_generic",
+        "skirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomFemaleOutfits",
+      "outfit": "crisp white shirt and a pleated tennis skirt",
+      "asset_ids": [
+        "shirt",
+        "skirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "tailored navy suit with a crisp white shirt",
+      "asset_ids": [
+        "jacket",
+        "trousers",
+        "shirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "charcoal three-piece suit with a silk tie",
+      "asset_ids": [
+        "jacket",
+        "vest",
+        "trousers",
+        "tie"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "black leather jacket over a white tee and slim jeans",
+      "asset_ids": [
+        "jacket",
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "light blue oxford shirt and rolled chinos",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "dark grey wool overcoat over a tailored suit",
+      "asset_ids": [
+        "coat",
+        "jacket",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "white linen shirt and relaxed beige trousers",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "navy blazer over a fine knit polo and tailored pants",
+      "asset_ids": [
+        "jacket",
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "olive field jacket with a plain tee and dark jeans",
+      "asset_ids": [
+        "jacket",
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "tuxedo with a black bow tie and polished shoes",
+      "asset_ids": [
+        "jacket",
+        "trousers",
+        "tie",
+        "shoes"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "brown tweed jacket with a cream shirt and corduroy trousers",
+      "asset_ids": [
+        "jacket",
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "fitted black shirt with dark tailored trousers",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "checkered flannel shirt over a white tee and jeans",
+      "asset_ids": [
+        "shirt",
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "cream cable-knit sweater and charcoal wool trousers",
+      "asset_ids": [
+        "sweater",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "casual bomber jacket, grey henley and straight jeans",
+      "asset_ids": [
+        "jacket",
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "crisp white dress shirt with rolled sleeves and navy chinos",
+      "asset_ids": [
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "slim dark suit with a burgundy tie and pocket square",
+      "asset_ids": [
+        "jacket",
+        "trousers",
+        "tie",
+        "pocket_square"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "sage knit polo and tailored stone-coloured trousers",
+      "asset_ids": [
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "rugged denim jacket over a dark shirt and work boots",
+      "asset_ids": [
+        "jacket",
+        "shirt",
+        "boots"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "burgundy cashmere sweater over a collared shirt",
+      "asset_ids": [
+        "sweater",
+        "shirt"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "tailored grey waistcoat with a white shirt and dark trousers",
+      "asset_ids": [
+        "vest",
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "black mock-neck sweater and slim black trousers",
+      "asset_ids": [
+        "sweater",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "camel suede jacket over a cream tee and dark denim",
+      "asset_ids": [
+        "jacket",
+        "tshirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "short-sleeve linen shirt and tailored shorts",
+      "asset_ids": [
+        "shirt",
+        "shorts"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "patterned knit cardigan over a white shirt and chinos",
+      "asset_ids": [
+        "cardigan",
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    },
+    {
+      "source": "randomMaleOutfits",
+      "outfit": "classic trench coat over a smart casual shirt and trousers",
+      "asset_ids": [
+        "coat",
+        "shirt",
+        "trousers"
+      ],
+      "status": "mapped_explicit"
+    }
+  ],
+  "policy": {
+    "unknown": "Show original label and unmapped status; never infer absent items or treat unknown as removed.",
+    "removed": "Only authoritative worn=false marks an item removed.",
+    "empty": "An empty or absent wardrobe is uninitialized unless explicitly marked complete by the future wardrobe engine.",
+    "layering": "Render sorted by z then supplied layer order; report collisions rather than modifying state.",
+    "aliases": "Exact normalized garment-type matches only; do not use substring matching on narrative text.",
+    "base": "Neutral stylized adult mannequin, no anatomical details; same coordinates for all layers.",
+    "display": "SVG IDs identify generic silhouettes, not distinct materials, colours, or cuts. Generic tops remain generic."
+  }
+}
