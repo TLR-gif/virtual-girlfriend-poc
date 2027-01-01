@@ -1,4 +1,4 @@
-# Character Lab 1.1.0
+# Character Lab 1.2.0
 
 Independent developer module of Virtual Girlfriend APP. No API calls, no AI, no writes to saved games or production. Export/import JSON is explicit. All values are editorial game-design parameters, not demographic or psychological statistics.
 
@@ -9,7 +9,7 @@ Open the Developer Test Center (tools/index.html) and select Character Generator
 ## Data
 
 * catalogs.json: recovered v20261229-0351 catalog snapshot from the user's Character Engine preview (20 relationships, 291 situations, 203 outfits, 15 general styles, 13 acquaintance durations, 200 names, 46 interests and original preference and peculiarity lists). The original ID and numeric weights are retained. The approved sexual_desire -> sexual_openness coefficient is +1.15, Monogamy is uniform 1–5, Discipline is weighted 10/20/40/20/10. Physical attributes are uniformly drawn, gender-constrained where applicable. Age is uniform within the selected adult range (18–120). 61 occupations including the additional Artist entry are uniform.
-* Quick Game: category weights 20/20/20/20/20, then uniform valid relationship inside the chosen category. Story: 90 strangers / 9 non-partner relationships / 1 partner. Duration is drawn using original duration weights and compatibility ranges; situation is drawn afterward with original score and content-type weights. Scene outfit selection follows gender/role/conditions and original scoring; this is a catalog outfit reference, not the Paper Doll garment state.
+* Quick Game: category weights 20/20/20/20/20, then uniform valid relationship inside the chosen category. Story: 90 strangers / 9 non-partner relationships / 1 partner. Duration is drawn using original duration weights and coverage ranges. Version 1.2 does not select a situation or scene outfit inside generate(), even for Quick Game. Call selectQuickSituation separately when starting an interaction. Story provides a new classified context. The Appearance Engine creates the complete wardrobe state.
 * schedule-rules.json: profiles mapped to every occupation (shared templates with occupation-specific overrides), all 46 interest IDs, chronotypes, sleep duration, commute, routines, adherence table, decision weights and restrictions. Loves entries are person qualities, so they do not get fake hobby slots; if a future Loves item shares an activity ID with Interests it increases commitment. Class/practice, occurrence, target frequency, duration and availability windows are independently rolled.
 * Baseline uses a 21-day repeating cycle (Monday epoch 2027-01-04) for rotating shifts. Cyclic intervals can cross midnight/week boundaries. Fixed, flexible, rotating, split, night and irregular profiles, variable days, holidays-free flag, optional remote work, commuting, preparation, sleep and routines, recurring hobby commitments. If no compatible slot exists the hobby isn't scheduled; frequencies are targets, not guaranteed. The holiday list is supplied by the game (no country-specific calendar assumed). No external clocks/timezone lookup; ISO dates represent game-local wall time and midnight is 1440 minutes after midnight.
 
@@ -50,8 +50,20 @@ Generate without scheduleRules for a fast character-only draw. GenerateSchedule 
 * Discipline influences adherence using the approved proposed test percentages (work 90/95/97/99/99.5, hobbies 55/70/85/93/98, sleep 25/45/65/85/95, wake 35/55/70/90/98; meals and chores as rules file). The 1/3 reschedule conditional probability preserves the original 10% cancel + 5% reschedule at Discipline 3 prior to feasibility checks.
 * Player proposals: probability = clamp(base + weighted dynamic meters + relevant trait modifiers − (activity resistance + 12 × (Discipline−3)) × action cost, 0, 100). Actions have different costs and coefficients. Engagement (current interaction), Rapport (relationship), Sexual Attraction and Romantic Interest are distinct supplied metrics, plus Sociability, Curiosity, Initiative, Trust and Romantic Style where relevant. No redefinition of these metrics. Explicit critical/unsafe contexts, no phone access and sleep block reply; cannot-leave blocks meetings/reschedules. Context must come from actual game activity; e.g., driving or patient care. Potential availability and attention are not online status.
 * A message or call decision does not cancel a work shift; a confirmed meeting can interrupt one feasible event, preserve elapsed time and resume the remainder. Reschedule only a hobby/meal/chores to a free future slot. Apply only once; conflicts lead to defer. Spontaneous initiative is independently seeded and can propose a message; future scheduling of dates via spontaneous proposals remains a next-stage extension. AI context describes actual activity, next activity, meters and stored decision; AI cannot alter baseline. Explicit game integration must call these APIs.
-* Online/offline tracking, precise notification timing, message queue, fatigue carryover, production initialization/evolution of meters, advanced professional obligations and national holidays, consent/relationship boundaries beyond the existing personality catalog, and individual Paper Doll garments are not implemented here. They are future integrations; no claim that the Perchance game is already using this engine.
+* Online/offline tracking, precise notification timing, message queue, fatigue carryover, production initialization/evolution of meters, advanced professional obligations and national holidays, consent/relationship boundaries beyond the existing personality catalog, are not implemented here. They are future integrations; no claim that the Perchance game is already using this engine.
 
 ## Lab
 
 Character, schedule baseline/actual week, exact daily intervals, holiday toggle, hobby commitments, date/time, tester-only Discipline override and four dynamic meter sliders, decision roll and trace, spontaneous initiative, apply accepted plan change, exports and input JSON, batch tests. Changing holiday settings clears natural decisions and tester history (after a plan change, reset tester state first). No localStorage; reload with an exported JSON to reproduce state. On mobile week view is horizontally scrollable inside its own panel. HTML is static and can be served through GitHub Pages after review.
+
+
+## Version 1.2 integration
+
+See [Appearance Engine](../appearance-engine/README.md) for the new independent
+scene/context/appearance API, deterministic modifiers, developer gap log and
+Wardrobe Lab import. Full character exports now include optional
+`appearance_state` and `current_appearance`; older character imports remain supported.
+Unknown occupation profiles receive a **provisional** generic flexible-work baseline
+and a catalog gap; unknown interest IDs do not invent booked hobby times and record a gap.
+The generated baseline has `catalog_gaps`, which a host can forward to the gap logger.
+These provisional hours are game defaults, not actual occupational statistics.
