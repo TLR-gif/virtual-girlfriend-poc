@@ -6,6 +6,7 @@ import {categories,normalizeContext,selectQuickSituation,interpreterRequest} fro
 import {createAppearanceState,generateAppearance} from './appearance.mjs';
 import {createGapLog,recordGap,exportGapLog,readGapLog,persistGapLog} from './gaps.mjs';
 import core from './wardrobe-core.mjs';
+import {resolveStoryContext,resolveStoryAppearance} from './story.mjs';
 const catalog=JSON.parse(fs.readFileSync(new URL('../character-engine/catalogs.json',import.meta.url))),data=JSON.parse(fs.readFileSync(new URL('./wardrobe-data.json',import.meta.url)));
 const engine=core.create(data.catalog,data.rules);
 let cases=0,quick={exact:0,equivalent:0,not_cataloged:0,unavailable:0};
@@ -59,4 +60,8 @@ for(const value of [{character,current_appearance:generated.appearance},generate
  assert.equal(JSON.stringify(result.profile.physical),JSON.stringify(character.physical));
  assert.equal(JSON.stringify(result.state),JSON.stringify(generated.appearance.wardrobe));
 }
-console.log(JSON.stringify({cases,quick,continuity:'pass',idempotence:'pass',fallback:'pass',gapLog:'pass',wardrobeImport:'pass',errors:0},null,2));
+const parsed=await resolveStoryContext({response:'{"category":"outdoor","environment":"outdoor","source":"quick","scene_id":"injected","temperature":"cold"}'});assert.equal(parsed.context.source,'story');assert.equal(parsed.context.scene_id,undefined);
+let invoked=0;const resolved=await resolveStoryAppearance(catalog,data,character,generated.state,{event_id:'provider',seed:1},{invoke:async()=>{invoked++;throw Error('Provider failed')}});assert.equal(invoked,1);assert.deepEqual(resolved.appearance.wardrobe,generated.appearance.wardrobe);assert(resolved.state.gaps.entries.some(x=>x.requested==='interpreter_unavailable'));
+await resolveStoryAppearance(catalog,data,character,resolved.state,{event_id:'provider',seed:1},{invoke:async()=>{invoked++;return {category:'casual'}}});assert.equal(invoked,1);
+const timeout=await resolveStoryContext({invoke:()=>new Promise(()=>{}),timeoutMs:50});assert.equal(timeout.source,'fallback');
+console.log(JSON.stringify({cases,quick,continuity:'pass',idempotence:'pass',fallback:'pass',gapLog:'pass',wardrobeImport:'pass',interpreterTimeout:'pass',errors:0},null,2));
