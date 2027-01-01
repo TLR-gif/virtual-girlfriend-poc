@@ -1,0 +1,78 @@
+import {generate} from './generator.mjs';
+import {generateSchedule,validateSchedule,getBaselineDay,dateAt,dateIndex,DAY,clock} from './schedule.mjs';
+import {createState,setMeters,actualDay,currentActivity,availability,evaluateDecision,applyDecision,spontaneousProposal} from './state.mjs';
+const $=id=>document.getElementById(id);
+const [catalog,rules]=await Promise.all(['catalogs.json','schedule-rules.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('Cannot load '+path);return r.json()}));
+let data,state,week=0,sequence=0,latest=null;
+const meterKeys=['engagement','rapport','sexual_attraction','romantic_interest'];
+const title=s=>String(s??'').replaceAll('_',' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,x=>x.toUpperCase());
+const put=(el,text)=>el.textContent=String(text??'—');
+const element=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)put(el,text);if(cls)el.className=cls;return el};
+const error=e=>{put($('status'),e.message??e);$('status').classList.add('error')};
+const okay=t=>{put($('status'),t);$('status').classList.remove('error')};
+const date=()=>$('date').value;const minute=id=>{const v=$(id).value.split(':').map(Number);return v[0]*60+v[1]};
+const character=()=>data.character;
+const schedule=()=>character().schedule;
+const meterValues=()=>Object.fromEntries(meterKeys.map(k=>[k,Number($(k).value)]));
+const json=x=>JSON.stringify(x,null,2);
+function table(container,headers,rows){const t=element('table'),head=element('tr');headers.forEach(h=>head.append(element('th',h)));t.append(head);rows.forEach(row=>{const tr=element('tr');row.forEach(v=>tr.append(element('td',v)));t.append(tr)});container.replaceChildren(t)}
+function dl(el,entries){el.replaceChildren();for(const [k,v] of entries){el.append(element('dt',title(k)),element('dd',v))}}
+for(const k of meterKeys){const label=element('label'),name=element('span',title(k)+' · 50'),input=element('input');input.type='range';input.min=0;input.max=100;input.value=50;input.id=k;input.oninput=()=>{put(name,title(k)+' · '+input.value);if(state)setMeters(state,meterValues())};label.append(name,input);$('meters').append(label)}
+function initialize(next,importedState=null){
+ if(!next?.character||!next.character.personality||!next.character.occupation)throw Error('Unsupported character file');
+ const c=next.character;if(!c.age||c.age<18||!['female','male'].includes(c.gender))throw Error('Invalid adult character');
+ if(c.personality.discipline===undefined){c.personality.discipline=3;c.personality_labels??={};c.personality_labels.discipline='Balanced (import default)'}
+ if(!c.schedule)c.schedule=generateSchedule(c,rules,next.seed??1);
+ const issues=validateSchedule(c.schedule);if(issues.length)throw Error(issues[0]);
+ if(c.schedule.version!==rules.version)throw Error('Unsupported schedule version');
+ data=next;state=importedState??createState(next.seed??1,meterValues());if(!state.natural||!state.decisions||!state.overrides||!Array.isArray(state.added))throw Error('Unsupported test state');
+ for(const k of meterKeys)if(Number.isFinite(state.meters[k]))$(k).value=state.meters[k];for(const k of meterKeys)$(k).oninput()
+ week=Math.floor(dateIndex(date())/7);sequence=Object.keys(state.decisions).length;latest=null;$('disciplineTest').value='original';$('export').disabled=false;$('reset').disabled=false;$('apply').disabled=true;$('profile').classList.remove('hidden');
+ put($('decisionResult'),'No decision rolled yet.');put($('decisionTrace'),'');render();okay('Character loaded · baseline validated');
+}
+$('settings').onsubmit=e=>{e.preventDefault();try{const opts=Object.fromEntries(new FormData(e.target));for(const k of ['seed','minAge','maxAge'])opts[k]=Number(opts[k]);initialize(generate(catalog,{...opts,scheduleRules:rules}))}catch(e){error(e)}};
+$('random').onclick=()=>{$('settings').elements.seed.value=crypto.getRandomValues(new Uint32Array(1))[0];$('settings').requestSubmit()};
+$('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());initialize(x.character?x:{seed:1,character:x},x.test_state??null)}catch(e){error(e)}finally{e.target.value=''}};
+$('export').onclick=()=>{const blob=new Blob([json({...data,test_state:state})],{type:'application/json'}),a=element('a');a.href=URL.createObjectURL(blob);a.download='character-'+data.seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('reset').onclick=()=>{state=createState(data.seed,meterValues());latest=null;sequence=0;$('apply').disabled=true;put($('decisionResult'),'Test state reset.');put($('decisionTrace'),'');renderAgenda();refreshLogs();okay('Test state reset; baseline preserved')};
+for(const tab of document.querySelectorAll('[data-tab]'))tab.onclick=()=>{for(const x of document.querySelectorAll('[data-tab]')){const on=x===tab;x.setAttribute('aria-selected',on);$(x.dataset.tab).classList.toggle('hidden',!on)}if(data){renderAgenda();refreshLogs()}};
+function render(){
+ const c=character();put($('name'),c.name+', '+c.age);put($('subtitle'),title(c.gender)+' · '+c.occupation+' · '+title(data.mode??'imported'));put($('discipline'),'Discipline '+c.personality.discipline+'/5');
+ dl($('physical'),[['Occupation',c.occupation],...Object.entries(c.physical??{}).map(([k,v])=>[k,v])]);
+ $('traits').replaceChildren();for(const [k,v] of Object.entries(c.personality)){const bar=element('progress');bar.max=5;bar.value=v;const row=element('div',undefined,'trait');row.append(element('span',title(k)+' '+v),bar,element('span',c.personality_labels?.[k]??''));$('traits').append(row)}
+ dl($('relation'),[['Relationship',c.relationship?.label??c.relationship],['Known for',c.known_for?.label],['Initial situation',c.initial_situation?.description],['General outfit',c.general_outfit_style?.style],['Situation outfit',c.situation_wardrobe?.outfit.description],['Peculiarity',c.peculiarity]]);
+ $('preferences').replaceChildren();for(const [k,items] of Object.entries(c.preferences??{})){ $('preferences').append(element('h3',title(k)),element('p',items.map(x=>typeof x==='string'?x:x.label+' ('+x.secretiveness+')').join(' · ')))}
+ renderAgenda();refreshLogs();
+}
+function renderAgenda(){
+ if(!data)return;
+ const s=schedule(),day=dateIndex(date()),first=week*7;
+ $('holiday').checked=state.holidays.includes(date());
+ put($('weekLabel'),dateAt(first)+' — '+dateAt(first+6));
+ put($('scheduleSummary'),title(s.work.type)+' · '+(s.work.remote?'Remote':s.work.commute_minutes+' min commute')+' · '+title(s.sleep.chronotype)+' · '+(s.sleep.duration_minutes/60)+' h sleep');
+ const act=currentActivity(s,state,rules,date(),minute('time')),avail=availability(act);
+ const context=act.label+' · '+title(avail.availability)+' availability · attention '+avail.attention+'%';
+ put($('current'),date()+' '+$('time').value+' — '+context);put($('decisionActivity'),context);
+ const cal=$('calendar');cal.replaceChildren(element('div','Time','heading'));
+ for(let i=0;i<7;i++)cal.append(element('div',new Date(dateAt(first+i)+'T00:00:00Z').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}),'heading'));
+ const hours=element('div',undefined,'hours');for(let h=0;h<24;h++){const x=element('div',clock(h*60),'time');x.style.top=(h*30+6)+'px';hours.append(x)}cal.append(hours);
+ const get=d=>$('view').value==='actual'?actualDay(s,state,rules,dateAt(d)):getBaselineDay(s,dateAt(d));
+ for(let i=0;i<7;i++){
+   const d=first+i,box=element('div',undefined,'day'+(d===day?' selected':''));for(const e of get(d)){const start=Math.max(e.start,d*DAY)-d*DAY,end=Math.min(e.end,(d+1)*DAY)-d*DAY;const event=element('div',undefined,'event '+e.kind+' '+(e.status??''));event.style.top=(start/2)+'px';event.style.height=Math.max(2,(end-start)/2)+'px';event.title=clock(start)+'–'+(end===DAY?'24:00':clock(end))+' '+e.label+(e.status?' · '+e.status:'');event.append(element('b',clock(start)+' '+e.label));box.append(event)}cal.append(box);
+ }
+ table($('hobbies'),['Activity','Commitment','Target / week','Duration','Booked / 3 weeks'],s.hobbies.map(h=>[h.label,title(h.commitment)+(h.practice_type==='class'?' · class':''),h.frequency_per_week,h.minutes+' min',h.booked_event_ids.length]));
+ table($('daylist'),['Start','End','Activity','State'],get(day).map(e=>[clock(Math.max(e.start,day*DAY)),e.end>=(day+1)*DAY?'24:00':clock(e.end),e.label,title(e.status??'baseline')]));
+}
+$('date').onchange=()=>{week=Math.floor(dateIndex(date())/7);renderAgenda()};$('time').onchange=renderAgenda;$('view').onchange=renderAgenda;
+$('prevWeek').onclick=()=>{week--;renderAgenda()};$('nextWeek').onclick=()=>{week++;renderAgenda()};$('thisWeek').onclick=()=>{week=Math.floor(dateIndex(date())/7);renderAgenda()};
+$('holiday').onchange=()=>{const d=date();if(Object.keys(state.overrides).length||state.added.length){$('holiday').checked=state.holidays.includes(d);error(new Error('Reset test state before changing holidays after an applied plan change.'));return}state.holidays=state.holidays.filter(x=>x!==d);if($('holiday').checked)state.holidays.push(d); // explicitly reset natural test outcomes on calendar change
+ state.natural={};state.decisions={};state.event_log=[];latest=null;$('apply').disabled=true;put($('decisionResult'),'Holiday calendar changed. Previous decisions cleared.');put($('decisionTrace'),'');renderAgenda();refreshLogs();okay('Holiday calendar updated; natural events recalculated with same seeds')};
+$('action').onchange=()=>$('rescheduleFields').classList.toggle('hidden',$('action').value!=='reschedule');
+function showDecision(x){latest=x.id;put($('decisionResult'),title(x.outcome)+' · '+(x.probability??0).toFixed(1)+'%'+(x.modifiers?'\nDiscipline '+x.modifiers.discipline+' · resistance '+x.modifiers.resistance+' · motivation '+x.modifiers.motivation.toFixed(1):''));put($('decisionTrace'),json(x));$('apply').disabled=!x.accepted||x.applied||!['meet','reschedule'].includes(x.proposal?.action);refreshLogs()}
+function testCharacter(){const c=character();return $('disciplineTest').value==='original'?c:{...c,personality:{...c.personality,discipline:Number($('disciplineTest').value)}}}
+$('roll').onclick=()=>{try{setMeters(state,meterValues());const p={id:'tester-'+(++sequence),date:date(),minute:minute('time'),action:$('action').value,duration:Number($('length').value),context:{critical_task:$('critical').checked,can_leave:!$('cannotLeave').checked}};if(p.action==='reschedule'){p.new_date=$('newDate').value;p.new_minute=minute('newTime')}showDecision(evaluateDecision(testCharacter(),schedule(),state,rules,p))}catch(e){error(e)}};
+$('spontaneous').onclick=()=>{try{setMeters(state,meterValues());showDecision(spontaneousProposal(testCharacter(),schedule(),state,rules,{date:date(),minute:minute('time')}))}catch(e){error(e)}};
+$('apply').onclick=()=>{try{showDecision(applyDecision(schedule(),state,rules,latest));$('view').value='actual';renderAgenda()}catch(e){error(e)}};
+function refreshLogs(){if(!data)return;put($('characterLog'),json(data.creation_log??[]));put($('scheduleLog'),json(schedule().generation_log));put($('stateLog'),json(state));put($('json'),json({...data,test_state:state}))}
+$('batch').onclick=async()=>{const b=$('batch'),withSchedules=$('batchSchedules').checked;b.disabled=true;const counts={},errors=[];try{for(const mode of ['quick','story']){counts[mode]={};for(let seed=1;seed<=1000;seed++){try{const x=generate(catalog,{seed,mode,scheduleRules:withSchedules?rules:null});const group=x.creation_log.find(x=>x.key==='category').selected;counts[mode][group]=(counts[mode][group]??0)+1}catch(e){errors.push({mode,seed,error:e.message})}if(seed%25===0){put($('batchStatus'),mode+' · '+seed+'/1000');await new Promise(r=>setTimeout(r,0))}}}put($('batchResult'),json({counts,errors}));put($('batchStatus'),'Finished · '+errors.length+' errors')}finally{b.disabled=false}};
+$('settings').requestSubmit();

@@ -1,0 +1,41 @@
+{
+  "summary": {
+    "quick": {
+      "count": 10000,
+      "groups": {
+        "friends": 2031,
+        "acquaintances": 1968,
+        "other": 2051,
+        "partners": 1932,
+        "strangers": 2018
+      },
+      "discipline": [
+        972,
+        1970,
+        4021,
+        2027,
+        1010
+      ]
+    },
+    "story": {
+      "count": 10000,
+      "groups": {
+        "strangers": 9044,
+        "other": 869,
+        "partners": 87
+      },
+      "discipline": [
+        972,
+        1970,
+        4021,
+        2027,
+        1010
+      ]
+    }
+  },
+  "agendaCount": 610,
+  "actualDays": 14030,
+  "determinism": "pass",
+  "decisionChecks": "pass",
+  "errors": 0
+}

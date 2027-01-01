@@ -1,0 +1,41 @@
+{
+  "summary": {
+    "quick": {
+      "count": 100,
+      "groups": {
+        "friends": 25,
+        "acquaintances": 26,
+        "other": 24,
+        "partners": 13,
+        "strangers": 12
+      },
+      "discipline": [
+        7,
+        27,
+        35,
+        18,
+        13
+      ]
+    },
+    "story": {
+      "count": 100,
+      "groups": {
+        "strangers": 96,
+        "other": 2,
+        "partners": 2
+      },
+      "discipline": [
+        7,
+        27,
+        35,
+        18,
+        13
+      ]
+    }
+  },
+  "agendaCount": 610,
+  "actualDays": 14030,
+  "determinism": "pass",
+  "decisionChecks": "pass",
+  "errors": 0
+}
