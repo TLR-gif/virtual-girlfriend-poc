@@ -28,7 +28,7 @@ export function normalizeContext(raw={}){
  const protection=choose(raw.protection,vocabulary.protection,'unknown');
  // Hard environmental requirements outrank an interpreter's category choice.
  if(environment==='outdoor'&&temperature==='extreme_cold')category='extreme_weather';
- else if(environment==='outdoor'&&temperature==='cold'&&protection==='snow')category='winter';
+ else if(environment==='outdoor'&&temperature==='cold')category='winter';
  else if(environment==='outdoor'&&protection==='rain'&&!['winter','extreme_weather'].includes(category))category='outdoor';
  return {category,requested_category:requested,classification:known?'exact':alternative?'equivalent':'not_cataloged',
   environment,temperature,protection,channel:choose(raw.channel,vocabulary.channel,'unknown'),
