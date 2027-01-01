@@ -1,0 +1,2562 @@
+{
+  "version": "1.1.0",
+  "occupation_profiles": {
+    "office": [
+      {
+        "id": "office",
+        "type": "fixed",
+        "weight": 75,
+        "start": 540,
+        "duration": 540,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0.15,
+        "break_minutes": 60
+      },
+      {
+        "id": "early",
+        "type": "fixed",
+        "weight": 15,
+        "start": 480,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0.15,
+        "break_minutes": 30
+      },
+      {
+        "id": "flexible",
+        "type": "flexible",
+        "weight": 10,
+        "start": 540,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "allowed",
+        "remote_chance": 0.4,
+        "break_minutes": 30,
+        "flex_minutes": 60
+      }
+    ],
+    "retail": [
+      {
+        "id": "shop",
+        "type": "split_shift",
+        "weight": 50,
+        "start": 600,
+        "duration": 540,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "break_minutes": 90
+      },
+      {
+        "id": "morning",
+        "type": "fixed",
+        "weight": 25,
+        "start": 540,
+        "duration": 360,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      },
+      {
+        "id": "evening",
+        "type": "fixed",
+        "weight": 25,
+        "start": 900,
+        "duration": 360,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      }
+    ],
+    "creative": [
+      {
+        "id": "flex",
+        "type": "flexible",
+        "weight": 60,
+        "start": 600,
+        "duration": 420,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "allowed",
+        "remote_chance": 0.55,
+        "flex_minutes": 120,
+        "variable_days": true
+      },
+      {
+        "id": "studio",
+        "type": "fixed",
+        "weight": 25,
+        "start": 600,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "allowed",
+        "remote_chance": 0.15,
+        "break_minutes": 30
+      },
+      {
+        "id": "late",
+        "type": "irregular",
+        "weight": 15,
+        "start": 960,
+        "duration": 420,
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "allowed",
+        "remote_chance": 0.2,
+        "variable_days": true,
+        "flex_minutes": 60
+      }
+    ],
+    "shift": [
+      {
+        "id": "morning",
+        "type": "fixed",
+        "weight": 35,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      },
+      {
+        "id": "afternoon",
+        "type": "fixed",
+        "weight": 35,
+        "start": 900,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      },
+      {
+        "id": "night",
+        "type": "night_shift",
+        "weight": 20,
+        "start": 1380,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      },
+      {
+        "id": "rotation",
+        "type": "rotating",
+        "weight": 10,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "rotation_starts": [
+          420,
+          900,
+          1380
+        ]
+      }
+    ],
+    "field": [
+      {
+        "id": "early",
+        "type": "fixed",
+        "weight": 60,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "break_minutes": 30
+      },
+      {
+        "id": "standard",
+        "type": "fixed",
+        "weight": 30,
+        "start": 480,
+        "duration": 540,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "break_minutes": 60
+      },
+      {
+        "id": "flex",
+        "type": "flexible",
+        "weight": 10,
+        "start": 480,
+        "duration": 420,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "allowed",
+        "remote_chance": 0,
+        "flex_minutes": 60
+      }
+    ],
+    "hospitality": [
+      {
+        "id": "day",
+        "type": "fixed",
+        "weight": 30,
+        "start": 480,
+        "duration": 480,
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      },
+      {
+        "id": "evening",
+        "type": "fixed",
+        "weight": 45,
+        "start": 900,
+        "duration": 480,
+        "days": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      },
+      {
+        "id": "late",
+        "type": "night_shift",
+        "weight": 25,
+        "start": 1080,
+        "duration": 480,
+        "days": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      }
+    ],
+    "education": [
+      {
+        "id": "school",
+        "type": "fixed",
+        "weight": 80,
+        "start": 480,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "break_minutes": 30
+      },
+      {
+        "id": "afternoon",
+        "type": "fixed",
+        "weight": 20,
+        "start": 720,
+        "duration": 420,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "break_minutes": 30
+      }
+    ],
+    "transport": [
+      {
+        "id": "morning",
+        "type": "fixed",
+        "weight": 35,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "none",
+        "remote_chance": 0,
+        "critical_on_task": true
+      },
+      {
+        "id": "afternoon",
+        "type": "fixed",
+        "weight": 35,
+        "start": 900,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "none",
+        "remote_chance": 0,
+        "critical_on_task": true
+      },
+      {
+        "id": "night",
+        "type": "night_shift",
+        "weight": 20,
+        "start": 1380,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "none",
+        "remote_chance": 0,
+        "critical_on_task": true
+      },
+      {
+        "id": "rotation",
+        "type": "rotating",
+        "weight": 10,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "none",
+        "remote_chance": 0,
+        "rotation_starts": [
+          420,
+          900,
+          1380
+        ],
+        "critical_on_task": true
+      }
+    ]
+  },
+  "occupations": {
+    "Accountant": "office",
+    "Architect": "office",
+    "Biologist": "office",
+    "Civil engineer": "office",
+    "Computer programmer": "office",
+    "Dentist": "office",
+    "Financial analyst": "office",
+    "Lawyer": "office",
+    "Librarian": "office",
+    "Office administrator": "office",
+    "Physiotherapist": "office",
+    "Receptionist": "office",
+    "Sales representative": "office",
+    "Scientist": "office",
+    "Social worker": "office",
+    "Software engineer": "office",
+    "Veterinarian": "office",
+    "Customer service representative": "office",
+    "Project manager": "office",
+    "Research assistant": "office",
+    "Laboratory technician": "office",
+    "Florist": "retail",
+    "Hairdresser": "retail",
+    "Retail assistant": "retail",
+    "Shop manager": "retail",
+    "Tailor": "retail",
+    "Designer": "creative",
+    "Graphic designer": "creative",
+    "Journalist": "creative",
+    "Musician": "creative",
+    "Photographer": "creative",
+    "Translator": "creative",
+    "Writer": "creative",
+    "Illustrator": "creative",
+    "Sound engineer": "creative",
+    "Firefighter": "shift",
+    "Nurse": "shift",
+    "Paramedic": "shift",
+    "Police officer": "shift",
+    "Security guard": "shift",
+    "Hotel receptionist": "shift",
+    "Warehouse worker": "shift",
+    "Carpenter": "field",
+    "Cleaner": "field",
+    "Electrician": "field",
+    "Farmer": "field",
+    "Mechanic": "field",
+    "Plumber": "field",
+    "Postal worker": "field",
+    "Gardener": "field",
+    "Technician": "field",
+    "Baker": "hospitality",
+    "Barista": "hospitality",
+    "Bartender": "hospitality",
+    "Chef": "hospitality",
+    "Cook": "hospitality",
+    "Fitness instructor": "hospitality",
+    "Teacher": "education",
+    "Bus driver": "transport",
+    "Delivery driver": "transport",
+    "Artist": "creative"
+  },
+  "occupation_overrides": {
+    "Lawyer": [
+      {
+        "id": "office",
+        "type": "fixed",
+        "weight": 75,
+        "start": 540,
+        "duration": 540,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0.15,
+        "break_minutes": 60
+      },
+      {
+        "id": "early",
+        "type": "fixed",
+        "weight": 15,
+        "start": 480,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0.15,
+        "break_minutes": 30
+      },
+      {
+        "id": "flexible",
+        "type": "flexible",
+        "weight": 10,
+        "start": 540,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "allowed",
+        "remote_chance": 0.4,
+        "break_minutes": 30,
+        "flex_minutes": 60
+      }
+    ],
+    "Retail assistant": [
+      {
+        "id": "shop",
+        "type": "split_shift",
+        "weight": 50,
+        "start": 600,
+        "duration": 540,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "break_minutes": 90
+      },
+      {
+        "id": "morning",
+        "type": "fixed",
+        "weight": 25,
+        "start": 540,
+        "duration": 360,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      },
+      {
+        "id": "evening",
+        "type": "fixed",
+        "weight": 25,
+        "start": 900,
+        "duration": 360,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      }
+    ],
+    "Musician": [
+      {
+        "id": "flex",
+        "type": "flexible",
+        "weight": 60,
+        "start": 600,
+        "duration": 420,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "allowed",
+        "remote_chance": 0.55,
+        "flex_minutes": 120,
+        "variable_days": true
+      },
+      {
+        "id": "studio",
+        "type": "fixed",
+        "weight": 25,
+        "start": 600,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "allowed",
+        "remote_chance": 0.15,
+        "break_minutes": 30
+      },
+      {
+        "id": "late",
+        "type": "irregular",
+        "weight": 15,
+        "start": 960,
+        "duration": 420,
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "allowed",
+        "remote_chance": 0.2,
+        "variable_days": true,
+        "flex_minutes": 60
+      }
+    ],
+    "Illustrator": [
+      {
+        "id": "flex",
+        "type": "flexible",
+        "weight": 60,
+        "start": 600,
+        "duration": 420,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "allowed",
+        "remote_chance": 0.55,
+        "flex_minutes": 120,
+        "variable_days": true
+      },
+      {
+        "id": "studio",
+        "type": "fixed",
+        "weight": 25,
+        "start": 600,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "allowed",
+        "remote_chance": 0.15,
+        "break_minutes": 30
+      },
+      {
+        "id": "late",
+        "type": "irregular",
+        "weight": 15,
+        "start": 960,
+        "duration": 420,
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "allowed",
+        "remote_chance": 0.2,
+        "variable_days": true,
+        "flex_minutes": 60
+      }
+    ],
+    "Nurse": [
+      {
+        "id": "morning",
+        "type": "rotating",
+        "weight": 35,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "rotation_starts": [
+          420,
+          900,
+          1380
+        ],
+        "critical_on_task": true
+      },
+      {
+        "id": "afternoon",
+        "type": "rotating",
+        "weight": 35,
+        "start": 900,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "rotation_starts": [
+          900,
+          1380,
+          420
+        ],
+        "critical_on_task": true
+      },
+      {
+        "id": "night",
+        "type": "rotating",
+        "weight": 30,
+        "start": 1380,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "rotation_starts": [
+          1380,
+          420,
+          900
+        ],
+        "critical_on_task": true
+      }
+    ],
+    "Baker": [
+      {
+        "id": "early",
+        "type": "fixed",
+        "weight": 75,
+        "start": 240,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      },
+      {
+        "id": "day",
+        "type": "fixed",
+        "weight": 25,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      }
+    ],
+    "Bartender": [
+      {
+        "id": "late",
+        "type": "night_shift",
+        "weight": 70,
+        "start": 1080,
+        "duration": 480,
+        "days": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      },
+      {
+        "id": "evening",
+        "type": "fixed",
+        "weight": 30,
+        "start": 900,
+        "duration": 480,
+        "days": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0
+      }
+    ],
+    "Fitness instructor": [
+      {
+        "id": "split",
+        "type": "split_shift",
+        "weight": 60,
+        "start": 420,
+        "duration": 720,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "break_minutes": 300
+      },
+      {
+        "id": "evening",
+        "type": "fixed",
+        "weight": 40,
+        "start": 840,
+        "duration": 420,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0
+      }
+    ],
+    "Dentist": [
+      {
+        "id": "clinic",
+        "type": "fixed",
+        "weight": 80,
+        "start": 540,
+        "duration": 540,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "break_minutes": 60,
+        "critical_on_task": true
+      },
+      {
+        "id": "early",
+        "type": "fixed",
+        "weight": 20,
+        "start": 480,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": true,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "critical_on_task": true
+      }
+    ],
+    "Paramedic": [
+      {
+        "id": "morning",
+        "type": "fixed",
+        "weight": 35,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "critical_on_task": true
+      },
+      {
+        "id": "afternoon",
+        "type": "fixed",
+        "weight": 35,
+        "start": 900,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "critical_on_task": true
+      },
+      {
+        "id": "night",
+        "type": "night_shift",
+        "weight": 20,
+        "start": 1380,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "critical_on_task": true
+      },
+      {
+        "id": "rotation",
+        "type": "rotating",
+        "weight": 10,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "rotation_starts": [
+          420,
+          900,
+          1380
+        ],
+        "critical_on_task": true
+      }
+    ],
+    "Firefighter": [
+      {
+        "id": "morning",
+        "type": "fixed",
+        "weight": 35,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "critical_on_task": true
+      },
+      {
+        "id": "afternoon",
+        "type": "fixed",
+        "weight": 35,
+        "start": 900,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "critical_on_task": true
+      },
+      {
+        "id": "night",
+        "type": "night_shift",
+        "weight": 20,
+        "start": 1380,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "critical_on_task": true
+      },
+      {
+        "id": "rotation",
+        "type": "rotating",
+        "weight": 10,
+        "start": 420,
+        "duration": 480,
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "holidays_free": false,
+        "phone_access": "limited",
+        "remote_chance": 0,
+        "rotation_starts": [
+          420,
+          900,
+          1380
+        ],
+        "critical_on_task": true
+      }
+    ]
+  },
+  "hobbies": {
+    "hiking": {
+      "scheduled_probability": 0.35,
+      "frequency": [
+        1,
+        2
+      ],
+      "duration": [
+        120,
+        300
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          420,
+          840
+        ]
+      ],
+      "social": "solo"
+    },
+    "painting": {
+      "scheduled_probability": 0.4,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        60,
+        180
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "windows": [
+        [
+          1020,
+          1260
+        ]
+      ],
+      "social": "mixed",
+      "class_probability": 0.35
+    },
+    "literature": {
+      "scheduled_probability": 0.25,
+      "frequency": [
+        2,
+        7
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1200,
+          1410
+        ]
+      ],
+      "social": "solo"
+    },
+    "romance_novels": {
+      "scheduled_probability": 0.25,
+      "frequency": [
+        2,
+        7
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1200,
+          1410
+        ]
+      ],
+      "social": "solo"
+    },
+    "fitness": {
+      "scheduled_probability": 0.75,
+      "frequency": [
+        2,
+        5
+      ],
+      "duration": [
+        45,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          360,
+          540
+        ],
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "mixed",
+      "class_probability": 0.35
+    },
+    "photography": {
+      "scheduled_probability": 0.25,
+      "frequency": [
+        1,
+        2
+      ],
+      "duration": [
+        60,
+        180
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          540,
+          1140
+        ]
+      ],
+      "social": "solo"
+    },
+    "cooking": {
+      "scheduled_probability": 0.3,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        60,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          660,
+          900
+        ],
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo"
+    },
+    "dance": {
+      "scheduled_probability": 0.65,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        60,
+        120
+      ],
+      "days": [
+        3,
+        4,
+        5
+      ],
+      "windows": [
+        [
+          1080,
+          1560
+        ]
+      ],
+      "social": "group",
+      "class_probability": 0.35
+    },
+    "gardening": {
+      "scheduled_probability": 0.45,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        120
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          480,
+          780
+        ]
+      ],
+      "social": "solo"
+    },
+    "cinema": {
+      "scheduled_probability": 0.15,
+      "frequency": [
+        1,
+        2
+      ],
+      "duration": [
+        120,
+        180
+      ],
+      "days": [
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          960,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "video_games": {
+      "scheduled_probability": 0.3,
+      "frequency": [
+        1,
+        5
+      ],
+      "duration": [
+        60,
+        180
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1440
+        ]
+      ],
+      "social": "solo"
+    },
+    "music": {
+      "scheduled_probability": 0.6,
+      "frequency": [
+        1,
+        4
+      ],
+      "duration": [
+        60,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "mixed",
+      "class_probability": 0.35
+    },
+    "cycling": {
+      "scheduled_probability": 0.5,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        60,
+        180
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          420,
+          840
+        ]
+      ],
+      "social": "solo"
+    },
+    "running": {
+      "scheduled_probability": 0.7,
+      "frequency": [
+        2,
+        5
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          360,
+          540
+        ],
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo"
+    },
+    "sports": {
+      "scheduled_probability": 0.65,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        60,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          960,
+          1320
+        ]
+      ],
+      "social": "group"
+    },
+    "travel": {
+      "scheduled_probability": 0.1,
+      "frequency": [
+        1,
+        1
+      ],
+      "duration": [
+        180,
+        360
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          480,
+          1080
+        ]
+      ],
+      "social": "solo"
+    },
+    "camping": {
+      "scheduled_probability": 0.15,
+      "frequency": [
+        1,
+        1
+      ],
+      "duration": [
+        180,
+        360
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          480,
+          1080
+        ]
+      ],
+      "social": "solo"
+    },
+    "nature_watching": {
+      "scheduled_probability": 0.25,
+      "frequency": [
+        1,
+        2
+      ],
+      "duration": [
+        60,
+        180
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          420,
+          840
+        ]
+      ],
+      "social": "solo"
+    },
+    "board_games": {
+      "scheduled_probability": 0.5,
+      "frequency": [
+        1,
+        2
+      ],
+      "duration": [
+        60,
+        180
+      ],
+      "days": [
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          960,
+          1380
+        ]
+      ],
+      "social": "group"
+    },
+    "chess": {
+      "scheduled_probability": 0.45,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        45,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "mixed"
+    },
+    "theatre": {
+      "scheduled_probability": 0.3,
+      "frequency": [
+        1,
+        2
+      ],
+      "duration": [
+        90,
+        180
+      ],
+      "days": [
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "group"
+    },
+    "singing": {
+      "scheduled_probability": 0.5,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        45,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "mixed",
+      "class_probability": 0.35
+    },
+    "language_learning": {
+      "scheduled_probability": 0.6,
+      "frequency": [
+        1,
+        4
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "mixed",
+      "class_probability": 0.35
+    },
+    "meditation": {
+      "scheduled_probability": 0.65,
+      "frequency": [
+        2,
+        7
+      ],
+      "duration": [
+        15,
+        45
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          360,
+          540
+        ],
+        [
+          1200,
+          1380
+        ]
+      ],
+      "social": "solo",
+      "class_probability": 0.35
+    },
+    "animal_care": {
+      "scheduled_probability": 0.45,
+      "frequency": [
+        1,
+        5
+      ],
+      "duration": [
+        30,
+        60
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          420,
+          600
+        ],
+        [
+          1020,
+          1260
+        ]
+      ],
+      "social": "solo"
+    },
+    "baking": {
+      "scheduled_probability": 0.35,
+      "frequency": [
+        1,
+        2
+      ],
+      "duration": [
+        60,
+        180
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          480,
+          840
+        ]
+      ],
+      "social": "solo"
+    },
+    "food_and_wine": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        2
+      ],
+      "duration": [
+        60,
+        120
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          720,
+          900
+        ],
+        [
+          1080,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "astronomy": {
+      "scheduled_probability": 0.25,
+      "frequency": [
+        1,
+        2
+      ],
+      "duration": [
+        60,
+        180
+      ],
+      "days": [
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1260,
+          1560
+        ]
+      ],
+      "social": "solo"
+    },
+    "drawing": {
+      "scheduled_probability": 0.4,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        45,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo",
+      "class_probability": 0.35
+    },
+    "calligraphy": {
+      "scheduled_probability": 0.35,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo"
+    },
+    "knitting": {
+      "scheduled_probability": 0.35,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo"
+    },
+    "sewing": {
+      "scheduled_probability": 0.35,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo"
+    },
+    "model_building": {
+      "scheduled_probability": 0.35,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo"
+    },
+    "collecting": {
+      "scheduled_probability": 0.35,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo"
+    },
+    "stamp_collecting": {
+      "scheduled_probability": 0.35,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo"
+    },
+    "writing": {
+      "scheduled_probability": 0.35,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        120
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1320
+        ]
+      ],
+      "social": "solo"
+    },
+    "architecture": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "cars": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "fashion": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "history": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "philosophy": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "politics": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "psychology": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "science": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "science_fiction": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    },
+    "technology": {
+      "scheduled_probability": 0.2,
+      "frequency": [
+        1,
+        3
+      ],
+      "duration": [
+        30,
+        90
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "windows": [
+        [
+          1020,
+          1380
+        ]
+      ],
+      "social": "mixed"
+    }
+  },
+  "start_variations": {
+    "values": [
+      -60,
+      -30,
+      0,
+      30,
+      60
+    ],
+    "weights": [
+      5,
+      15,
+      60,
+      15,
+      5
+    ]
+  },
+  "chronotypes": [
+    {
+      "id": "very_early",
+      "wake": 330,
+      "weight": 10
+    },
+    {
+      "id": "early",
+      "wake": 390,
+      "weight": 20
+    },
+    {
+      "id": "intermediate",
+      "wake": 450,
+      "weight": 40
+    },
+    {
+      "id": "night_owl",
+      "wake": 510,
+      "weight": 25
+    },
+    {
+      "id": "extreme_night_owl",
+      "wake": 600,
+      "weight": 5
+    }
+  ],
+  "sleep_duration": {
+    "values": [
+      360,
+      390,
+      420,
+      450,
+      480,
+      510,
+      540
+    ],
+    "weights": [
+      5,
+      10,
+      20,
+      25,
+      25,
+      10,
+      5
+    ]
+  },
+  "routines": {
+    "preparation": [
+      30,
+      90
+    ],
+    "commute": [
+      10,
+      60
+    ],
+    "wind_down": [
+      15,
+      45
+    ],
+    "breakfast": [
+      10,
+      30
+    ],
+    "lunch": [
+      30,
+      90
+    ],
+    "dinner": [
+      30,
+      60
+    ],
+    "chores": [
+      30,
+      90
+    ]
+  },
+  "adherence": {
+    "work": [
+      90,
+      95,
+      97,
+      99,
+      99.5
+    ],
+    "hobby": [
+      55,
+      70,
+      85,
+      93,
+      98
+    ],
+    "sleep": [
+      25,
+      45,
+      65,
+      85,
+      95
+    ],
+    "wake": [
+      35,
+      55,
+      70,
+      90,
+      98
+    ],
+    "meal": [
+      30,
+      50,
+      70,
+      85,
+      95
+    ],
+    "chores": [
+      30,
+      50,
+      70,
+      90,
+      98
+    ]
+  },
+  "resistance": {
+    "free": 0,
+    "relaxing": 5,
+    "reading": 10,
+    "hobby_occasional": 15,
+    "chores": 20,
+    "meal": 30,
+    "hobby": 40,
+    "scheduled_class": 55,
+    "sleep": 60,
+    "work_flexible": 65,
+    "work": 85,
+    "work_critical": 100,
+    "commute": 65,
+    "preparation": 35,
+    "wind_down": 25
+  },
+  "decision_actions": {
+    "message": {
+      "cost": 0.35,
+      "base": 50,
+      "weights": {
+        "engagement": 0.3,
+        "sexual_attraction": 0.2,
+        "romantic_interest": 0.2,
+        "rapport": 0.15
+      }
+    },
+    "call": {
+      "cost": 0.65,
+      "base": 50,
+      "weights": {
+        "engagement": 0.3,
+        "sexual_attraction": 0.15,
+        "romantic_interest": 0.25,
+        "rapport": 0.15
+      }
+    },
+    "meet": {
+      "cost": 1,
+      "base": 45,
+      "weights": {
+        "engagement": 0.2,
+        "sexual_attraction": 0.2,
+        "romantic_interest": 0.3,
+        "rapport": 0.15
+      }
+    },
+    "reschedule": {
+      "cost": 0.8,
+      "base": 45,
+      "weights": {
+        "engagement": 0.2,
+        "sexual_attraction": 0.15,
+        "romantic_interest": 0.3,
+        "rapport": 0.2
+      }
+    }
+  },
+  "decision_traits": {
+    "sociability": 4,
+    "curiosity": 4,
+    "initiative": 4,
+    "trust": 5,
+    "romantic_style": 3
+  },
+  "discipline_resistance": 12
+}
