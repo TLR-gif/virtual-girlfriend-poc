@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 330"><ellipse cx="90" cy="35" rx="20" ry="25" fill="#c5c8d0" stroke="#353d4b" stroke-width="1.2"/><rect x="80" y="54" width="20" height="14" rx="3" fill="#c5c8d0" stroke="#353d4b" stroke-width="1.2"/><path d="M77 63 L58 69 L49 91 L42 149 Q38 165 49 165 L60 151 L70 104 L70 169 L74 220 L77 295 H88 L90 187 L93 295 H104 L108 220 L110 169 L110 104 L120 151 L131 165 Q142 165 138 149 L131 91 L122 69 L103 63Z" fill="#c5c8d0" stroke="#353d4b" stroke-width="1.5" stroke-linejoin="round"/><path d="M77 291 H88 V305 H67 Q65 298 77 291Z M93 291 H104 Q117 298 113 305 H93Z" fill="#c5c8d0" stroke="#353d4b" stroke-width="1.5" stroke-linejoin="round"/><path d="M90 73 V136" fill="none" stroke="#a4a8b4" stroke-width="1.3" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 330">
+ <defs>
+  <linearGradient id="skin" x1="0" x2="1" y1="0" y2=".2"><stop stop-color="#b4a296"/><stop offset=".38" stop-color="#ead6c3"/><stop offset=".68" stop-color="#dac2ad"/><stop offset="1" stop-color="#a58d7c"/></linearGradient>
+  <linearGradient id="hair" x1="0" x2="1" y1="0" y2=".8"><stop stop-color="#92735b"/><stop offset="1" stop-color="#4e3b31"/></linearGradient>
+ </defs>
+ <ellipse cx="90" cy="311" rx="33" ry="5" fill="#171526" opacity=".27"/>
+ <path d="M82 51 L80 62 Q69 64 59 70 Q54 74 51 84 L44 141 Q42 152 43 159 Q43 166 48 167 Q54 169 57 161 L63 140 L71 105 Q74 123 73 143 L71 163 Q70 175 73 188 L75 220 L77 290 Q72 294 67 300 Q64 306 71 306 H87 Q89 306 89 302 L89 224 L90 187 L92 224 L92 302 Q92 306 96 306 H110 Q117 306 113 300 L104 290 L106 220 L107 188 Q110 175 109 163 L107 143 Q106 123 109 105 L117 140 L123 161 Q126 169 132 167 Q137 166 137 159 Q138 152 136 141 L129 84 Q126 74 121 70 Q111 64 100 62 L98 51Z" fill="url(#skin)" stroke="#89776b" stroke-width="1.1" stroke-linejoin="round"/>
+ <path d="M78 64 Q90 71 102 64 M72 83 Q81 78 87 81 M93 81 Q99 78 108 83 M90 177 V187 M51 153 L49 161 M129 153 L131 161" fill="none" stroke="#b19a89" stroke-width="1" stroke-linecap="round"/>
+ <path d="M70 29 Q70 13 90 13 Q110 13 110 29 L109 44 Q107 53 98 59 Q90 63 82 59 Q73 53 71 44Z" fill="url(#skin)" stroke="#89776b" stroke-width="1"/>
+ <path d="M70 34 L68 25 Q67 13 78 11 L75 8 Q90 11 96 7 Q112 9 113 23 L110 34 L106 31 L104 20 Q95 25 86 21 Q80 25 74 25 L73 34Z" fill="url(#hair)" stroke="#665041" stroke-width=".8"/>
+ <path d="M75 17 Q87 11 99 13 M79 20 Q89 17 95 17" fill="none" stroke="#b59a79" stroke-width="1.2" stroke-linecap="round"/>
+ <path d="M76 33 L85 32 M95 32 L104 33" fill="none" stroke="#765c48" stroke-width="1.3" stroke-linecap="round"/>
+ <ellipse cx="81" cy="37" rx="2.4" ry="2.8" fill="#494144"/><ellipse cx="99" cy="37" rx="2.4" ry="2.8" fill="#494144"/>
+ <path d="M89 39 L88 44 L91 44 M85 50 Q90 52 95 50" fill="none" stroke="#9e7a69" stroke-width="1" stroke-linecap="round"/>
+</svg>

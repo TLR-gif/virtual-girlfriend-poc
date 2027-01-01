@@ -1353,5 +1353,3129 @@
     "aliases": "Exact normalized garment-type matches only; do not use substring matching on narrative text.",
     "base": "Neutral stylized adult mannequin, no anatomical details; same coordinates for all layers.",
     "display": "SVG IDs identify generic silhouettes, not distinct materials, colours, or cuts. Generic tops remain generic."
+  },
+  "historical_situations": {
+    "source": "situation_wardrobe_options.txt",
+    "status": "reference_only",
+    "situations": [
+      {
+        "id": "in_person_nsfw_001",
+        "title": "Two visitors alone on a deserted nudist beach",
+        "options": [
+          "No clothing (where permitted)",
+          "Topless with swimwear bottoms (where permitted)",
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Board shorts",
+          "Loose T-shirt over swimwear",
+          "Swimwear with a sarong"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_002",
+        "title": "An accidental encounter in the wrong gym changing room",
+        "options": [
+          "Plain T-shirt, joggers and sneakers",
+          "Moisture-wicking T-shirt, training shorts and trainers",
+          "Athletic tank, gym shorts and trainers",
+          "Sports top, leggings and trainers",
+          "Matching tracksuit and trainers",
+          "A wrapped bath towel",
+          "Gym towel robe after a workout"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_003",
+        "title": "Two guests at a private rooftop pool after hours",
+        "options": [
+          "Two-piece bikini",
+          "Tankini and swim bottoms",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Board shorts",
+          "Swim briefs",
+          "Swimwear with a pool robe",
+          "Swimwear with a sarong",
+          "Open linen beach shirt over swimwear",
+          "Rash guard and swim shorts"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_004",
+        "title": "Two bathers sharing a secluded hot spring",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Swim briefs",
+          "A wrapped bath towel",
+          "Waffle-knit spa robe",
+          "Swimwear with a pool robe",
+          "No clothing (where permitted)"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_005",
+        "title": "Two guests sharing a beach cabana",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Board shorts",
+          "Swimwear with a sarong",
+          "Lightweight beach kaftan over swimwear",
+          "Open linen beach shirt over swimwear",
+          "Linen shirt and shorts with sandals",
+          "Loose beach sundress",
+          "Loose T-shirt over swimwear"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_006",
+        "title": "Two visitors at a clothing-optional spa",
+        "options": [
+          "No clothing (where permitted)",
+          "Topless with swimwear bottoms (where permitted)",
+          "A wrapped bath towel",
+          "Waffle-knit spa robe",
+          "Cotton bathrobe",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Two-piece bikini"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_007",
+        "title": "Two guests alone in a hotel swimming pool",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Tankini and swim bottoms",
+          "Board shorts",
+          "Swim briefs",
+          "Rash guard and swim shorts",
+          "Swimwear with a pool robe",
+          "Swimwear with a sarong",
+          "Loose T-shirt over swimwear"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_008",
+        "title": "Two strangers sharing a sauna",
+        "options": [
+          "A wrapped bath towel",
+          "Waffle-knit spa robe",
+          "No clothing (where permitted)",
+          "Swim trunks",
+          "One-piece swimsuit",
+          "Two-piece bikini"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_009",
+        "title": "Two guests on a private costume party balcony",
+        "options": [
+          "Masquerade costume and decorative mask",
+          "Vintage-inspired dress and accessories",
+          "Gothic-inspired costume and boots",
+          "Fantasy-inspired costume and cape",
+          "Nautical pirate-inspired costume",
+          "Disco-inspired outfit and platform shoes",
+          "Retro printed shirt and high-waisted trousers",
+          "Theatrical jacket, fitted trousers and stage boots",
+          "Cocktail dress and dress shoes",
+          "Tuxedo, bow tie and formal shoes"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_010",
+        "title": "Someone helping another person with a wardrobe malfunction before a party",
+        "options": [
+          "Cocktail dress and dress shoes",
+          "Floor-length evening dress and dress shoes",
+          "Two-piece suit, shirt and dress shoes",
+          "Suit jacket, blouse and knee-length skirt",
+          "Tailored jumpsuit and flats",
+          "Wrap dress and low heels",
+          "Unstructured blazer, T-shirt and trousers",
+          "Crisp collared shirt with formal trousers",
+          "Midi dress and ankle boots",
+          "Waistcoat, collared shirt and trousers"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_011",
+        "title": "A photographer and a model during a private photography session",
+        "options": [
+          "Photographer: Black studio top, trousers and flat shoes",
+          "Photographer: Photographer's utility vest, T-shirt, trousers and boots",
+          "Photographer: Plain T-shirt, jeans and sneakers",
+          "Short-sleeve button-down shirt and shorts",
+          "Cocktail dress and dress shoes",
+          "Smart casual shirt, trousers and loafers",
+          "Silk shirt with tailored trousers",
+          "Casual blouse and jeans",
+          "Plain opaque bodysuit and high-waisted trousers",
+          "Plain fitted T-shirt and neutral trousers for a fitting"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_012",
+        "title": "A customer and a tailor during a wardrobe fitting",
+        "options": [
+          "Tailor: Tailor's vest, shirt, trousers and measuring tape",
+          "Customer: Unfinished suit with temporary fitting marks",
+          "Customer: Basted dress or toile with temporary fitting marks",
+          "Customer: Simple camisole and fitted shorts for a garment fitting",
+          "Customer: Plain tank and close-fitting trousers for a garment fitting",
+          "Customer: Button-down shirt and tailored trousers",
+          "Customer: Blouse, tailored trousers and flats",
+          "Customer: Fitting robe worn over the garment being tried"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_013",
+        "title": "The last two guests at an adults-only pool party",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Tankini and swim bottoms",
+          "Swim trunks",
+          "Board shorts",
+          "Swimwear with a sarong",
+          "Lightweight beach kaftan over swimwear",
+          "Open linen beach shirt over swimwear",
+          "Resort co-ord with wide-leg trousers",
+          "Linen shirt and shorts with sandals"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_014",
+        "title": "Two visitors sharing a changing cabin at a beach club",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Swim top and swimming shorts",
+          "Rash guard and swim shorts",
+          "A wrapped bath towel",
+          "Open linen beach shirt over swimwear"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_015",
+        "title": "A massage therapist and a client in a quiet massage lounge",
+        "options": [
+          "Therapist: Spa therapist's tunic and comfortable trousers",
+          "Therapist: Plain professional tunic and matching trousers",
+          "Client: Waffle-knit spa robe",
+          "Client: Cotton bathrobe",
+          "Client: A wrapped bath towel",
+          "Client: Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_016",
+        "title": "Two passengers aboard a private yacht anchored in a quiet bay",
+        "options": [
+          "Striped top, chinos and deck shoes",
+          "Sailing jacket, shorts and deck shoes",
+          "Nautical sweater, white trousers and deck shoes",
+          "Linen button-down, chinos and loafers",
+          "Linen shirt and shorts with sandals",
+          "Resort co-ord with wide-leg trousers",
+          "Printed resort shirt and tailored shorts",
+          "Flowing maxi dress and sandals",
+          "Cotton sundress and flat sandals",
+          "Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_017",
+        "title": "Two campers at a clothing-optional campsite",
+        "options": [
+          "No clothing (where permitted)",
+          "Topless with swimwear bottoms (where permitted)",
+          "Two-piece bikini",
+          "Swim trunks",
+          "Loose T-shirt over swimwear",
+          "Swimwear with a sarong",
+          "Relaxed linen co-ord",
+          "Graphic T-shirt, shorts and flip-flops"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_018",
+        "title": "An artist and a model in a private art studio",
+        "options": [
+          "Artist: Paint-stained work shirt, jeans and apron",
+          "Artist: Black studio top, trousers and flat shoes",
+          "Model: Fitting robe worn over the garment being tried",
+          "Model: Simple camisole and fitted shorts for a garment fitting",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Plain opaque bodysuit and high-waisted trousers",
+          "Plain T-shirt, jeans and sneakers",
+          "Model: Cotton bathrobe"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_019",
+        "title": "Two swimmers at a secluded waterfall",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Board shorts",
+          "Rash guard and swim shorts",
+          "Swim top and swimming shorts",
+          "Loose T-shirt over swimwear",
+          "Swimwear with a sarong"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_020",
+        "title": "Two guests spending a quiet morning at a naturist resort",
+        "options": [
+          "No clothing (where permitted)",
+          "Topless with swimwear bottoms (where permitted)",
+          "Two-piece bikini",
+          "Swim trunks",
+          "Swimwear with a sarong",
+          "Lightweight beach kaftan over swimwear",
+          "Lightweight linen robe",
+          "Linen shirt and shorts with sandals"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_021",
+        "title": "Two people attending a private wine-free tasting",
+        "options": [
+          "Linen button-down, chinos and loafers",
+          "Polo shirt and chinos",
+          "Cocktail dress and dress shoes",
+          "Wrap dress and low heels",
+          "Smart casual shirt, trousers and loafers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Silk shirt with tailored trousers",
+          "Flowing maxi dress and sandals",
+          "Blouse, tailored trousers and flats",
+          "Button-down shirt and tailored trousers"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_022",
+        "title": "Two performers sharing a backstage dressing room",
+        "options": [
+          "Sequinned stage costume",
+          "Theatrical jacket, fitted trousers and stage boots",
+          "Black stage shirt, slim trousers and boots",
+          "Cabaret-inspired costume with gloves",
+          "Dance dress, tights and dance shoes",
+          "Black rehearsal T-shirt and stretch trousers",
+          "Satin two-piece pyjamas",
+          "Cotton bathrobe",
+          "Warm-up jacket and athletic trousers",
+          "Plain fitted T-shirt and neutral trousers for a fitting"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_023",
+        "title": "Two visitors at a secluded outdoor shower area",
+        "options": [
+          "Swimwear with a wrapped towel",
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Board shorts",
+          "A wrapped bath towel",
+          "No clothing (where permitted)"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_024",
+        "title": "Two guests sharing a private rooftop hot tub",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Tankini and swim bottoms",
+          "Swim trunks",
+          "Swim briefs",
+          "Board shorts",
+          "Swimwear with a pool robe",
+          "A wrapped bath towel"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_025",
+        "title": "Two guests alone in an adults-only resort lounge",
+        "options": [
+          "Resort co-ord with wide-leg trousers",
+          "Linen button-down, chinos and loafers",
+          "Polo shirt and chinos",
+          "Cocktail dress and dress shoes",
+          "Flowing maxi dress and sandals",
+          "Cotton sundress and flat sandals",
+          "Silk shirt with tailored trousers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Wrap dress and low heels",
+          "Linen shirt and shorts with sandals"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_026",
+        "title": "A stylist and a model during a private costume fitting",
+        "options": [
+          "Stylist: Black studio top, trousers and flat shoes",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Simple camisole and fitted shorts for a garment fitting",
+          "Model: Plain tank and close-fitting trousers for a garment fitting",
+          "Model: Fitting robe worn over the garment being tried",
+          "Model: Masquerade costume and decorative mask",
+          "Model: Sequinned stage costume",
+          "Model: Fantasy-inspired costume and cape",
+          "Model: Vintage-inspired dress and accessories"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_027",
+        "title": "Two guests swimming at a private villa late at night",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Board shorts",
+          "Tankini and swim bottoms",
+          "Swim briefs",
+          "Rash guard and swim shorts",
+          "Swimwear with a pool robe",
+          "Swimwear with a sarong",
+          "Loose T-shirt over swimwear"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_028",
+        "title": "A dance instructor giving a private lesson at home",
+        "options": [
+          "Fitted dance top and flexible dance trousers",
+          "Dress shirt, dance trousers and ballroom shoes",
+          "Dance dress, tights and dance shoes",
+          "Leotard, tights and dance shoes",
+          "Black rehearsal T-shirt and stretch trousers",
+          "Fitted yoga top and leggings",
+          "Sports top, leggings and trainers",
+          "Warm-up jacket and athletic trousers",
+          "Moisture-wicking T-shirt, training shorts and trainers",
+          "Matching tracksuit and trainers"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_029",
+        "title": "A lover waiting in bed for their partner",
+        "options": [
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Sleep T-shirt and pyjama shorts",
+          "Loose nightshirt",
+          "Simple nightgown",
+          "Oversized T-shirt and sleep shorts",
+          "Satin dressing gown",
+          "Matching soft loungewear set",
+          "Boxer shorts",
+          "Camisole and cotton shorts"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_030",
+        "title": "A couple sharing a shower",
+        "options": [
+          "No clothing (where permitted)",
+          "Before or after: A wrapped bath towel",
+          "Before or after: Cotton bathrobe"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_031",
+        "title": "A couple sharing a romantic massage",
+        "options": [
+          "Cotton bathrobe",
+          "Waffle-knit spa robe",
+          "A wrapped bath towel",
+          "Matching soft loungewear set",
+          "Cotton two-piece pyjamas",
+          "Satin dressing gown",
+          "Camisole and cotton shorts",
+          "Oversized T-shirt and sleep shorts"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_032",
+        "title": "Two adults skinny dipping at midnight",
+        "options": [
+          "No clothing (where permitted)",
+          "Before or after: A wrapped bath towel",
+          "Before or after: Loose T-shirt over swimwear"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_033",
+        "title": "A performer giving a private performance to one spectator",
+        "options": [
+          "Sequinned stage costume",
+          "Theatrical jacket, fitted trousers and stage boots",
+          "Cabaret-inspired costume with gloves",
+          "Tuxedo, bow tie and formal shoes",
+          "Floor-length evening dress and dress shoes",
+          "Vintage-inspired dress and accessories",
+          "Structured corset-style stage top and skirt",
+          "Black stage shirt, slim trousers and boots",
+          "Cocktail dress and dress shoes",
+          "Open-collar dress shirt and dark tailored trousers"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_034",
+        "title": "An accidental encounter inside an occupied changing room",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Plain fitted T-shirt and neutral trousers for a fitting",
+          "Tank top and jeans",
+          "A wrapped bath towel",
+          "Gym towel robe after a workout"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_035",
+        "title": "Two travellers sharing a cabin with only one bed",
+        "options": [
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Travel cardigan, soft trousers and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Matching soft loungewear set",
+          "Cotton two-piece pyjamas",
+          "Flannel pyjamas",
+          "Sleep T-shirt and pyjama shorts",
+          "Oversized T-shirt and sleep shorts",
+          "Loose nightshirt",
+          "Soft sleep shirt and lounge joggers"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_036",
+        "title": "Two guests sharing a private hotel suite",
+        "options": [
+          "Hotel bathrobe and slippers",
+          "Matching soft loungewear set",
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Light cotton dressing gown over sleepwear",
+          "Smart casual shirt, trousers and loafers",
+          "Cocktail dress and dress shoes",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Satin blouse, straight-leg trousers and flats",
+          "Fine-knit lounge set"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_037",
+        "title": "Two adults spending a weekend at a naturist campsite",
+        "options": [
+          "No clothing (where permitted)",
+          "Topless with swimwear bottoms (where permitted)",
+          "Two-piece bikini",
+          "Swim trunks",
+          "Swimwear with a sarong",
+          "Loose T-shirt over swimwear",
+          "Linen shirt and shorts with sandals",
+          "Cotton T-shirt, shorts and sneakers"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_038",
+        "title": "A photographer and a model preparing for a boudoir photoshoot",
+        "options": [
+          "Photographer: Black studio top, trousers and flat shoes",
+          "Photographer: Photographer's utility vest, T-shirt, trousers and boots",
+          "Model: Cotton bathrobe",
+          "Model: Satin dressing gown",
+          "Model: Satin slip dress",
+          "Model: Coordinated lingerie set",
+          "Model: Plain underwear",
+          "Model: Satin two-piece pyjamas",
+          "Model: Soft oversized button-down with lounge trousers"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_039",
+        "title": "A couple spending an evening in a private jacuzzi",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Tankini and swim bottoms",
+          "Swim briefs",
+          "Swim trunks",
+          "Board shorts",
+          "Swimwear with a pool robe",
+          "A wrapped bath towel"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_040",
+        "title": "Two guests sharing a private beach bungalow",
+        "options": [
+          "Linen shirt and shorts with sandals",
+          "Open linen beach shirt over swimwear",
+          "Swimwear with a sarong",
+          "Loose beach sundress",
+          "Linen button-down, chinos and loafers",
+          "Resort co-ord with wide-leg trousers",
+          "Printed resort shirt and tailored shorts",
+          "Loose T-shirt over swimwear",
+          "Cotton two-piece pyjamas",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_041",
+        "title": "A couple preparing for a romantic bath",
+        "options": [
+          "Cotton bathrobe",
+          "Waffle-knit spa robe",
+          "Hotel bathrobe and slippers",
+          "A wrapped bath towel",
+          "During the bath: No clothing (where permitted)",
+          "Swimwear with a pool robe"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_042",
+        "title": "A model and a body-painting artist during a private session",
+        "options": [
+          "Artist: Paint-stained work shirt, jeans and apron",
+          "Artist: Protective smock, casual trousers and closed shoes",
+          "Artist: Black studio top, trousers and flat shoes",
+          "Model: Simple camisole and fitted shorts for a garment fitting",
+          "Model: Plain opaque bodysuit and high-waisted trousers",
+          "Model: Swim top and swimming shorts",
+          "Model: Fitting robe worn over the garment being tried"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_043",
+        "title": "Two adults sharing a secluded outdoor bathtub",
+        "options": [
+          "No clothing (where permitted)",
+          "Before or after: A wrapped bath towel",
+          "Before or after: Cotton bathrobe",
+          "Two-piece bikini",
+          "Swim trunks"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_044",
+        "title": "A couple celebrating their anniversary in a honeymoon suite",
+        "options": [
+          "Cocktail dress and dress shoes",
+          "Tuxedo, bow tie and formal shoes",
+          "Two-piece suit, shirt and dress shoes",
+          "Floor-length evening dress and dress shoes",
+          "Silk shirt with tailored trousers",
+          "Satin slip dress",
+          "Satin dressing gown",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Satin two-piece pyjamas",
+          "Coordinated lingerie set"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_045",
+        "title": "Two visitors sharing a private steam room",
+        "options": [
+          "A wrapped bath towel",
+          "Waffle-knit spa robe",
+          "Cotton bathrobe",
+          "No clothing (where permitted)",
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_046",
+        "title": "A couple waking up together in a hotel room",
+        "options": [
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Flannel pyjamas",
+          "Sleep T-shirt and pyjama shorts",
+          "Simple nightgown",
+          "Loose nightshirt",
+          "Oversized T-shirt and sleep shorts",
+          "Boxer shorts",
+          "Light cotton dressing gown over sleepwear",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_047",
+        "title": "A customer receiving a private swimwear fitting",
+        "options": [
+          "Sample swimsuit for size and fit checks",
+          "Swim briefs",
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Tankini and swim bottoms",
+          "Swim trunks",
+          "Board shorts",
+          "Long-sleeved swimsuit",
+          "Swim top and swimming shorts",
+          "Fitting robe worn over the garment being tried"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_048",
+        "title": "Two adults sharing a private poolside lounge",
+        "options": [
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Swimwear with a pool robe",
+          "Swimwear with a sarong",
+          "Lightweight beach kaftan over swimwear",
+          "Linen shirt and shorts with sandals",
+          "Resort co-ord with wide-leg trousers",
+          "Printed resort shirt and tailored shorts",
+          "Cotton sundress and flat sandals"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_049",
+        "title": "Two guests meeting at a clothing-optional retreat",
+        "options": [
+          "No clothing (where permitted)",
+          "Topless with swimwear bottoms (where permitted)",
+          "Two-piece bikini",
+          "Swim trunks",
+          "Open linen beach shirt over swimwear",
+          "Swimwear with a sarong",
+          "Lightweight linen robe",
+          "Linen shirt and shorts with sandals"
+        ]
+      },
+      {
+        "id": "in_person_nsfw_050",
+        "title": "A couple enjoying a private candlelit spa session",
+        "options": [
+          "Waffle-knit spa robe",
+          "Cotton bathrobe",
+          "A wrapped bath towel",
+          "Hotel bathrobe and slippers",
+          "Two-piece bikini",
+          "One-piece swimsuit",
+          "Swim trunks",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "in_person_both_001",
+        "title": "Two people locked in an elevator",
+        "options": [
+          "Two-piece suit, shirt and dress shoes",
+          "Suit jacket, blouse and knee-length skirt",
+          "Unstructured blazer, T-shirt and trousers",
+          "Business-casual knit top and dress trousers",
+          "Button-down shirt and tailored trousers",
+          "Plain T-shirt, jeans and sneakers",
+          "Denim jacket, T-shirt and jeans",
+          "Matching tracksuit and trainers",
+          "Cocktail dress and dress shoes",
+          "Work shirt, utility trousers and sturdy shoes"
+        ]
+      },
+      {
+        "id": "in_person_both_002",
+        "title": "Two travellers sheltering from a rainstorm at a country inn",
+        "options": [
+          "Waterproof jacket, jeans and waterproof shoes",
+          "Raincoat, trousers and rubber boots",
+          "Lightweight rain mac, chinos and boots",
+          "Trench coat over smart casual clothes",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Knitted sweater, jeans and boots",
+          "Flannel shirt, jeans and boots",
+          "Windbreaker, T-shirt and outdoor trousers",
+          "Rain poncho over casual clothes",
+          "Wool coat, knitwear and ankle boots"
+        ]
+      },
+      {
+        "id": "in_person_both_003",
+        "title": "The last two customers at a beach bar",
+        "options": [
+          "Linen shirt and shorts with sandals",
+          "Printed resort shirt and tailored shorts",
+          "Cotton sundress and flat sandals",
+          "Flowing maxi dress and sandals",
+          "Graphic T-shirt, shorts and flip-flops",
+          "Denim shorts, cotton top and sandals",
+          "Striped top, chinos and deck shoes",
+          "Resort co-ord with wide-leg trousers",
+          "Linen button-down, chinos and loafers",
+          "Open linen beach shirt over swimwear"
+        ]
+      },
+      {
+        "id": "in_person_both_004",
+        "title": "A hotel guest and an employee resolving a room-service mix-up",
+        "options": [
+          "Guest: Hotel bathrobe and slippers",
+          "Guest: Cotton two-piece pyjamas",
+          "Guest: Matching soft loungewear set",
+          "Guest: Stretch trousers, breathable shirt and walking shoes",
+          "Guest: Smart casual shirt, trousers and loafers",
+          "Employee: Hotel employee's tailored uniform with name badge",
+          "Employee: Two-piece suit, shirt and dress shoes",
+          "Employee: Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "in_person_both_005",
+        "title": "Two travellers staying at a secluded lakeside cabin",
+        "options": [
+          "Flannel shirt, jeans and boots",
+          "Knitted sweater, jeans and boots",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Hoodie, joggers and sneakers",
+          "Fleece top, leggings and trail shoes",
+          "Plain T-shirt, jeans and sneakers",
+          "Henley shirt, jeans and boots",
+          "Chunky knit sweater and comfortable trousers",
+          "Waterproof jacket, jeans and waterproof shoes",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "in_person_both_006",
+        "title": "Two people paired together during a dance lesson",
+        "options": [
+          "Fitted dance top and flexible dance trousers",
+          "Dress shirt, dance trousers and ballroom shoes",
+          "Dance dress, tights and dance shoes",
+          "Leotard, tights and dance shoes",
+          "Fitted yoga top and leggings",
+          "Sports top, leggings and trainers",
+          "Black rehearsal T-shirt and stretch trousers",
+          "Moisture-wicking T-shirt, training shorts and trainers",
+          "Warm-up jacket and athletic trousers",
+          "Matching tracksuit and trainers"
+        ]
+      },
+      {
+        "id": "in_person_both_007",
+        "title": "Two acquaintances meeting in a secluded garden after midnight",
+        "options": [
+          "Cocktail dress and dress shoes",
+          "Midi dress and ankle boots",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Leather jacket, plain tee and dark jeans",
+          "Wool coat, knitwear and ankle boots",
+          "Trench coat over smart casual clothes",
+          "Plain T-shirt, jeans and sneakers",
+          "Knit dress and ankle boots",
+          "Unstructured blazer, T-shirt and trousers",
+          "Knitted sweater, jeans and boots"
+        ]
+      },
+      {
+        "id": "in_person_both_008",
+        "title": "Two passengers sharing a delayed train compartment",
+        "options": [
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Travel cardigan, soft trousers and sneakers",
+          "Light jacket, T-shirt, comfortable trousers and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, joggers and sneakers",
+          "Day dress with a cardigan and flats",
+          "Oxford shirt, dark jeans and loafers",
+          "Knitted sweater, jeans and boots",
+          "Matching soft loungewear set",
+          "Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "in_person_both_009",
+        "title": "Two people talking on a balcony overlooking the sea",
+        "options": [
+          "Linen button-down, chinos and loafers",
+          "Flowing maxi dress and sandals",
+          "Cotton sundress and flat sandals",
+          "Sleeveless top, linen trousers and sandals",
+          "Resort co-ord with wide-leg trousers",
+          "Polo shirt and chinos",
+          "Silk shirt with tailored trousers",
+          "Wrap dress and low heels",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Linen shirt and shorts with sandals"
+        ]
+      },
+      {
+        "id": "in_person_both_010",
+        "title": "Two housemates meeting in the kitchen at midnight",
+        "options": [
+          "Matching soft loungewear set",
+          "Cotton two-piece pyjamas",
+          "Sleep T-shirt and pyjama shorts",
+          "Flannel pyjamas",
+          "Oversized T-shirt and sleep shorts",
+          "Loose nightshirt",
+          "Simple nightgown",
+          "Loose sweatshirt and sweatpants",
+          "Light cotton dressing gown over sleepwear",
+          "Casual home clothes with slippers"
+        ]
+      },
+      {
+        "id": "in_person_both_011",
+        "title": "Two travellers sheltering in a lodge during a snowstorm",
+        "options": [
+          "Thermal base layers, fleece and insulated trousers",
+          "Insulated coat, scarf, gloves and boots",
+          "Insulated ski jacket, snow trousers and snow boots",
+          "Parka, wool hat, jeans and winter boots",
+          "Puffer jacket, sweatshirt and winter boots",
+          "Chunky knit sweater and comfortable trousers",
+          "Flannel shirt, jeans and boots",
+          "Lounge clothes with warm socks",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Cotton two-piece pyjamas"
+        ]
+      },
+      {
+        "id": "in_person_both_012",
+        "title": "Two dancers remaining on the dance floor at closing time",
+        "options": [
+          "Cocktail dress and dress shoes",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Disco-inspired outfit and platform shoes",
+          "Dance dress, tights and dance shoes",
+          "Dress shirt, dance trousers and ballroom shoes",
+          "Tailored jumpsuit and flats",
+          "Silk shirt with tailored trousers",
+          "Simple black dress and flats",
+          "Waistcoat, collared shirt and trousers",
+          "Leather jacket, plain tee and dark jeans"
+        ]
+      },
+      {
+        "id": "in_person_both_013",
+        "title": "Two strangers sharing an umbrella during a summer downpour",
+        "options": [
+          "Waterproof jacket, jeans and waterproof shoes",
+          "Lightweight rain mac, chinos and boots",
+          "Trench coat over smart casual clothes",
+          "Rain poncho over casual clothes",
+          "Raincoat, trousers and rubber boots",
+          "Bomber jacket, T-shirt and chinos",
+          "Denim jacket, T-shirt and jeans",
+          "Plain T-shirt, jeans and sneakers",
+          "Cotton sundress and flat sandals",
+          "Windbreaker, T-shirt and outdoor trousers"
+        ]
+      },
+      {
+        "id": "in_person_both_014",
+        "title": "Two hotel guests talking across adjoining balconies",
+        "options": [
+          "Hotel bathrobe and slippers",
+          "Matching soft loungewear set",
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Cotton T-shirt, shorts and sneakers",
+          "Linen button-down, chinos and loafers",
+          "Knit dress and ankle boots",
+          "Polo shirt and chinos",
+          "Light cotton dressing gown over sleepwear",
+          "Cardigan, T-shirt and relaxed trousers"
+        ]
+      },
+      {
+        "id": "in_person_both_015",
+        "title": "Two musicians in a rehearsal room after hours",
+        "options": [
+          "Rock-band T-shirt, dark jeans and boots",
+          "Black stage shirt, slim trousers and boots",
+          "Graphic T-shirt, jeans and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "T-shirt, cargo trousers and trainers",
+          "Black rehearsal T-shirt and stretch trousers",
+          "Leather jacket, plain tee and dark jeans",
+          "Bomber jacket, T-shirt and chinos",
+          "Flannel shirt, jeans and boots",
+          "Hoodie, joggers and sneakers"
+        ]
+      },
+      {
+        "id": "in_person_both_016",
+        "title": "Two passengers talking on a quiet ferry deck at night",
+        "options": [
+          "Windbreaker, T-shirt and outdoor trousers",
+          "Sailing jacket, shorts and deck shoes",
+          "Nautical sweater, white trousers and deck shoes",
+          "Knitted sweater, jeans and boots",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Parka, wool hat, jeans and winter boots",
+          "Wool coat, knitwear and ankle boots",
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Striped top, chinos and deck shoes",
+          "Leather jacket, plain tee and dark jeans"
+        ]
+      },
+      {
+        "id": "in_person_both_017",
+        "title": "Two hotel guests dealing with a power cut",
+        "options": [
+          "Hotel bathrobe and slippers",
+          "Cotton two-piece pyjamas",
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Matching soft loungewear set",
+          "Plain T-shirt, jeans and sneakers",
+          "Knitted sweater, jeans and boots",
+          "Cocktail dress and dress shoes",
+          "Linen button-down, chinos and loafers",
+          "Hoodie, joggers and sneakers",
+          "Pyjamas under a cotton robe"
+        ]
+      },
+      {
+        "id": "in_person_both_018",
+        "title": "Two people enjoying a secluded picnic after sunset",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Cotton sundress and flat sandals",
+          "Linen button-down, chinos and loafers",
+          "Knitted sweater, jeans and boots",
+          "Flannel shirt, jeans and boots",
+          "Flowing maxi dress and sandals",
+          "Denim jacket, T-shirt and jeans",
+          "Casual blouse and jeans",
+          "Cotton T-shirt, shorts and sneakers",
+          "Relaxed linen co-ord"
+        ]
+      },
+      {
+        "id": "in_person_both_019",
+        "title": "An unexpected meeting between two guests in a hotel suite living room",
+        "options": [
+          "Cocktail dress and dress shoes",
+          "Two-piece suit, shirt and dress shoes",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Smart casual shirt, trousers and loafers",
+          "Hotel bathrobe and slippers",
+          "Linen button-down, chinos and loafers",
+          "Wrap dress and low heels",
+          "Matching soft loungewear set",
+          "Unstructured blazer, T-shirt and trousers",
+          "Travel cardigan, soft trousers and sneakers"
+        ]
+      },
+      {
+        "id": "in_person_both_020",
+        "title": "Two people walking along a beach under the stars",
+        "options": [
+          "Linen shirt and shorts with sandals",
+          "Cotton sundress and flat sandals",
+          "Flowing maxi dress and sandals",
+          "Striped top, chinos and deck shoes",
+          "Relaxed linen co-ord",
+          "Hoodie, joggers and sneakers",
+          "Graphic T-shirt, shorts and flip-flops",
+          "Denim shorts, cotton top and sandals",
+          "Windbreaker, T-shirt and outdoor trousers",
+          "Open linen beach shirt over swimwear"
+        ]
+      },
+      {
+        "id": "in_person_both_021",
+        "title": "Two travellers resting beside a hammock between palm trees",
+        "options": [
+          "Linen shirt and shorts with sandals",
+          "Loose beach sundress",
+          "Cotton T-shirt, shorts and sneakers",
+          "Swimwear with a sarong",
+          "Printed resort shirt and tailored shorts",
+          "Resort co-ord with wide-leg trousers",
+          "Lightweight beach kaftan over swimwear",
+          "Sleeveless top, linen trousers and sandals",
+          "Two-piece bikini",
+          "Swim trunks"
+        ]
+      },
+      {
+        "id": "in_person_both_022",
+        "title": "Two guests having breakfast at a shared holiday villa",
+        "options": [
+          "Cotton two-piece pyjamas",
+          "Matching soft loungewear set",
+          "Linen button-down, chinos and loafers",
+          "Short-sleeve button-down shirt and shorts",
+          "Cotton sundress and flat sandals",
+          "Light cotton dressing gown over sleepwear",
+          "Cotton T-shirt, shorts and sneakers",
+          "Polo shirt and chinos",
+          "Linen shirt and shorts with sandals",
+          "Oversized T-shirt and sleep shorts"
+        ]
+      },
+      {
+        "id": "in_person_both_023",
+        "title": "Two old acquaintances meeting after a long time apart",
+        "options": [
+          "Smart casual shirt, trousers and loafers",
+          "Wrap dress and low heels",
+          "Oxford shirt, dark jeans and loafers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Wool coat, knitwear and ankle boots",
+          "Leather jacket, plain tee and dark jeans",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Midi dress and ankle boots",
+          "Button-down shirt and tailored trousers"
+        ]
+      },
+      {
+        "id": "in_person_both_024",
+        "title": "Two strangers waiting at a deserted bus stop",
+        "options": [
+          "Parka, wool hat, jeans and winter boots",
+          "Trench coat over smart casual clothes",
+          "Denim jacket, T-shirt and jeans",
+          "Bomber jacket, T-shirt and chinos",
+          "Waterproof jacket, jeans and waterproof shoes",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Wool coat, knitwear and ankle boots",
+          "Puffer jacket, sweatshirt and winter boots",
+          "Field jacket, utility trousers and boots"
+        ]
+      },
+      {
+        "id": "in_person_both_025",
+        "title": "Two passengers sitting together on a long-haul flight",
+        "options": [
+          "Light jacket, T-shirt, comfortable trousers and sneakers",
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Travel cardigan, soft trousers and sneakers",
+          "Zip-up athletic jacket and tapered joggers",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, joggers and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Matching soft loungewear set",
+          "Polo shirt and chinos",
+          "Knit dress and ankle boots"
+        ]
+      },
+      {
+        "id": "in_person_both_026",
+        "title": "A customer and a bookseller discussing a rare book",
+        "options": [
+          "Bookseller: Retail staff shirt, apron and dark trousers",
+          "Bookseller: Cardigan, T-shirt and relaxed trousers",
+          "Bookseller: Turtleneck, tailored trousers and boots",
+          "Bookseller: Unstructured blazer, T-shirt and trousers",
+          "Bookseller: Belted shirt dress and flats",
+          "Customer: Plain T-shirt, jeans and sneakers",
+          "Customer: Knitted sweater, jeans and boots",
+          "Customer: Blouse, tailored trousers and flats",
+          "Customer: Denim jacket, T-shirt and jeans",
+          "Customer: Oxford shirt, dark jeans and loafers"
+        ]
+      },
+      {
+        "id": "in_person_both_027",
+        "title": "Two neighbours meeting in a building corridor",
+        "options": [
+          "Cotton two-piece pyjamas",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Matching tracksuit and trainers",
+          "Cotton T-shirt, shorts and sneakers",
+          "Matching soft loungewear set",
+          "Sleeveless basic top, shorts and sneakers",
+          "Casual home clothes with slippers",
+          "Cotton bathrobe"
+        ]
+      },
+      {
+        "id": "in_person_both_028",
+        "title": "Two hikers discovering an abandoned mountain shelter",
+        "options": [
+          "Hiking shirt, trekking trousers and hiking boots",
+          "Technical top, hiking shorts and trail shoes",
+          "Waterproof shell, hiking trousers and boots",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Fleece top, leggings and trail shoes",
+          "Thermal base layers, fleece and insulated trousers",
+          "Trail-running outfit and trail shoes",
+          "Windbreaker, T-shirt and outdoor trousers",
+          "Field jacket, utility trousers and boots",
+          "Outdoor jacket, durable trousers, boots and headlamp"
+        ]
+      },
+      {
+        "id": "in_person_both_029",
+        "title": "A driver helping another motorist with a flat tyre",
+        "options": [
+          "Mechanic's coveralls and work boots",
+          "Work shirt, utility trousers and sturdy shoes",
+          "Work overalls over a cotton shirt",
+          "Utility jumpsuit and work boots",
+          "Plain T-shirt, jeans and sneakers",
+          "T-shirt, cargo trousers and trainers",
+          "Polo shirt and chinos",
+          "Field jacket, utility trousers and boots",
+          "Denim jacket, T-shirt and jeans",
+          "Waterproof jacket, jeans and waterproof shoes"
+        ]
+      },
+      {
+        "id": "in_person_both_030",
+        "title": "Two colleagues working late at the office",
+        "options": [
+          "Two-piece suit, shirt and dress shoes",
+          "Suit jacket, blouse and knee-length skirt",
+          "Button-down shirt and tailored trousers",
+          "Business-casual knit top and dress trousers",
+          "Rolled-sleeve button-down and chinos",
+          "Blouse, pencil skirt and pumps",
+          "Blouse, tailored trousers and flats",
+          "Turtleneck, tailored trousers and boots",
+          "Unstructured blazer, T-shirt and trousers",
+          "Sweater vest over shirt and tailored trousers"
+        ]
+      },
+      {
+        "id": "in_person_both_031",
+        "title": "Two strangers browsing the same shelf in a library",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Turtleneck, tailored trousers and boots",
+          "Knit dress and ankle boots",
+          "Oxford shirt, dark jeans and loafers",
+          "Plain T-shirt, jeans and sneakers",
+          "Knitted sweater, jeans and boots",
+          "Chambray shirt, jeans and casual shoes",
+          "Blouse, pleated skirt and flats",
+          "Unstructured blazer, T-shirt and trousers",
+          "Casual top, denim skirt and sneakers"
+        ]
+      },
+      {
+        "id": "in_person_both_032",
+        "title": "Two travellers sharing a taxi",
+        "options": [
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Light jacket, T-shirt, comfortable trousers and sneakers",
+          "Polo shirt and chinos",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Cotton T-shirt, shorts and sneakers",
+          "Cotton sundress and flat sandals",
+          "Zip-up athletic jacket and tapered joggers"
+        ]
+      },
+      {
+        "id": "in_person_both_033",
+        "title": "A homeowner showing a prospective buyer around a house",
+        "options": [
+          "Smart casual shirt, trousers and loafers",
+          "Business-casual knit top and dress trousers",
+          "Blouse, tailored trousers and flats",
+          "Button-down shirt and tailored trousers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Oxford shirt, dark jeans and loafers",
+          "Wrap dress and low heels",
+          "Belted shirt dress and flats",
+          "Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "in_person_both_034",
+        "title": "Two people meeting at a railway station café",
+        "options": [
+          "Trench coat over smart casual clothes",
+          "Unstructured blazer, T-shirt and trousers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Oxford shirt, dark jeans and loafers",
+          "Knitted sweater, jeans and boots",
+          "Leather jacket, plain tee and dark jeans",
+          "Plain T-shirt, jeans and sneakers",
+          "Blouse, pleated skirt and flats",
+          "Travel cardigan, soft trousers and sneakers",
+          "Wrap dress and low heels"
+        ]
+      },
+      {
+        "id": "in_person_both_035",
+        "title": "Two neighbours dealing with a leaking pipe",
+        "options": [
+          "Work shirt, utility trousers and sturdy shoes",
+          "Utility jumpsuit and work boots",
+          "Mechanic's coveralls and work boots",
+          "Work overalls over a cotton shirt",
+          "T-shirt, cargo trousers and trainers",
+          "Plain T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Washable T-shirt, practical trousers and closed shoes",
+          "Raincoat, trousers and rubber boots",
+          "Work trousers, reinforced gloves and a plain T-shirt"
+        ]
+      },
+      {
+        "id": "in_person_both_036",
+        "title": "Two visitors admiring a painting in an empty gallery",
+        "options": [
+          "Smart casual shirt, trousers and loafers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Simple black dress and flats",
+          "Turtleneck, tailored trousers and boots",
+          "Satin blouse, straight-leg trousers and flats",
+          "Tailored jumpsuit and flats",
+          "Blouse, pleated skirt and flats",
+          "Matching casual top and trousers",
+          "Leather jacket, plain tee and dark jeans",
+          "Oxford shirt, dark jeans and loafers"
+        ]
+      },
+      {
+        "id": "in_person_both_037",
+        "title": "Two amateur musicians composing a song together",
+        "options": [
+          "Rock-band T-shirt, dark jeans and boots",
+          "Graphic T-shirt, jeans and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Flannel shirt, jeans and boots",
+          "T-shirt, cargo trousers and trainers",
+          "Black stage shirt, slim trousers and boots",
+          "Hoodie, joggers and sneakers",
+          "Denim jacket, T-shirt and jeans",
+          "Bohemian blouse, patterned trousers and sandals",
+          "Paint-stained work shirt, jeans and apron"
+        ]
+      },
+      {
+        "id": "in_person_both_038",
+        "title": "Two people preparing dinner together",
+        "options": [
+          "Everyday clothes with a kitchen apron",
+          "Rolled-sleeve shirt, apron and chinos",
+          "Chef jacket, kitchen trousers and apron",
+          "Denim overalls, a T-shirt and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Linen button-down, chinos and loafers",
+          "Matching soft loungewear set",
+          "Casual blouse and jeans",
+          "Polo shirt and chinos",
+          "Loose sweatshirt and sweatpants"
+        ]
+      },
+      {
+        "id": "in_person_both_039",
+        "title": "Two strangers waiting for a delayed flight",
+        "options": [
+          "Light jacket, T-shirt, comfortable trousers and sneakers",
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Travel cardigan, soft trousers and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, joggers and sneakers",
+          "Polo shirt and chinos",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Knit dress and ankle boots",
+          "Unstructured blazer, T-shirt and trousers",
+          "Zip-up athletic jacket and tapered joggers"
+        ]
+      },
+      {
+        "id": "in_person_both_040",
+        "title": "Two colleagues attending an out-of-town conference",
+        "options": [
+          "Two-piece suit, shirt and dress shoes",
+          "Suit jacket, blouse and knee-length skirt",
+          "Unstructured blazer, T-shirt and trousers",
+          "Business-casual knit top and dress trousers",
+          "Blouse, pencil skirt and pumps",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Smart day dress with a blazer",
+          "Waistcoat, collared shirt and trousers",
+          "Knit dress and ankle boots"
+        ]
+      },
+      {
+        "id": "in_person_both_041",
+        "title": "Two friends assembling a piece of furniture",
+        "options": [
+          "Work shirt, utility trousers and sturdy shoes",
+          "Work trousers, reinforced gloves and a plain T-shirt",
+          "Plain T-shirt, jeans and sneakers",
+          "Denim overalls, a T-shirt and sneakers",
+          "T-shirt, cargo trousers and trainers",
+          "Hoodie, joggers and sneakers",
+          "Washable T-shirt, practical trousers and closed shoes",
+          "Moisture-wicking T-shirt, training shorts and trainers",
+          "Denim jacket, T-shirt and jeans",
+          "Sports top, leggings and trainers"
+        ]
+      },
+      {
+        "id": "in_person_both_042",
+        "title": "Two photographers exploring an abandoned building",
+        "options": [
+          "Photographer's utility vest, T-shirt, trousers and boots",
+          "Field jacket, utility trousers and boots",
+          "Waterproof shell, hiking trousers and boots",
+          "Hiking shirt, trekking trousers and hiking boots",
+          "T-shirt, cargo trousers and trainers",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Utility jumpsuit and work boots",
+          "Work shirt, utility trousers and sturdy shoes",
+          "Outdoor jacket, durable trousers, boots and headlamp",
+          "Windbreaker, T-shirt and outdoor trousers"
+        ]
+      },
+      {
+        "id": "in_person_both_043",
+        "title": "Two people watching the sunrise from a mountain viewpoint",
+        "options": [
+          "Hiking shirt, trekking trousers and hiking boots",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Thermal base layers, fleece and insulated trousers",
+          "Puffer jacket, sweatshirt and winter boots",
+          "Waterproof shell, hiking trousers and boots",
+          "Fleece top, leggings and trail shoes",
+          "Windbreaker, T-shirt and outdoor trousers",
+          "Outdoor jacket, durable trousers, boots and headlamp",
+          "Trail-running outfit and trail shoes",
+          "Technical top, hiking shorts and trail shoes"
+        ]
+      },
+      {
+        "id": "in_person_both_044",
+        "title": "Two neighbours searching for a missing pet",
+        "options": [
+          "Waterproof jacket, jeans and waterproof shoes",
+          "Raincoat, trousers and rubber boots",
+          "Waterproof shell, hiking trousers and boots",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Parka, wool hat, jeans and winter boots",
+          "Plain T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "T-shirt, cargo trousers and trainers",
+          "Washable T-shirt, practical trousers and closed shoes",
+          "Field jacket, utility trousers and boots"
+        ]
+      },
+      {
+        "id": "in_person_both_045",
+        "title": "Two travellers getting lost in an unfamiliar city",
+        "options": [
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Light jacket, T-shirt, comfortable trousers and sneakers",
+          "Light travel shirt, shorts and walking sandals",
+          "Packable jacket, breathable clothes and walking shoes",
+          "Cotton sundress and flat sandals",
+          "Linen shirt and shorts with sandals",
+          "Plain T-shirt, jeans and sneakers",
+          "Chambray shirt, jeans and casual shoes",
+          "Denim jacket, T-shirt and jeans",
+          "Windbreaker, T-shirt and outdoor trousers"
+        ]
+      },
+      {
+        "id": "in_person_both_046",
+        "title": "Two people playing chess in a quiet park",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Knitted sweater, jeans and boots",
+          "Polo shirt and chinos",
+          "Oxford shirt, dark jeans and loafers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Plain T-shirt, jeans and sneakers",
+          "Denim jacket, T-shirt and jeans",
+          "Cotton sundress and flat sandals",
+          "Trench coat over smart casual clothes",
+          "Knit dress and ankle boots"
+        ]
+      },
+      {
+        "id": "in_person_both_047",
+        "title": "Two customers waiting outside a closed shop",
+        "options": [
+          "Waterproof jacket, jeans and waterproof shoes",
+          "Trench coat over smart casual clothes",
+          "Plain T-shirt, jeans and sneakers",
+          "Polo shirt and chinos",
+          "Bomber jacket, T-shirt and chinos",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Wool coat, knitwear and ankle boots",
+          "Hoodie, joggers and sneakers",
+          "Cotton T-shirt, shorts and sneakers",
+          "Casual midi skirt, knit top and boots"
+        ]
+      },
+      {
+        "id": "in_person_both_048",
+        "title": "Two former classmates meeting unexpectedly",
+        "options": [
+          "Smart casual shirt, trousers and loafers",
+          "Wrap dress and low heels",
+          "Button-down shirt and tailored trousers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Casual blouse and jeans",
+          "Knitted sweater, jeans and boots",
+          "Denim jacket, T-shirt and jeans",
+          "Turtleneck, tailored trousers and boots",
+          "Blouse, pleated skirt and flats",
+          "Leather jacket, plain tee and dark jeans"
+        ]
+      },
+      {
+        "id": "in_person_both_049",
+        "title": "Two volunteers working together at an animal shelter",
+        "options": [
+          "Animal-shelter polo, washable trousers and closed shoes",
+          "Washable T-shirt, practical trousers and closed shoes",
+          "Work shirt, utility trousers and sturdy shoes",
+          "Denim overalls, a T-shirt and sneakers",
+          "Protective smock, casual trousers and closed shoes",
+          "T-shirt, cargo trousers and trainers",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Plain T-shirt, jeans and sneakers",
+          "Warm-up jacket and athletic trousers",
+          "Raincoat, trousers and rubber boots"
+        ]
+      },
+      {
+        "id": "in_person_both_050",
+        "title": "Two people discovering an old box of photographs",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Knitted sweater, jeans and boots",
+          "Flannel shirt, jeans and boots",
+          "Matching soft loungewear set",
+          "Plain T-shirt, jeans and sneakers",
+          "Denim jacket, T-shirt and jeans",
+          "Chunky knit sweater and comfortable trousers",
+          "Cotton two-piece pyjamas",
+          "Casual blouse and jeans",
+          "Hoodie, joggers and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_001",
+        "title": "A viewer chatting with an erotic webcam model",
+        "options": [
+          "Performer: Satin dressing gown",
+          "Performer: Sequinned stage costume",
+          "Performer: Cabaret-inspired costume with gloves",
+          "Performer: Silk shirt with tailored trousers",
+          "Performer: Satin slip dress",
+          "Viewer: Matching soft loungewear set",
+          "Viewer: Plain T-shirt, jeans and sneakers",
+          "Viewer: Hoodie, joggers and sneakers",
+          "Viewer: Satin two-piece pyjamas",
+          "Performer: Cocktail dress and dress shoes"
+        ]
+      },
+      {
+        "id": "chat_nsfw_002",
+        "title": "A performer and a viewer during a private webcam show",
+        "options": [
+          "Performer: Sequinned stage costume",
+          "Performer: Cabaret-inspired costume with gloves",
+          "Performer: Structured corset-style stage top and skirt",
+          "Performer: Theatrical jacket, fitted trousers and stage boots",
+          "Performer: Satin dressing gown",
+          "Performer: Cocktail dress and dress shoes",
+          "Viewer: Matching soft loungewear set",
+          "Viewer: Plain T-shirt, jeans and sneakers",
+          "Viewer: Oversized T-shirt and sleep shorts",
+          "Viewer: Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "chat_nsfw_003",
+        "title": "A webcam performer talking to a viewer after an erotic show",
+        "options": [
+          "Performer: Satin dressing gown",
+          "Performer: Cotton bathrobe",
+          "Performer: Light cotton dressing gown over sleepwear",
+          "Performer: Sequinned stage costume",
+          "Performer: Matching soft loungewear set",
+          "Performer: Black studio top, trousers and flat shoes",
+          "Viewer: Plain T-shirt, jeans and sneakers",
+          "Viewer: Hoodie, joggers and sneakers",
+          "Viewer: Cotton two-piece pyjamas"
+        ]
+      },
+      {
+        "id": "chat_nsfw_004",
+        "title": "An adult webcam performer offering an exclusive after-hours conversation",
+        "options": [
+          "Performer: Silk shirt with tailored trousers",
+          "Performer: Satin dressing gown",
+          "Performer: Satin slip dress",
+          "Performer: Theatrical jacket, fitted trousers and stage boots",
+          "Performer: Simple black dress and flats",
+          "Viewer: Matching soft loungewear set",
+          "Viewer: Satin two-piece pyjamas",
+          "Viewer: Sleep T-shirt and pyjama shorts",
+          "Viewer: Oversized T-shirt and sleep shorts",
+          "Viewer: Knitted sweater, jeans and boots"
+        ]
+      },
+      {
+        "id": "chat_nsfw_005",
+        "title": "A viewer discussing a requested striptease with an adult performer",
+        "options": [
+          "Performer: Cabaret-inspired costume with gloves",
+          "Performer: Sequinned stage costume",
+          "Performer: Structured corset-style stage top and skirt",
+          "Performer: Tuxedo, bow tie and formal shoes",
+          "Performer: Theatrical jacket, fitted trousers and stage boots",
+          "Performer: Cocktail dress and dress shoes",
+          "Performer: Cotton bathrobe",
+          "Viewer: Matching soft loungewear set",
+          "Viewer: Plain T-shirt, jeans and sneakers",
+          "Viewer: Hoodie, joggers and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_006",
+        "title": "A performer welcoming a viewer into a late-night private webcam room",
+        "options": [
+          "Performer: Satin dressing gown",
+          "Performer: Sequinned stage costume",
+          "Performer: Silk shirt with tailored trousers",
+          "Performer: Satin slip dress",
+          "Performer: Vintage-inspired dress and accessories",
+          "Performer: Simple black dress and flats",
+          "Viewer: Matching soft loungewear set",
+          "Viewer: Cotton two-piece pyjamas",
+          "Viewer: Hoodie, joggers and sneakers",
+          "Viewer: Graphic T-shirt, jeans and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_007",
+        "title": "Two adults discussing undressing on camera",
+        "options": [
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Oversized T-shirt and sleep shorts",
+          "Matching soft loungewear set",
+          "Soft oversized button-down with lounge trousers",
+          "Satin dressing gown",
+          "Sleep T-shirt and pyjama shorts",
+          "Pyjamas under a cotton robe",
+          "Loose nightshirt",
+          "Plain T-shirt, joggers and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_008",
+        "title": "A couple arranging a romantic evening through video chat",
+        "options": [
+          "Wrap dress and low heels",
+          "Cocktail dress and dress shoes",
+          "Silk shirt with tailored trousers",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Satin two-piece pyjamas",
+          "Matching soft loungewear set",
+          "Soft oversized button-down with lounge trousers",
+          "Oversized T-shirt and sleep shorts",
+          "Plain T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_009",
+        "title": "Two partners exchanging intimate compliments over video",
+        "options": [
+          "Satin two-piece pyjamas",
+          "Cotton two-piece pyjamas",
+          "Satin dressing gown",
+          "Soft oversized button-down with lounge trousers",
+          "Simple nightgown",
+          "Loose nightshirt",
+          "Satin camisole and lounge shorts",
+          "Matching soft loungewear set",
+          "Knitted sweater, jeans and boots",
+          "Oversized T-shirt and sleep shorts"
+        ]
+      },
+      {
+        "id": "chat_nsfw_010",
+        "title": "A boudoir photographer discussing a photoshoot with a prospective model",
+        "options": [
+          "Photographer: Photographer's utility vest, T-shirt, trousers and boots",
+          "Photographer: Black studio top, trousers and flat shoes",
+          "Photographer: Smart casual shirt, trousers and loafers",
+          "Photographer: Plain T-shirt, jeans and sneakers",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Casual blouse and jeans",
+          "Model: Matching soft loungewear set",
+          "Model: Satin slip dress",
+          "Model: Satin dressing gown",
+          "Model: Hoodie, joggers and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_011",
+        "title": "Two adults discussing their experiences at a naturist resort",
+        "options": [
+          "Linen shirt and shorts with sandals",
+          "Linen button-down, chinos and loafers",
+          "Loose T-shirt over swimwear",
+          "Graphic T-shirt, shorts and flip-flops",
+          "Cotton T-shirt, shorts and sneakers",
+          "Open linen beach shirt over swimwear",
+          "Cotton sundress and flat sandals",
+          "Printed resort shirt and tailored shorts",
+          "Matching soft loungewear set",
+          "Cardigan, T-shirt and relaxed trousers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_012",
+        "title": "A naturist explaining clothing-optional etiquette to a newcomer",
+        "options": [
+          "Polo shirt and chinos",
+          "Linen button-down, chinos and loafers",
+          "Linen shirt and shorts with sandals",
+          "Open linen beach shirt over swimwear",
+          "Cotton T-shirt, shorts and sneakers",
+          "Loose T-shirt over swimwear",
+          "Resort co-ord with wide-leg trousers",
+          "Matching soft loungewear set",
+          "Plain T-shirt, jeans and sneakers",
+          "Printed resort shirt and tailored shorts"
+        ]
+      },
+      {
+        "id": "chat_nsfw_013",
+        "title": "Two partners planning a romantic spa weekend",
+        "options": [
+          "Matching soft loungewear set",
+          "Satin two-piece pyjamas",
+          "Soft oversized button-down with lounge trousers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Plain T-shirt, jeans and sneakers",
+          "Cotton sundress and flat sandals",
+          "Linen button-down, chinos and loafers",
+          "Knitted sweater, jeans and boots",
+          "Oversized T-shirt and sleep shorts",
+          "Fine-knit lounge set"
+        ]
+      },
+      {
+        "id": "chat_nsfw_014",
+        "title": "A couple reconnecting over video during their honeymoon",
+        "options": [
+          "Hotel bathrobe and slippers",
+          "Satin two-piece pyjamas",
+          "Cotton two-piece pyjamas",
+          "Linen shirt and shorts with sandals",
+          "Resort co-ord with wide-leg trousers",
+          "Linen button-down, chinos and loafers",
+          "Cotton sundress and flat sandals",
+          "Polo shirt and chinos",
+          "Oversized T-shirt and sleep shorts",
+          "Silk shirt with tailored trousers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_015",
+        "title": "A swimwear model discussing a private fitting with a stylist",
+        "options": [
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Sample swimsuit for size and fit checks",
+          "Stylist: Black studio top, trousers and flat shoes",
+          "Model: Fitting robe worn over the garment being tried",
+          "Model: Swim top and swimming shorts",
+          "Stylist: Polo shirt and chinos",
+          "Stylist: Smart casual shirt, trousers and loafers",
+          "Stylist: Button-down shirt and tailored trousers",
+          "Stylist: Unstructured blazer, T-shirt and trousers",
+          "Model: Plain tank and close-fitting trousers for a garment fitting"
+        ]
+      },
+      {
+        "id": "chat_nsfw_016",
+        "title": "An adult performer answering questions from a single subscriber",
+        "options": [
+          "Performer: Sequinned stage costume",
+          "Performer: Silk shirt with tailored trousers",
+          "Performer: Cocktail dress and dress shoes",
+          "Performer: Black studio top, trousers and flat shoes",
+          "Performer: Matching soft loungewear set",
+          "Subscriber: Plain T-shirt, jeans and sneakers",
+          "Subscriber: Graphic T-shirt, jeans and sneakers",
+          "Subscriber: Hoodie, joggers and sneakers",
+          "Subscriber: Knitted sweater, jeans and boots",
+          "Subscriber: Cotton two-piece pyjamas"
+        ]
+      },
+      {
+        "id": "chat_nsfw_017",
+        "title": "A couple discussing their romantic anniversary plans",
+        "options": [
+          "Wrap dress and low heels",
+          "Unstructured blazer, T-shirt and trousers",
+          "Knit dress and ankle boots",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Satin blouse, straight-leg trousers and flats",
+          "Oxford shirt, dark jeans and loafers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Cotton two-piece pyjamas",
+          "Matching soft loungewear set",
+          "Soft oversized button-down with lounge trousers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_018",
+        "title": "Two adults meeting through an adults-only dating platform",
+        "options": [
+          "Smart casual shirt, trousers and loafers",
+          "Blouse, tailored trousers and flats",
+          "Plain T-shirt, jeans and sneakers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Polo shirt and chinos",
+          "Knit dress and ankle boots",
+          "Leather jacket, plain tee and dark jeans",
+          "Cotton sundress and flat sandals",
+          "Silk shirt with tailored trousers",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_nsfw_019",
+        "title": "A couple choosing outfits for a romantic photoshoot",
+        "options": [
+          "Cocktail dress and dress shoes",
+          "Silk shirt with tailored trousers",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Floor-length evening dress and dress shoes",
+          "Tuxedo, bow tie and formal shoes",
+          "Wrap dress and low heels",
+          "Satin slip dress",
+          "Satin two-piece pyjamas",
+          "Unstructured blazer, T-shirt and trousers",
+          "Linen button-down, chinos and loafers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_020",
+        "title": "A burlesque performer discussing a private performance with a client",
+        "options": [
+          "Performer: Cabaret-inspired costume with gloves",
+          "Performer: Sequinned stage costume",
+          "Performer: Structured corset-style stage top and skirt",
+          "Performer: Theatrical jacket, fitted trousers and stage boots",
+          "Performer: Silk shirt with tailored trousers",
+          "Client: Smart casual shirt, trousers and loafers",
+          "Client: Button-down shirt and tailored trousers",
+          "Client: Blouse, tailored trousers and flats",
+          "Client: Polo shirt and chinos",
+          "Client: Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_nsfw_021",
+        "title": "Two partners sharing a romantic bedtime video call",
+        "options": [
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Sleep T-shirt and pyjama shorts",
+          "Loose nightshirt",
+          "Simple nightgown",
+          "Oversized T-shirt and sleep shorts",
+          "Satin dressing gown",
+          "Matching soft loungewear set",
+          "Boxer shorts",
+          "Pyjamas under a cotton robe"
+        ]
+      },
+      {
+        "id": "chat_nsfw_022",
+        "title": "An adult art model discussing a figure-drawing session with an artist",
+        "options": [
+          "Artist: Paint-stained work shirt, jeans and apron",
+          "Artist: Black studio top, trousers and flat shoes",
+          "Artist: Plain T-shirt, jeans and sneakers",
+          "Artist: Cardigan, T-shirt and relaxed trousers",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Plain tank and close-fitting trousers for a garment fitting",
+          "Model: Fitting robe worn over the garment being tried",
+          "Model: Matching soft loungewear set",
+          "Model: Tank top and jeans",
+          "Model: Matching casual top and trousers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_023",
+        "title": "A couple planning a stay at a clothing-optional resort",
+        "options": [
+          "Matching soft loungewear set",
+          "Linen button-down, chinos and loafers",
+          "Polo shirt and chinos",
+          "Cotton sundress and flat sandals",
+          "Linen shirt and shorts with sandals",
+          "Printed resort shirt and tailored shorts",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Plain T-shirt, jeans and sneakers",
+          "Short-sleeve button-down shirt and shorts",
+          "Satin two-piece pyjamas"
+        ]
+      },
+      {
+        "id": "chat_nsfw_024",
+        "title": "Two adults discussing their first visit to a nudist beach",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Linen button-down, chinos and loafers",
+          "Cotton T-shirt, shorts and sneakers",
+          "Linen shirt and shorts with sandals",
+          "If currently at the beach: Two-piece bikini",
+          "If currently at the beach: Swim trunks",
+          "Loose T-shirt over swimwear",
+          "Polo shirt and chinos",
+          "Cotton sundress and flat sandals",
+          "Hoodie, joggers and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_025",
+        "title": "A lingerie designer consulting with an adult model",
+        "options": [
+          "Designer: Black studio top, trousers and flat shoes",
+          "Designer: Blouse, tailored trousers and flats",
+          "Designer: Smart casual shirt, trousers and loafers",
+          "Designer: Button-down shirt and tailored trousers",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Simple camisole and fitted shorts for a garment fitting",
+          "Model: Fitting robe worn over the garment being tried",
+          "Model: Matching soft loungewear set",
+          "Model: Plain opaque bodysuit and high-waisted trousers",
+          "Model: Plain T-shirt, jeans and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_026",
+        "title": "Two partners exchanging romantic voice messages before bed",
+        "options": [
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Sleep T-shirt and pyjama shorts",
+          "Oversized T-shirt and sleep shorts",
+          "Loose nightshirt",
+          "Simple nightgown",
+          "Matching soft loungewear set",
+          "Sleepwear with a soft cardigan",
+          "Light cotton dressing gown over sleepwear",
+          "Soft sleep shirt and lounge joggers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_027",
+        "title": "A couple discussing a private hot tub reservation",
+        "options": [
+          "Cotton two-piece pyjamas",
+          "Matching soft loungewear set",
+          "Knitted sweater, jeans and boots",
+          "Polo shirt and chinos",
+          "Soft oversized button-down with lounge trousers",
+          "Hotel bathrobe and slippers",
+          "Cotton T-shirt, shorts and sneakers",
+          "Cotton sundress and flat sandals",
+          "Linen button-down, chinos and loafers",
+          "Plain T-shirt, jeans and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_028",
+        "title": "An adult model reviewing boudoir photography concepts with a photographer",
+        "options": [
+          "Photographer: Black studio top, trousers and flat shoes",
+          "Photographer: Photographer's utility vest, T-shirt, trousers and boots",
+          "Photographer: Oxford shirt, dark jeans and loafers",
+          "Photographer: Plain T-shirt, jeans and sneakers",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Cotton bathrobe",
+          "Model: Matching soft loungewear set",
+          "Model: Satin two-piece pyjamas",
+          "Model: Satin slip dress",
+          "Model: Casual blouse and jeans"
+        ]
+      },
+      {
+        "id": "chat_nsfw_029",
+        "title": "Two adults discussing body confidence in a private video call",
+        "options": [
+          "Matching soft loungewear set",
+          "Fine-knit lounge set",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Knitted sweater, jeans and boots",
+          "Matching tracksuit and trainers",
+          "Fitted yoga top and leggings",
+          "Soft oversized button-down with lounge trousers",
+          "Cotton two-piece pyjamas",
+          "Hoodie, joggers and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_030",
+        "title": "A couple planning a secluded honeymoon retreat",
+        "options": [
+          "Matching soft loungewear set",
+          "Linen button-down, chinos and loafers",
+          "Resort co-ord with wide-leg trousers",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Cotton sundress and flat sandals",
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Satin two-piece pyjamas"
+        ]
+      },
+      {
+        "id": "chat_nsfw_031",
+        "title": "A burlesque dancer discussing costume choices with a designer",
+        "options": [
+          "Performer: Sequinned stage costume",
+          "Performer: Cabaret-inspired costume with gloves",
+          "Performer: Vintage-inspired dress and accessories",
+          "Performer: Structured corset-style stage top and skirt",
+          "Performer: Black rehearsal T-shirt and stretch trousers",
+          "Designer: Black studio top, trousers and flat shoes",
+          "Designer: Paint-stained work shirt, jeans and apron",
+          "Designer: Button-down shirt and tailored trousers",
+          "Performer: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Designer: Smart casual shirt, trousers and loafers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_032",
+        "title": "Two partners choosing a honeymoon suite over video chat",
+        "options": [
+          "Matching soft loungewear set",
+          "Satin two-piece pyjamas",
+          "Cotton two-piece pyjamas",
+          "Silk shirt with tailored trousers",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Linen button-down, chinos and loafers",
+          "Wrap dress and low heels",
+          "Soft oversized button-down with lounge trousers",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_033",
+        "title": "A naturist resort representative answering a prospective guest's questions",
+        "options": [
+          "Representative: Resort staff polo and tailored shorts",
+          "Representative: Polo shirt and chinos",
+          "Representative: Button-down shirt and tailored trousers",
+          "Representative: Blouse, tailored trousers and flats",
+          "Representative: Smart casual shirt, trousers and loafers",
+          "Guest: Plain T-shirt, jeans and sneakers",
+          "Guest: Matching soft loungewear set",
+          "Guest: Cotton sundress and flat sandals",
+          "Guest: Linen button-down, chinos and loafers",
+          "Guest: Printed resort shirt and tailored shorts"
+        ]
+      },
+      {
+        "id": "chat_nsfw_034",
+        "title": "Two adults discussing clothing-optional swimming",
+        "options": [
+          "Cotton T-shirt, shorts and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Loose T-shirt over swimwear",
+          "Linen shirt and shorts with sandals",
+          "If currently by the pool: Two-piece bikini",
+          "If currently by the pool: Swim trunks",
+          "Polo shirt and chinos",
+          "Matching soft loungewear set",
+          "Sleeveless basic top, shorts and sneakers",
+          "Cardigan, T-shirt and relaxed trousers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_035",
+        "title": "A couple planning a candlelit bath while travelling apart",
+        "options": [
+          "Hotel bathrobe and slippers",
+          "Satin dressing gown",
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Waffle-knit spa robe",
+          "Matching soft loungewear set",
+          "Simple nightgown",
+          "Oversized T-shirt and sleep shorts",
+          "Sleep T-shirt and pyjama shorts",
+          "Light cotton dressing gown over sleepwear"
+        ]
+      },
+      {
+        "id": "chat_nsfw_036",
+        "title": "A stylist advising an adult client on lingerie choices",
+        "options": [
+          "Stylist: Black studio top, trousers and flat shoes",
+          "Stylist: Smart casual shirt, trousers and loafers",
+          "Stylist: Blouse, tailored trousers and flats",
+          "Stylist: Button-down shirt and tailored trousers",
+          "Stylist: Unstructured blazer, T-shirt and trousers",
+          "Client: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Client: Simple camisole and fitted shorts for a garment fitting",
+          "Client: Cotton bathrobe",
+          "Client: Matching soft loungewear set",
+          "Client: Plain T-shirt, jeans and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_037",
+        "title": "Two partners discussing a romantic massage session",
+        "options": [
+          "Matching soft loungewear set",
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Soft oversized button-down with lounge trousers",
+          "Light cotton dressing gown over sleepwear",
+          "Loose sweatshirt and sweatpants",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Satin camisole and lounge shorts",
+          "Knitted sweater, jeans and boots",
+          "Oversized T-shirt and sleep shorts"
+        ]
+      },
+      {
+        "id": "chat_nsfw_038",
+        "title": "An adult performer discussing boundaries with a prospective client",
+        "options": [
+          "Performer: Black studio top, trousers and flat shoes",
+          "Performer: Smart casual shirt, trousers and loafers",
+          "Performer: Silk shirt with tailored trousers",
+          "Performer: Blouse, tailored trousers and flats",
+          "Performer: Cocktail dress and dress shoes",
+          "Client: Smart casual shirt, trousers and loafers",
+          "Client: Plain T-shirt, jeans and sneakers",
+          "Client: Button-down shirt and tailored trousers",
+          "Client: Cardigan, T-shirt and relaxed trousers",
+          "Client: Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_nsfw_039",
+        "title": "A figure-drawing artist interviewing an adult life model",
+        "options": [
+          "Artist: Paint-stained work shirt, jeans and apron",
+          "Artist: Black studio top, trousers and flat shoes",
+          "Artist: Cardigan, T-shirt and relaxed trousers",
+          "Artist: Plain T-shirt, jeans and sneakers",
+          "Artist: Button-down shirt and tailored trousers",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Plain tank and close-fitting trousers for a garment fitting",
+          "Model: Matching soft loungewear set",
+          "Model: Tank top and jeans",
+          "Model: Fitting robe worn over the garment being tried"
+        ]
+      },
+      {
+        "id": "chat_nsfw_040",
+        "title": "A couple planning an intimate anniversary celebration",
+        "options": [
+          "Cocktail dress and dress shoes",
+          "Silk shirt with tailored trousers",
+          "Wrap dress and low heels",
+          "Button-down shirt and tailored trousers",
+          "Oxford shirt, dark jeans and loafers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Satin two-piece pyjamas",
+          "Matching soft loungewear set",
+          "Soft oversized button-down with lounge trousers",
+          "Knit dress and ankle boots"
+        ]
+      },
+      {
+        "id": "chat_nsfw_041",
+        "title": "Two adults discussing a visit to a clothing-optional spa",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Knitted sweater, jeans and boots",
+          "Matching soft loungewear set",
+          "Linen button-down, chinos and loafers",
+          "Short-sleeve button-down shirt and shorts",
+          "Cotton sundress and flat sandals",
+          "Polo shirt and chinos",
+          "Hoodie, joggers and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Cotton T-shirt, shorts and sneakers"
+        ]
+      },
+      {
+        "id": "chat_nsfw_042",
+        "title": "An adult costume model consulting with a wardrobe designer",
+        "options": [
+          "Designer: Paint-stained work shirt, jeans and apron",
+          "Designer: Black studio top, trousers and flat shoes",
+          "Designer: Smart casual shirt, trousers and loafers",
+          "Designer: Button-down shirt and tailored trousers",
+          "Designer: Blouse, tailored trousers and flats",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Simple camisole and fitted shorts for a garment fitting",
+          "Model: Fitting robe worn over the garment being tried",
+          "Model: Sequinned stage costume",
+          "Model: Fantasy-inspired costume and cape"
+        ]
+      },
+      {
+        "id": "chat_nsfw_043",
+        "title": "Two partners choosing photographs from a romantic photoshoot",
+        "options": [
+          "Matching soft loungewear set",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Soft oversized button-down with lounge trousers",
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Light cotton dressing gown over sleepwear",
+          "Plain T-shirt, jeans and sneakers",
+          "Silk shirt with tailored trousers",
+          "Fine-knit lounge set",
+          "Knitted sweater, jeans and boots"
+        ]
+      },
+      {
+        "id": "chat_nsfw_044",
+        "title": "A body-painting artist discussing a design with an adult model",
+        "options": [
+          "Artist: Paint-stained work shirt, jeans and apron",
+          "Artist: Protective smock, casual trousers and closed shoes",
+          "Artist: Black studio top, trousers and flat shoes",
+          "Artist: Plain T-shirt, jeans and sneakers",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Simple camisole and fitted shorts for a garment fitting",
+          "Model: Plain opaque bodysuit and high-waisted trousers",
+          "Model: Swim top and swimming shorts",
+          "Model: Fitting robe worn over the garment being tried",
+          "Model: Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_nsfw_045",
+        "title": "A couple planning a weekend at an adults-only resort",
+        "options": [
+          "Resort co-ord with wide-leg trousers",
+          "Matching soft loungewear set",
+          "Polo shirt and chinos",
+          "Linen button-down, chinos and loafers",
+          "Cotton sundress and flat sandals",
+          "Plain T-shirt, jeans and sneakers",
+          "Linen shirt and shorts with sandals",
+          "Knitted sweater, jeans and boots",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Satin two-piece pyjamas"
+        ]
+      },
+      {
+        "id": "chat_nsfw_046",
+        "title": "Two adults discussing a naturist camping holiday",
+        "options": [
+          "Flannel shirt, jeans and boots",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "T-shirt, cargo trousers and trainers",
+          "Cotton T-shirt, shorts and sneakers",
+          "Linen shirt and shorts with sandals",
+          "Sleeveless basic top, shorts and sneakers",
+          "Matching soft loungewear set",
+          "Stretch trousers, breathable shirt and walking shoes"
+        ]
+      },
+      {
+        "id": "chat_nsfw_047",
+        "title": "A couple sharing a video call from their respective hotel bedrooms",
+        "options": [
+          "Hotel bathrobe and slippers",
+          "Cotton two-piece pyjamas",
+          "Satin two-piece pyjamas",
+          "Sleep T-shirt and pyjama shorts",
+          "Oversized T-shirt and sleep shorts",
+          "Loose nightshirt",
+          "Simple nightgown",
+          "Soft oversized button-down with lounge trousers",
+          "Matching soft loungewear set",
+          "Pyjamas under a cotton robe"
+        ]
+      },
+      {
+        "id": "chat_nsfw_048",
+        "title": "A photographer explaining privacy arrangements to a boudoir model",
+        "options": [
+          "Photographer: Black studio top, trousers and flat shoes",
+          "Photographer: Photographer's utility vest, T-shirt, trousers and boots",
+          "Photographer: Oxford shirt, dark jeans and loafers",
+          "Photographer: Unstructured blazer, T-shirt and trousers",
+          "Photographer: Crisp collared shirt with formal trousers",
+          "Model: Plain fitted T-shirt and neutral trousers for a fitting",
+          "Model: Plain T-shirt, jeans and sneakers",
+          "Model: Matching soft loungewear set",
+          "Model: Cotton bathrobe",
+          "Model: Casual blouse and jeans"
+        ]
+      },
+      {
+        "id": "chat_nsfw_049",
+        "title": "Two partners discussing romantic surprises for their next meeting",
+        "options": [
+          "Satin two-piece pyjamas",
+          "Cotton two-piece pyjamas",
+          "Matching soft loungewear set",
+          "Fine-knit lounge set",
+          "Crewneck sweatshirt, jeans and sneakers",
+          "Silk shirt with tailored trousers",
+          "Knitted sweater, jeans and boots",
+          "Soft oversized button-down with lounge trousers",
+          "Oversized T-shirt and sleep shorts",
+          "Wrap dress and low heels"
+        ]
+      },
+      {
+        "id": "chat_nsfw_050",
+        "title": "An adult performer discussing a personalised romantic performance with a viewer",
+        "options": [
+          "Performer: Theatrical jacket, fitted trousers and stage boots",
+          "Performer: Silk shirt with tailored trousers",
+          "Performer: Sequinned stage costume",
+          "Performer: Cabaret-inspired costume with gloves",
+          "Performer: Cocktail dress and dress shoes",
+          "Performer: Satin dressing gown",
+          "Viewer: Plain T-shirt, jeans and sneakers",
+          "Viewer: Polo shirt and chinos",
+          "Viewer: Matching soft loungewear set",
+          "Viewer: Satin two-piece pyjamas"
+        ]
+      },
+      {
+        "id": "chat_both_001",
+        "title": "A one-on-one job interview over video",
+        "options": [
+          "Two-piece suit, shirt and dress shoes",
+          "Suit jacket, blouse and knee-length skirt",
+          "Smart day dress with a blazer",
+          "Unstructured blazer, T-shirt and trousers",
+          "Business-casual knit top and dress trousers",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Turtleneck, tailored trousers and boots",
+          "Blouse, pencil skirt and pumps",
+          "Crisp collared shirt with formal trousers"
+        ]
+      },
+      {
+        "id": "chat_both_002",
+        "title": "A first call between two remote coworkers",
+        "options": [
+          "Unstructured blazer, T-shirt and trousers",
+          "Business-casual knit top and dress trousers",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Oxford shirt, dark jeans and loafers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Turtleneck, tailored trousers and boots",
+          "Smart casual shirt, trousers and loafers",
+          "Matching casual top and trousers"
+        ]
+      },
+      {
+        "id": "chat_both_003",
+        "title": "A weekly status meeting between an employee and a manager",
+        "options": [
+          "Button-down shirt and tailored trousers",
+          "Business-casual knit top and dress trousers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Unstructured blazer, T-shirt and trousers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Smart casual shirt, trousers and loafers",
+          "Turtleneck, tailored trousers and boots",
+          "Sweater vest over shirt and tailored trousers",
+          "Knit dress and ankle boots"
+        ]
+      },
+      {
+        "id": "chat_both_004",
+        "title": "An individual virtual lesson between a teacher and an adult student",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Knitted sweater, jeans and boots",
+          "Oxford shirt, dark jeans and loafers",
+          "Turtleneck, tailored trousers and boots",
+          "Plain T-shirt, jeans and sneakers",
+          "Casual blouse and jeans",
+          "Knit dress and ankle boots"
+        ]
+      },
+      {
+        "id": "chat_both_005",
+        "title": "A casual social media direct message between two people",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Graphic T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Matching soft loungewear set",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Cotton two-piece pyjamas",
+          "Cotton T-shirt, shorts and sneakers",
+          "Tank top and jeans",
+          "Casual top, denim skirt and sneakers",
+          "Denim jacket, T-shirt and jeans"
+        ]
+      },
+      {
+        "id": "chat_both_006",
+        "title": "A first match between two adults on a dating app",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Blouse, tailored trousers and flats",
+          "Oxford shirt, dark jeans and loafers",
+          "Knit dress and ankle boots",
+          "Wrap dress and low heels",
+          "Leather jacket, plain tee and dark jeans",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Polo shirt and chinos",
+          "Oversized streetwear tee, relaxed trousers and sneakers"
+        ]
+      },
+      {
+        "id": "chat_both_007",
+        "title": "Two players chatting in a late-night gaming session",
+        "options": [
+          "Graphic T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Loose sweatshirt and sweatpants",
+          "Matching soft loungewear set",
+          "Oversized T-shirt and sleep shorts",
+          "Cotton two-piece pyjamas",
+          "Plain T-shirt, joggers and sneakers",
+          "Matching tracksuit and trainers",
+          "Cotton T-shirt, shorts and sneakers",
+          "Rock-band T-shirt, dark jeans and boots"
+        ]
+      },
+      {
+        "id": "chat_both_008",
+        "title": "A freelancer discussing a new project with a client",
+        "options": [
+          "Unstructured blazer, T-shirt and trousers",
+          "Business-casual knit top and dress trousers",
+          "Button-down shirt and tailored trousers",
+          "Smart casual shirt, trousers and loafers",
+          "Polo shirt and chinos",
+          "Blouse, tailored trousers and flats",
+          "Oxford shirt, dark jeans and loafers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Two-piece suit, shirt and dress shoes",
+          "Turtleneck, tailored trousers and boots"
+        ]
+      },
+      {
+        "id": "chat_both_009",
+        "title": "A mentor and a mentee sharing a virtual coffee break",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Polo shirt and chinos",
+          "Blouse, tailored trousers and flats",
+          "Business-casual knit top and dress trousers",
+          "Knitted sweater, jeans and boots",
+          "Oxford shirt, dark jeans and loafers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Plain T-shirt, jeans and sneakers",
+          "Knit dress and ankle boots",
+          "Button-down shirt and tailored trousers"
+        ]
+      },
+      {
+        "id": "chat_both_010",
+        "title": "A customer and a support agent exchanging messages",
+        "options": [
+          "Agent: Branded support-team polo and trousers",
+          "Agent: Business-casual knit top and dress trousers",
+          "Agent: Polo shirt and chinos",
+          "Agent: Button-down shirt and tailored trousers",
+          "Agent: Blouse, tailored trousers and flats",
+          "Customer: Plain T-shirt, jeans and sneakers",
+          "Customer: Matching soft loungewear set",
+          "Customer: Hoodie, joggers and sneakers",
+          "Customer: Cardigan, T-shirt and relaxed trousers",
+          "Customer: Cotton two-piece pyjamas"
+        ]
+      },
+      {
+        "id": "chat_both_011",
+        "title": "A video date between two members of a hobby forum",
+        "options": [
+          "Unstructured blazer, T-shirt and trousers",
+          "Oxford shirt, dark jeans and loafers",
+          "Knit dress and ankle boots",
+          "Wrap dress and low heels",
+          "Plain T-shirt, jeans and sneakers",
+          "Leather jacket, plain tee and dark jeans",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Graphic T-shirt, jeans and sneakers",
+          "Satin blouse, straight-leg trousers and flats",
+          "Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "chat_both_012",
+        "title": "Two collaborators discussing a shared project over video",
+        "options": [
+          "Business-casual knit top and dress trousers",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Oxford shirt, dark jeans and loafers",
+          "Black studio top, trousers and flat shoes",
+          "Turtleneck, tailored trousers and boots"
+        ]
+      },
+      {
+        "id": "chat_both_013",
+        "title": "Two friends exchanging birthday messages",
+        "options": [
+          "Graphic T-shirt, jeans and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Hoodie, joggers and sneakers",
+          "Matching soft loungewear set",
+          "Knitted sweater, jeans and boots",
+          "Cotton sundress and flat sandals",
+          "Polo shirt and chinos",
+          "Casual blouse and jeans",
+          "Casual top, denim skirt and sneakers"
+        ]
+      },
+      {
+        "id": "chat_both_014",
+        "title": "Two social media users moving their conversation to direct messages",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Blouse, tailored trousers and flats",
+          "Leather jacket, plain tee and dark jeans",
+          "Oversized streetwear tee, relaxed trousers and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Matching soft loungewear set",
+          "Denim jacket, T-shirt and jeans",
+          "Tank top and jeans",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Graphic T-shirt, jeans and sneakers"
+        ]
+      },
+      {
+        "id": "chat_both_015",
+        "title": "A remote onboarding session between two coworkers",
+        "options": [
+          "Business-casual knit top and dress trousers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Smart casual shirt, trousers and loafers",
+          "Oxford shirt, dark jeans and loafers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Polo shirt and chinos",
+          "Sweater vest over shirt and tailored trousers",
+          "Knit dress and ankle boots"
+        ]
+      },
+      {
+        "id": "chat_both_016",
+        "title": "Two readers discussing a book over video",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Turtleneck, tailored trousers and boots",
+          "Knitted sweater, jeans and boots",
+          "Knit dress and ankle boots",
+          "Plain T-shirt, jeans and sneakers",
+          "Oxford shirt, dark jeans and loafers",
+          "Blouse, pleated skirt and flats",
+          "Blouse, tailored trousers and flats",
+          "Graphic T-shirt, jeans and sneakers",
+          "Fine-knit lounge set"
+        ]
+      },
+      {
+        "id": "chat_both_017",
+        "title": "A passenger messaging a ride-share driver before pickup",
+        "options": [
+          "Driver: Driver's polo shirt, trousers and practical shoes",
+          "Driver: Polo shirt and chinos",
+          "Driver: Button-down shirt and tailored trousers",
+          "Passenger: Stretch trousers, breathable shirt and walking shoes",
+          "Passenger: Light jacket, T-shirt, comfortable trousers and sneakers",
+          "Passenger: Plain T-shirt, jeans and sneakers",
+          "Passenger: Trench coat over smart casual clothes",
+          "Passenger: Cotton sundress and flat sandals",
+          "Passenger: Hoodie, joggers and sneakers",
+          "Passenger: Smart casual shirt, trousers and loafers"
+        ]
+      },
+      {
+        "id": "chat_both_018",
+        "title": "A customer and a delivery driver resolving an order mix-up",
+        "options": [
+          "Driver: Delivery jacket, polo and work trousers",
+          "Driver: Work shirt, utility trousers and sturdy shoes",
+          "Driver: Polo shirt and chinos",
+          "Customer: Matching soft loungewear set",
+          "Customer: Cotton two-piece pyjamas",
+          "Customer: Plain T-shirt, jeans and sneakers",
+          "Customer: Cotton T-shirt, shorts and sneakers",
+          "Customer: Cardigan, T-shirt and relaxed trousers",
+          "Customer: Hoodie, joggers and sneakers",
+          "Customer: Everyday clothes with a kitchen apron"
+        ]
+      },
+      {
+        "id": "chat_both_019",
+        "title": "A language-exchange video call between two adults",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Polo shirt and chinos",
+          "Knitted sweater, jeans and boots",
+          "Blouse, tailored trousers and flats",
+          "Hoodie, joggers and sneakers",
+          "Knit dress and ankle boots",
+          "Oxford shirt, dark jeans and loafers",
+          "Graphic T-shirt, jeans and sneakers",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_both_020",
+        "title": "Two professionals reconnecting online after a conference",
+        "options": [
+          "Unstructured blazer, T-shirt and trousers",
+          "Two-piece suit, shirt and dress shoes",
+          "Smart casual shirt, trousers and loafers",
+          "Button-down shirt and tailored trousers",
+          "Oxford shirt, dark jeans and loafers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Turtleneck, tailored trousers and boots",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Business-casual knit top and dress trousers"
+        ]
+      },
+      {
+        "id": "chat_both_021",
+        "title": "A one-on-one performance review",
+        "options": [
+          "Unstructured blazer, T-shirt and trousers",
+          "Business-casual knit top and dress trousers",
+          "Suit jacket, blouse and knee-length skirt",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Smart casual shirt, trousers and loafers",
+          "Turtleneck, tailored trousers and boots",
+          "Sweater vest over shirt and tailored trousers",
+          "Blouse, pencil skirt and pumps"
+        ]
+      },
+      {
+        "id": "chat_both_022",
+        "title": "Two collaborators brainstorming ideas in a chat room",
+        "options": [
+          "Crewneck sweatshirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Polo shirt and chinos",
+          "Knitted sweater, jeans and boots",
+          "Button-down shirt and tailored trousers",
+          "Matching casual top and trousers",
+          "T-shirt, cargo trousers and trainers",
+          "Oxford shirt, dark jeans and loafers"
+        ]
+      },
+      {
+        "id": "chat_both_023",
+        "title": "A dating app video date",
+        "options": [
+          "Satin blouse, straight-leg trousers and flats",
+          "Open-collar dress shirt and dark tailored trousers",
+          "Wrap dress and low heels",
+          "Unstructured blazer, T-shirt and trousers",
+          "Knit dress and ankle boots",
+          "Oxford shirt, dark jeans and loafers",
+          "Plain T-shirt, jeans and sneakers",
+          "Leather jacket, plain tee and dark jeans",
+          "Simple black dress and flats",
+          "Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "chat_both_024",
+        "title": "A livestream host chatting with their only viewer",
+        "options": [
+          "Graphic T-shirt, jeans and sneakers",
+          "Rock-band T-shirt, dark jeans and boots",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Oversized streetwear tee, relaxed trousers and sneakers",
+          "Denim jacket, T-shirt and jeans",
+          "Bomber jacket, T-shirt and chinos",
+          "Black stage shirt, slim trousers and boots",
+          "Blouse, tailored trousers and flats",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_both_025",
+        "title": "Two remote workers sharing a virtual coffee break",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Polo shirt and chinos",
+          "Oxford shirt, dark jeans and loafers",
+          "Plain T-shirt, jeans and sneakers",
+          "Knitted sweater, jeans and boots",
+          "Hoodie, joggers and sneakers",
+          "Business-casual knit top and dress trousers",
+          "Blouse, tailored trousers and flats",
+          "Loose knitted top and wide-leg trousers",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_both_026",
+        "title": "A career coach advising an adult client",
+        "options": [
+          "Unstructured blazer, T-shirt and trousers",
+          "Smart casual shirt, trousers and loafers",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Business-casual knit top and dress trousers",
+          "Polo shirt and chinos",
+          "Turtleneck, tailored trousers and boots",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Knit dress and ankle boots",
+          "Sweater vest over shirt and tailored trousers"
+        ]
+      },
+      {
+        "id": "chat_both_027",
+        "title": "Two cooking enthusiasts exchanging recipes",
+        "options": [
+          "Everyday clothes with a kitchen apron",
+          "Rolled-sleeve shirt, apron and chinos",
+          "Chef jacket, kitchen trousers and apron",
+          "Plain T-shirt, jeans and sneakers",
+          "Flannel shirt, jeans and boots",
+          "Denim overalls, a T-shirt and sneakers",
+          "Cotton sundress and flat sandals",
+          "Polo shirt and chinos",
+          "Matching soft loungewear set",
+          "Washable T-shirt, practical trousers and closed shoes"
+        ]
+      },
+      {
+        "id": "chat_both_028",
+        "title": "A buyer and a seller chatting through a second-hand marketplace",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Polo shirt and chinos",
+          "Knitted sweater, jeans and boots",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Flannel shirt, jeans and boots",
+          "Cotton T-shirt, shorts and sneakers",
+          "Matching soft loungewear set",
+          "Oversized streetwear tee, relaxed trousers and sneakers",
+          "Oxford shirt, dark jeans and loafers"
+        ]
+      },
+      {
+        "id": "chat_both_029",
+        "title": "Two volunteers coordinating an upcoming activity",
+        "options": [
+          "Washable T-shirt, practical trousers and closed shoes",
+          "Work shirt, utility trousers and sturdy shoes",
+          "Animal-shelter polo, washable trousers and closed shoes",
+          "Polo shirt and chinos",
+          "Fleece jacket, cargo trousers and hiking shoes",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Hoodie, joggers and sneakers",
+          "Button-down shirt and tailored trousers",
+          "T-shirt, cargo trousers and trainers"
+        ]
+      },
+      {
+        "id": "chat_both_030",
+        "title": "Two film enthusiasts debating a movie through messages",
+        "options": [
+          "Graphic T-shirt, jeans and sneakers",
+          "Rock-band T-shirt, dark jeans and boots",
+          "Plain T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Hoodie, joggers and sneakers",
+          "Knitted sweater, jeans and boots",
+          "Simple black dress and flats",
+          "Matching soft loungewear set",
+          "Polo shirt and chinos",
+          "Oversized streetwear tee, relaxed trousers and sneakers"
+        ]
+      },
+      {
+        "id": "chat_both_031",
+        "title": "Two adult students studying together over video",
+        "options": [
+          "Hoodie, joggers and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Plain T-shirt, jeans and sneakers",
+          "Knitted sweater, jeans and boots",
+          "Graphic T-shirt, jeans and sneakers",
+          "Loose sweatshirt and sweatpants",
+          "Matching soft loungewear set",
+          "Polo shirt and chinos",
+          "Oxford shirt, dark jeans and loafers",
+          "Longline T-shirt, leggings and trainers"
+        ]
+      },
+      {
+        "id": "chat_both_032",
+        "title": "Two fitness partners checking in through messages",
+        "options": [
+          "Moisture-wicking T-shirt, training shorts and trainers",
+          "Athletic tank, gym shorts and trainers",
+          "Sports top, leggings and trainers",
+          "Matching tracksuit and trainers",
+          "Fitted yoga top and leggings",
+          "Cycling shorts, sports top and trainers",
+          "Running shirt, running shorts and running shoes",
+          "Zip-up athletic jacket and tapered joggers",
+          "Cotton T-shirt, shorts and sneakers",
+          "Light track jacket, training trousers and trainers"
+        ]
+      },
+      {
+        "id": "chat_both_033",
+        "title": "Two travellers planning a journey together",
+        "options": [
+          "Stretch trousers, breathable shirt and walking shoes",
+          "Light jacket, T-shirt, comfortable trousers and sneakers",
+          "Hiking shirt, trekking trousers and hiking boots",
+          "Short-sleeve button-down shirt and shorts",
+          "Plain T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Linen button-down, chinos and loafers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Polo shirt and chinos",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_both_034",
+        "title": "A writer discussing a manuscript with a beta reader",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Knitted sweater, jeans and boots",
+          "Plain T-shirt, jeans and sneakers",
+          "Turtleneck, tailored trousers and boots",
+          "Oxford shirt, dark jeans and loafers",
+          "Blouse, tailored trousers and flats",
+          "Hoodie, joggers and sneakers",
+          "Black studio top, trousers and flat shoes",
+          "Business-casual knit top and dress trousers",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_both_035",
+        "title": "Two art enthusiasts exploring a virtual gallery",
+        "options": [
+          "Simple black dress and flats",
+          "Turtleneck, tailored trousers and boots",
+          "Unstructured blazer, T-shirt and trousers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Blouse, pleated skirt and flats",
+          "Satin blouse, straight-leg trousers and flats",
+          "Oxford shirt, dark jeans and loafers",
+          "Graphic T-shirt, jeans and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Bohemian blouse, patterned trousers and sandals"
+        ]
+      },
+      {
+        "id": "chat_both_036",
+        "title": "A freelancer negotiating a contract with a client",
+        "options": [
+          "Two-piece suit, shirt and dress shoes",
+          "Unstructured blazer, T-shirt and trousers",
+          "Business-casual knit top and dress trousers",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Oxford shirt, dark jeans and loafers",
+          "Smart casual shirt, trousers and loafers",
+          "Turtleneck, tailored trousers and boots",
+          "Knit dress and ankle boots"
+        ]
+      },
+      {
+        "id": "chat_both_037",
+        "title": "Two friends resolving a computer problem through screen sharing",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Loose sweatshirt and sweatpants",
+          "Graphic T-shirt, jeans and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Cotton two-piece pyjamas",
+          "Matching soft loungewear set",
+          "Tank top and jeans",
+          "Flannel shirt, jeans and boots",
+          "Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "chat_both_038",
+        "title": "Two neighbours discussing a building maintenance issue",
+        "options": [
+          "Hoodie, joggers and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Plain T-shirt, jeans and sneakers",
+          "Work shirt, utility trousers and sturdy shoes",
+          "Knit dress and ankle boots",
+          "Knitted sweater, jeans and boots",
+          "Cotton two-piece pyjamas",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_both_039",
+        "title": "Two music enthusiasts exchanging song recommendations",
+        "options": [
+          "Graphic T-shirt, jeans and sneakers",
+          "Rock-band T-shirt, dark jeans and boots",
+          "Black stage shirt, slim trousers and boots",
+          "Denim jacket, T-shirt and jeans",
+          "Hoodie, joggers and sneakers",
+          "Leather jacket, plain tee and dark jeans",
+          "Plain T-shirt, jeans and sneakers",
+          "Bohemian blouse, patterned trousers and sandals",
+          "Oversized streetwear tee, relaxed trousers and sneakers",
+          "Cardigan, T-shirt and relaxed trousers"
+        ]
+      },
+      {
+        "id": "chat_both_040",
+        "title": "Two players solving a virtual escape-room puzzle",
+        "options": [
+          "Graphic T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Loose sweatshirt and sweatpants",
+          "Matching soft loungewear set",
+          "Plain T-shirt, jeans and sneakers",
+          "Matching tracksuit and trainers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Oversized T-shirt and sleep shorts",
+          "Polo shirt and chinos",
+          "Cotton T-shirt, shorts and sneakers"
+        ]
+      },
+      {
+        "id": "chat_both_041",
+        "title": "A pet owner discussing instructions with a petsitter",
+        "options": [
+          "Petsitter: Animal-shelter polo, washable trousers and closed shoes",
+          "Petsitter: Washable T-shirt, practical trousers and closed shoes",
+          "Petsitter: Polo shirt and chinos",
+          "Petsitter: Work shirt, utility trousers and sturdy shoes",
+          "Owner: Plain T-shirt, jeans and sneakers",
+          "Owner: Matching soft loungewear set",
+          "Owner: Cardigan, T-shirt and relaxed trousers",
+          "Owner: Hoodie, joggers and sneakers",
+          "Owner: Blouse, tailored trousers and flats",
+          "Owner: Knitted sweater, jeans and boots"
+        ]
+      },
+      {
+        "id": "chat_both_042",
+        "title": "A wedding planner consulting with a client",
+        "options": [
+          "Planner: Smart day dress with a blazer",
+          "Planner: Unstructured blazer, T-shirt and trousers",
+          "Planner: Satin blouse, straight-leg trousers and flats",
+          "Planner: Two-piece suit, shirt and dress shoes",
+          "Planner: Button-down shirt and tailored trousers",
+          "Client: Blouse, tailored trousers and flats",
+          "Client: Cardigan, T-shirt and relaxed trousers",
+          "Client: Plain T-shirt, jeans and sneakers",
+          "Client: Wrap dress and low heels",
+          "Client: Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "chat_both_043",
+        "title": "Two friends playing a board game over video",
+        "options": [
+          "Graphic T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Loose sweatshirt and sweatpants",
+          "Matching soft loungewear set",
+          "Oversized T-shirt and sleep shorts",
+          "Cotton two-piece pyjamas",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Flannel shirt, jeans and boots",
+          "Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "chat_both_044",
+        "title": "Two developers reviewing code together",
+        "options": [
+          "Plain T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Graphic T-shirt, jeans and sneakers",
+          "Oxford shirt, dark jeans and loafers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Polo shirt and chinos",
+          "Crewneck sweatshirt, jeans and sneakers",
+          "Button-down shirt and tailored trousers",
+          "Turtleneck, tailored trousers and boots",
+          "Matching soft loungewear set"
+        ]
+      },
+      {
+        "id": "chat_both_045",
+        "title": "Two pen pals moving their correspondence to instant messaging",
+        "options": [
+          "Cardigan, T-shirt and relaxed trousers",
+          "Blouse, tailored trousers and flats",
+          "Plain T-shirt, jeans and sneakers",
+          "Knit dress and ankle boots",
+          "Hoodie, joggers and sneakers",
+          "Cotton two-piece pyjamas",
+          "Matching soft loungewear set",
+          "Knitted sweater, jeans and boots",
+          "Tank top and jeans",
+          "Polo shirt and chinos"
+        ]
+      },
+      {
+        "id": "chat_both_046",
+        "title": "Two dating app users having their first video call after weeks of texting",
+        "options": [
+          "Wrap dress and low heels",
+          "Satin blouse, straight-leg trousers and flats",
+          "Oxford shirt, dark jeans and loafers",
+          "Unstructured blazer, T-shirt and trousers",
+          "Leather jacket, plain tee and dark jeans",
+          "Plain T-shirt, jeans and sneakers",
+          "Knit dress and ankle boots",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Polo shirt and chinos",
+          "Matching casual top and trousers"
+        ]
+      },
+      {
+        "id": "chat_both_047",
+        "title": "An estate agent giving a virtual property tour to a prospective buyer",
+        "options": [
+          "Agent: Smart day dress with a blazer",
+          "Agent: Unstructured blazer, T-shirt and trousers",
+          "Agent: Two-piece suit, shirt and dress shoes",
+          "Agent: Button-down shirt and tailored trousers",
+          "Agent: Blouse, tailored trousers and flats",
+          "Agent: Polo shirt and chinos",
+          "Buyer: Cardigan, T-shirt and relaxed trousers",
+          "Buyer: Plain T-shirt, jeans and sneakers",
+          "Buyer: Knit dress and ankle boots",
+          "Buyer: Smart casual shirt, trousers and loafers"
+        ]
+      },
+      {
+        "id": "chat_both_048",
+        "title": "Two colleagues sharing a farewell video call",
+        "options": [
+          "Unstructured blazer, T-shirt and trousers",
+          "Business-casual knit top and dress trousers",
+          "Button-down shirt and tailored trousers",
+          "Blouse, tailored trousers and flats",
+          "Polo shirt and chinos",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Oxford shirt, dark jeans and loafers",
+          "Knitted sweater, jeans and boots",
+          "Smart day dress with a blazer",
+          "Plain T-shirt, jeans and sneakers"
+        ]
+      },
+      {
+        "id": "chat_both_049",
+        "title": "Two acquaintances exchanging personalised playlists",
+        "options": [
+          "Graphic T-shirt, jeans and sneakers",
+          "Rock-band T-shirt, dark jeans and boots",
+          "Plain T-shirt, jeans and sneakers",
+          "Hoodie, joggers and sneakers",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Knit dress and ankle boots",
+          "Polo shirt and chinos",
+          "Matching soft loungewear set",
+          "Casual blouse and jeans",
+          "Denim jacket, T-shirt and jeans"
+        ]
+      },
+      {
+        "id": "chat_both_050",
+        "title": "Two partners checking in on each other's wellbeing",
+        "options": [
+          "Matching soft loungewear set",
+          "Cotton two-piece pyjamas",
+          "Oversized T-shirt and sleep shorts",
+          "Cardigan, T-shirt and relaxed trousers",
+          "Knitted sweater, jeans and boots",
+          "Fine-knit lounge set",
+          "Pyjamas under a cotton robe",
+          "Hoodie, joggers and sneakers",
+          "Plain T-shirt, jeans and sneakers",
+          "Light cotton dressing gown over sleepwear"
+        ]
+      }
+    ]
   }
 }
