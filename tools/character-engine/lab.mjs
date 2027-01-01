@@ -1,9 +1,14 @@
 import {generate} from './generator.mjs';
+import {categories,vocabulary,selectQuickSituation} from '../appearance-engine/context.mjs';
+import {createAppearanceState,generateAppearance} from '../appearance-engine/appearance.mjs';
+import {createGapLog,readGapLog,persistGapLog,exportGapLog,recordGap} from '../appearance-engine/gaps.mjs';
 import {generateSchedule,validateSchedule,getBaselineDay,dateAt,dateIndex,DAY,clock} from './schedule.mjs';
 import {createState,setMeters,actualDay,currentActivity,availability,evaluateDecision,applyDecision,spontaneousProposal} from './state.mjs';
 const $=id=>document.getElementById(id);
-const [catalog,rules]=await Promise.all(['catalogs.json','schedule-rules.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('Cannot load '+path);return r.json()}));
-let data,state,week=0,sequence=0,latest=null;
+const [catalog,rules,wardrobeData]=await Promise.all(['catalogs.json','schedule-rules.json','../appearance-engine/wardrobe-data.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('Cannot load '+path);return r.json()}));
+let data,state,week=0,sequence=0,latest=null,appearanceState,gameContext=null,sceneSequence=0;
+const appearanceSession=crypto.randomUUID?.()??String(Date.now());
+const localStore=()=>{try{return globalThis.localStorage}catch{return null}};
 const meterKeys=['engagement','rapport','sexual_attraction','romantic_interest'];
 const title=s=>String(s??'').replaceAll('_',' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,x=>x.toUpperCase());
 const put=(el,text)=>el.textContent=String(text??'—');
@@ -25,22 +30,24 @@ function initialize(next,importedState=null){
  if(!c.schedule)c.schedule=generateSchedule(c,rules,next.seed??1);
  const issues=validateSchedule(c.schedule);if(issues.length)throw Error(issues[0]);
  if(c.schedule.version!==rules.version)throw Error('Unsupported schedule version');
+ appearanceState=next.appearance_state?.schema==='vg-appearance-state-1'?next.appearance_state:createAppearanceState();appearanceState.gaps=readGapLog(localStore());for(const gap of c.schedule.catalog_gaps??[])recordGap(appearanceState.gaps,gap,'schedule-'+(next.seed??1));persistGapLog(appearanceState.gaps,localStore());
+ gameContext=null;sceneSequence=0;$('interpreterJSON').value='';$('sceneDescription').textContent='No interaction selected.';
  data=next;state=importedState??createState(next.seed??1,meterValues());if(!state.natural||!state.decisions||!state.overrides||!Array.isArray(state.added))throw Error('Unsupported test state');
  for(const k of meterKeys)if(Number.isFinite(state.meters[k]))$(k).value=state.meters[k];for(const k of meterKeys)$(k).oninput()
  week=Math.floor(dateIndex(date())/7);sequence=Object.keys(state.decisions).length;latest=null;$('disciplineTest').value='original';$('export').disabled=false;$('reset').disabled=false;$('apply').disabled=true;$('profile').classList.remove('hidden');
- put($('decisionResult'),'No decision rolled yet.');put($('decisionTrace'),'');render();okay('Character loaded · baseline validated');
+ put($('decisionResult'),'No decision rolled yet.');put($('decisionTrace'),'');render();renderAppearance();okay('Character loaded · baseline validated');
 }
 $('settings').onsubmit=e=>{e.preventDefault();try{const opts=Object.fromEntries(new FormData(e.target));for(const k of ['seed','minAge','maxAge'])opts[k]=Number(opts[k]);initialize(generate(catalog,{...opts,scheduleRules:rules}))}catch(e){error(e)}};
 $('random').onclick=()=>{$('settings').elements.seed.value=crypto.getRandomValues(new Uint32Array(1))[0];$('settings').requestSubmit()};
 $('import').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());initialize(x.character?x:{seed:1,character:x},x.test_state??null)}catch(e){error(e)}finally{e.target.value=''}};
-$('export').onclick=()=>{const blob=new Blob([json({...data,test_state:state})],{type:'application/json'}),a=element('a');a.href=URL.createObjectURL(blob);a.download='character-'+data.seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('export').onclick=()=>{const blob=new Blob([json({...data,test_state:state,appearance_state:appearanceState,current_appearance:appearanceState?.current})],{type:'application/json'}),a=element('a');a.href=URL.createObjectURL(blob);a.download='character-'+data.seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('reset').onclick=()=>{state=createState(data.seed,meterValues());latest=null;sequence=0;$('apply').disabled=true;put($('decisionResult'),'Test state reset.');put($('decisionTrace'),'');renderAgenda();refreshLogs();okay('Test state reset; baseline preserved')};
 for(const tab of document.querySelectorAll('[data-tab]'))tab.onclick=()=>{for(const x of document.querySelectorAll('[data-tab]')){const on=x===tab;x.setAttribute('aria-selected',on);$(x.dataset.tab).classList.toggle('hidden',!on)}if(data){renderAgenda();refreshLogs()}};
 function render(){
  const c=character();put($('name'),c.name+', '+c.age);put($('subtitle'),title(c.gender)+' · '+c.occupation+' · '+title(data.mode??'imported'));put($('discipline'),'Discipline '+c.personality.discipline+'/5');
  dl($('physical'),[['Occupation',c.occupation],...Object.entries(c.physical??{}).map(([k,v])=>[k,v])]);
  $('traits').replaceChildren();for(const [k,v] of Object.entries(c.personality)){const bar=element('progress');bar.max=5;bar.value=v;const row=element('div',undefined,'trait');row.append(element('span',title(k)+' '+v),bar,element('span',c.personality_labels?.[k]??''));$('traits').append(row)}
- dl($('relation'),[['Relationship',c.relationship?.label??c.relationship],['Known for',c.known_for?.label],['Initial situation',c.initial_situation?.description],['General outfit',c.general_outfit_style?.style],['Situation outfit',c.situation_wardrobe?.outfit.description],['Peculiarity',c.peculiarity]]);
+ dl($('relation'),[['Relationship',c.relationship?.label??c.relationship],['Known for',c.known_for?.label],['General outfit',c.general_outfit_style?.style],['Peculiarity',c.peculiarity]]);
  $('preferences').replaceChildren();for(const [k,items] of Object.entries(c.preferences??{})){ $('preferences').append(element('h3',title(k)),element('p',items.map(x=>typeof x==='string'?x:x.label+' ('+x.secretiveness+')').join(' · ')))}
  renderAgenda();refreshLogs();
 }
@@ -73,6 +80,30 @@ function testCharacter(){const c=character();return $('disciplineTest').value===
 $('roll').onclick=()=>{try{setMeters(state,meterValues());const p={id:'tester-'+(++sequence),date:date(),minute:minute('time'),action:$('action').value,duration:Number($('length').value),context:{critical_task:$('critical').checked,can_leave:!$('cannotLeave').checked}};if(p.action==='reschedule'){p.new_date=$('newDate').value;p.new_minute=minute('newTime')}showDecision(evaluateDecision(testCharacter(),schedule(),state,rules,p))}catch(e){error(e)}};
 $('spontaneous').onclick=()=>{try{setMeters(state,meterValues());showDecision(spontaneousProposal(testCharacter(),schedule(),state,rules,{date:date(),minute:minute('time')}))}catch(e){error(e)}};
 $('apply').onclick=()=>{try{showDecision(applyDecision(schedule(),state,rules,latest));$('view').value='actual';renderAgenda()}catch(e){error(e)}};
-function refreshLogs(){if(!data)return;put($('characterLog'),json(data.creation_log??[]));put($('scheduleLog'),json(schedule().generation_log));put($('stateLog'),json(state));put($('json'),json({...data,test_state:state}))}
+function refreshLogs(){if(!data)return;put($('characterLog'),json(data.creation_log??[]));put($('scheduleLog'),json(schedule().generation_log));put($('stateLog'),json(state));put($('json'),json({...data,test_state:state,appearance_state:appearanceState,current_appearance:appearanceState?.current}))}
 $('batch').onclick=async()=>{const b=$('batch'),withSchedules=$('batchSchedules').checked;b.disabled=true;const counts={},errors=[];try{for(const mode of ['quick','story']){counts[mode]={};for(let seed=1;seed<=1000;seed++){try{const x=generate(catalog,{seed,mode,scheduleRules:withSchedules?rules:null});const group=x.creation_log.find(x=>x.key==='category').selected;counts[mode][group]=(counts[mode][group]??0)+1}catch(e){errors.push({mode,seed,error:e.message})}if(seed%25===0){put($('batchStatus'),mode+' · '+seed+'/1000');await new Promise(r=>setTimeout(r,0))}}}put($('batchResult'),json({counts,errors}));put($('batchStatus'),'Finished · '+errors.length+' errors')}finally{b.disabled=false}};
+function options(id,values,selected){$(id).replaceChildren(...values.map(v=>{const o=element('option',title(v));o.value=v;return o}));$(id).value=selected}
+options('appearanceCategory',Object.keys(categories),'casual');options('alternativeCategory',['none',...Object.keys(categories)],'none');
+for(const k of ['environment','temperature','protection','channel','posture','expression','gaze'])options(k,vocabulary[k],'unknown');
+function saveJSON(value,name){const blob=new Blob([json(value)],{type:'application/json'}),a=element('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function renderAppearance(){
+ const a=appearanceState?.current;$('exportAppearance').disabled=!a;
+ put($('appearanceResult'),a?a.selection.reference+' · '+title(a.selection.resolution)+' · '+title(a.presentation.level)+' · revision '+a.revision:'No current appearance.');
+ table($('garmentList'),['Garment','Type','State'],(a?.wardrobe.items??[]).map(i=>[i.description,title(i.type),title(i.status)+' / '+title(i.condition)]));
+ put($('appearanceTrace'),a?json({ai:a.ai,log:a.generation_log,context:a.context}):'');
+ table($('gapsList'),['Kind','Requested','Fallback','Missing','Count'],(appearanceState?.gaps.entries??[]).map(g=>[title(g.kind),title(g.requested),title(g.fallback),title(g.missing),g.count]));
+}
+$('quickScene').onclick=()=>{try{const result=selectQuickSituation(catalog,character(),{seed:(data.seed+ ++sceneSequence)>>>0,interaction:data.interaction??'any'});gameContext=result.context;put($('sceneDescription'),result.scene?.description??'No compatible predefined scene; generic fallback.');$('appearanceCategory').value=gameContext.category in categories?gameContext.category:'casual';$('channel').value=gameContext.channel;okay('Quick Game context selected; profile unchanged')}catch(e){error(e)}};
+$('useStory').onclick=()=>{gameContext=null;put($('sceneDescription'),'Story Mode: use the context controls or interpreter JSON.');okay('Story context enabled')};
+function storyContext(){const raw=$('interpreterJSON').value.trim();if(raw)return JSON.parse(raw);return {category:$('unknownCategory').value.trim()||$('appearanceCategory').value,alternative_category:$('alternativeCategory').value,...Object.fromEntries(['environment','temperature','protection','channel','posture','expression','gaze'].map(k=>[k,$(k).value]))}}
+let appearanceEvent=0;
+function rollAppearance(change='none'){
+ try{const ctx=gameContext??storyContext();const result=generateAppearance(catalog,wardrobeData,character(),appearanceState,{seed:data.seed,event_id:'lab-'+appearanceSession+'-'+(++appearanceEvent),event_type:change==='none'?'new_interaction':'appearance_change',change,context:ctx,meters:meterValues()});appearanceState=result.state;persistGapLog(appearanceState.gaps,localStore());renderAppearance();refreshLogs();okay('Appearance resolved; profile unchanged')}catch(e){error(e)}
+}
+$('appearanceRoll').onclick=()=>rollAppearance();$('appearanceChange').onclick=()=>rollAppearance('outfit');$('groomChange').onclick=()=>rollAppearance('grooming');
+$('exportAppearance').onclick=()=>saveJSON({character:character(),current_appearance:appearanceState.current},'character-appearance-'+data.seed+'.json');
+$('exportGaps').onclick=()=>saveJSON(exportGapLog(appearanceState.gaps),'catalog-gaps.json');
+$('clearGaps').onclick=()=>{appearanceState.gaps=createGapLog();persistGapLog(appearanceState.gaps,localStore());renderAppearance();refreshLogs()};
 $('settings').requestSubmit();
+if(location.hash==='#appearance')document.querySelector('[data-tab="appearance"]').click();
+
