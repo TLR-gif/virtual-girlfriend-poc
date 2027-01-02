@@ -398,6 +398,15 @@
     validateCalendarBlock(s,s.calendar);
     for(const k of Object.keys(s.wardrobe)) check(object(s.wardrobe[k]),"INVALID_STATE","Invalid wardrobe");
     for(const k of Object.keys(s.visualState)) check(object(s.visualState[k]),"INVALID_STATE","Invalid visual state");
+    // Optional on old vg-game-1 snapshots; a removed contact remains a world character.
+    if(has(s,"removedContacts")){
+      check(object(s.removedContacts),"INVALID_STATE","Invalid removed contacts");
+      for(const [k,v] of Object.entries(s.removedContacts)){
+        check(has(s.characters,k)&&object(v)&&integer(v.gameMinute)&&v.gameMinute<=s.clock.elapsedMinutes,"INVALID_STATE","Invalid removed contact");
+        check(s.scene?.participants[1]!==k,"CONTACT_REMOVED","Removed contact cannot have a current scene");
+        check(!Object.values(s.calendar.appointments??{}).some(a=>a.participants.includes(k)&&["proposed","confirmed","travelling","in_progress"].includes(a.status)),"CONTACT_REMOVED","Removed contact cannot have a live appointment");
+      }
+    }
     if(s.scene!==null) {
       const sc=s.scene;
       check(object(sc)&&integer(sc.revision,1)&&CHANNELS.includes(sc.channel)
@@ -476,7 +485,7 @@
     dateMinute(startAt);
     return validate({schema:SCHEMA,coreVersion:VERSION,revision:0,player:p,characters:{},relationships:{},
       game:{id:id(gameId),mode,pendingTurn:null},clock:{startAt,elapsedMinutes:0},
-      scene:null,wardrobe:{},visualState:{},conversations:{},memories:{},images:{},calendar:{}});
+      scene:null,wardrobe:{},visualState:{},conversations:{},memories:{},images:{},calendar:{},removedContacts:{}});
   }
 
   function createStore(source,sceneController) {
@@ -564,10 +573,30 @@
           s.characters[p.id]=p; s.wardrobe[p.id]={};s.visualState[p.id]={};
         });
       },
+      removeContact(characterId){
+        id(characterId);
+        check(current.game.mode==="story","INVALID_MODE","Only Story contacts can be removed");
+        check(has(current.characters,characterId),"UNKNOWN_CHARACTER","Character not registered");
+        if(has(current.removedContacts??{},characterId))return copy(current);
+        return mutate("contact:remove",s=>{
+          unlocked(s);
+          const appointments=Object.values(s.calendar.appointments??{}).filter(a=>a.participants.includes(characterId));
+          check(!(s.scene?.participants[1]===characterId&&s.scene.channel==="in_person")&&!appointments.some(a=>a.status==="in_progress"),"ACTIVE_ENCOUNTER","Finish the in-person encounter before removing this contact");
+          const pending=appointments.filter(a=>["proposed","confirmed","travelling"].includes(a.status));
+          if(pending.length){
+            check(sceneController?.cancelContactAppointments,"SCENE_CONTROLLER_REQUIRED","Schedule controller required to cancel pending appointments");
+            for(const result of sceneController.cancelContactAppointments(s,characterId))rememberAppointments(s,result.effects,result.eventId);
+          }
+          if(sceneController&&(s.sceneRuntime||s.scene))sceneController.reduce(s,{type:"remove_contact",characterId});
+          else if(s.scene?.participants[1]===characterId)s.scene=null;
+          (s.removedContacts??={})[characterId]={gameMinute:s.clock.elapsedMinutes};
+        });
+      },
       startScene({characterId,channel="chat",situation="",location="",context,sceneId=uniqueId("scene")}={}){
         return mutate("scene:start",s=>{
           unlocked(s);id(characterId);
           check(has(s.characters,characterId),"UNKNOWN_CHARACTER","Character not registered");
+          check(!has(s.removedContacts??{},characterId),"CONTACT_REMOVED","This contact was removed");
           check(CHANNELS.includes(channel),"INVALID_CHANNEL","Invalid conversation channel");
           check(typeof location==="string"&&typeof situation==="string"&&situation.length<=6000,"INVALID_DATA","Invalid scene description");
           if(sceneController)return sceneController.reduce(s,{type:"open",characterId,channel,situation,location,...(context?{context}:{})});
