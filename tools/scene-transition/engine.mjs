@@ -86,6 +86,14 @@ export function applyEvent(state,event,env={}){
     const scene=createScene(s,{characterId:id,channel,context,at,encounterId,previousSceneId:old?.id??(a?.characterId===id?a.id:null),reason:'interaction_start'});update(scene,'open','interaction_start');
    }
   }
+ }else if(event.type==='remove_contact'){
+  const id=event.characterId;
+  if(!validId(id))throw Error('Invalid contact');
+  const scenes=s.scenes.filter(x=>x.characterId===id&&x.status!=='closed');
+  if(scenes.some(x=>x.channel==='in_person'&&x.status==='active'))throw Error('Finish the in-person encounter before removing this contact');
+  for(const scene of scenes){close(scene,at,'contact_removed');endEncounter(s,scene.encounterId,at);}
+  if(a?.characterId===id)s.activeSceneId=null;
+  update(active(s),'close','contact_removed','none');
  }else if(event.type==='finish'){
   if(!a)throw Error('No active scene');finish(s,a,at,'interaction_finished');update(null,'close','interaction_finished','none');
  }else if(event.type==='transition'){
