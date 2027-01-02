@@ -10,7 +10,9 @@ function mount(host,providers){
  const liveState=g.VGUiState.create(g.VGGameState,providers?.sceneController),valid=g.VGUiState.valid;
  let state=liveState,testMode=false,testMessages=[],testReturn=null,deviceOverride="auto";
  const catalog=g.VGChatEngine.getCatalog();
- const chat=typeof providers?.text==="function"?g.VGChatCoordinator.create({engineApi:g.VGChatEngine,generateText:({instruction})=>providers.text({instruction})}):null;
+ let logicMonitor=null,logicPanel=null,logicLoading=null;
+ const monitorPort={get enabled(){return !!logicMonitor?.enabled;},record(event){return logicMonitor?.record(event);}};
+ const chat=typeof providers?.text==="function"?g.VGChatCoordinator.create({engineApi:g.VGChatEngine,generateText:({instruction})=>providers.text({instruction}),monitor:monitorPort}):null;
  let chatError="",chatAction=false;
  const locked=()=>!!state.store?.getPendingTurn()||chatAction;
  const ensureUnlocked=()=>{if(locked())throw Error("Wait for the reply, or retry/discard the pending turn first.");};
@@ -518,6 +520,27 @@ function mount(host,providers){
    return {version:VERSION,testMode,testMessages:testMode?copy(testMessages):undefined,gameStateVersion:g.VGGameState.VERSION||g.VGGameState.version||"0.1.0",providersAvailable:{text:typeof providers?.text==="function",image:typeof providers?.image==="function"},page,viewport:[innerWidth,innerHeight],game:state.store?.getSnapshot()||null,storage:"memory-only",chat:chat?"connected":"provider unavailable",chatEngineVersion:g.VGChatEngine.VERSION,chatCoordinatorVersion:g.VGChatCoordinator.VERSION,chatBusy:chatAction,images:"pending"};
  }
  function diagnosticRender(){note("lf-dev-output",JSON.stringify(diagnostic(),null,2));}
+ function syncLogicStore(){logicMonitor?.attachStore(liveState.store);}
+ async function activateLogic(mode){
+   if(mode==="off"&&!logicMonitor){note("lf-logic-status","Logic monitor: OFF");return;}
+   if(!logicMonitor){
+     if(!g.VGLiveLogicMonitor){
+       if(!scriptUrl)throw Error("Load app/dev/live-logic-monitor.js before mounting the UI.");
+       logicLoading??=import(new URL("../dev/live-logic-monitor.js",scriptUrl).href).finally(()=>{logicLoading=null;});
+       await logicLoading;
+     }
+     if(unsubscribed)return;
+     // A second click while loading shares the same monitor instance.
+     if(!logicMonitor){logicMonitor=g.VGLiveLogicMonitor.create();logicPanel=g.VGLiveLogicMonitor.mountPanel(logicMonitor);}
+   }
+   syncLogicStore();logicMonitor.setMode(mode);
+   note("lf-logic-status","Logic monitor: "+mode.toUpperCase());
+   if(mode==="live"){close("lf-dev-dialog");logicPanel.show();}
+   else logicPanel.hide();
+ }
+ // Displaying an existing deferred trace does not change the capture mode.
+ function inspectLogic(){if(!logicMonitor){note("lf-logic-status","Activate the monitor first.");return;}close("lf-dev-dialog");logicPanel.show();}
+
  function exportState(){
    if(!state.store){note("lf-dev-feedback","Start a game first.");return;}
    const url=URL.createObjectURL(new Blob([state.store.serialize()],{type:"application/json"})),a=E("a");a.href=url;a.download="VG-game-state-preview.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -525,8 +548,9 @@ function mount(host,providers){
  // All event bindings are scoped to this interface. Nothing is imported from tester storage.
  for(const [target,name] of [["lf-dev-button","dev"],["lf-settings","menu"],["lf-send","send"],["lf-pov-eyes","eyes"],["lf-zoom-pov-eyes","eyes"],["lf-story-agenda-button","contacts"],["lf-story-like","thumbup"],["lf-story-dislike","thumbdown"]])$(target).append(icon(name));
  for(const b of app.querySelectorAll("[data-close]"))b.addEventListener("click",()=>close(b.dataset.close));
- on("lf-settings",()=>{if(testMode){syncTester();dialog("lf-settings-dialog");}else{show("lf-nav-resume",page!=="conversation"&&!!state.store?.getSnapshot().scene);dialog("lf-menu-dialog");}});on("lf-dev-button",()=>{syncTester();if(!$("lf-dev-output").hidden)diagnosticRender();dialog("lf-dev-dialog");});
+ on("lf-settings",()=>{if(testMode){syncTester();dialog("lf-settings-dialog");}else{show("lf-nav-resume",page!=="conversation"&&!!state.store?.getSnapshot().scene);dialog("lf-menu-dialog");}});on("lf-dev-button",()=>{note("lf-logic-status","Logic monitor: "+(logicMonitor?.mode||"off").toUpperCase());syncTester();if(!$("lf-dev-output").hidden)diagnosticRender();dialog("lf-dev-dialog");});
  on("lf-dev-tester",()=>{close("lf-dev-dialog");syncTester();dialog("lf-settings-dialog");});
+ on("lf-logic-off",()=>activateLogic("off"));on("lf-logic-deferred",()=>activateLogic("deferred"));on("lf-logic-live",()=>activateLogic("live"));on("lf-logic-inspect",inspectLogic);
  on("lf-test-toggle",toggleTest);on("lf-tester-toggle",toggleTest);
  on("lf-device",()=>{deviceOverride=val("lf-device");layout();updateChatControls();},"change");
  on("lf-mode",()=>testScene(val("lf-mode")),"change");on("lf-situation",()=>testScene(val("lf-mode")),"change");
@@ -576,10 +600,10 @@ function mount(host,providers){
  $("lf-input").addEventListener("keydown",safe(e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.isComposing&&e.keyCode!==229&&device()==="desktop"){e.preventDefault();return performChat("send");}}));
 
  const resize=()=>{layout();updateChatControls();};g.addEventListener("resize",resize);g.visualViewport?.addEventListener("resize",resize);
- state.setListener(()=>{renderClock();if(!state.store||!state.store.getSnapshot().scene)$("lf-nav-resume").disabled=true;});
+ state.setListener(()=>{syncLogicStore();renderClock();if(!state.store||!state.store.getSnapshot().scene)$("lf-nav-resume").disabled=true;});
  // Key UI state is exposed only through diagnostics and the coordinator's accessor.
  modeSelect("single");pageTo("home");
- return Object.freeze({version:VERSION,getGameState:()=>liveState.store,getDiagnostic:diagnostic,destroy(){if(unsubscribed)return;unsubscribed=true;g.removeEventListener("resize",resize);g.visualViewport?.removeEventListener("resize",resize);state.reset();host.replaceChildren();}});
+ return Object.freeze({version:VERSION,getGameState:()=>liveState.store,getDiagnostic:diagnostic,destroy(){if(unsubscribed)return;unsubscribed=true;logicPanel?.destroy();logicMonitor?.destroy();g.removeEventListener("resize",resize);g.visualViewport?.removeEventListener("resize",resize);state.reset();host.replaceChildren();}});
 }
 g.VGProductionUI={mount,async mountWithScenes(host,providers={},moduleUrl){
  const url=moduleUrl??(scriptUrl?new URL("../scene/integration.mjs",scriptUrl).href:null);

@@ -596,11 +596,18 @@ function parseStage(raw,stage){
  // A complete reply is usable even if later arrays were truncated. Never infer missing events.
  return {reply:str(d.data.character_response,6000),rapport_events:Array.isArray(d.data.rapport_events)?d.data.rapport_events:null,affinity_events:Array.isArray(d.data.affinity_events)?d.data.affinity_events:null,engagement_event:objectJSON(d.data.engagement_event)?d.data.engagement_event:null,relationship_event:d.complete&&objectJSON(d.data.relationship_event)?d.data.relationship_event:null,memory_events:Array.isArray(d.data.memory_events)?d.data.memory_events.slice(0,4):[],recovered:!d.complete};
 }
-function applyTurn(s,output){
+function observe(trace,module,event,details){if(trace)try{trace({module,event,details});}catch(_){} }
+function applyTurn(s,output,trace){
  const update=applyAffinityUpdate(nextRelationshipState(s.relationship_state,s.profile,s.message,output.rapport_events),s.profile,s.message,output.affinity_events);
  const engagement=applyEngagement(s,update.after,output.engagement_event);
  const relationship_event=applyRelationshipLifecycle(s.relationship_state,update.after,s.message,output.reply,output.relationship_event);
  const bond_transition=relationship_event?.kind==="end_friendship"?{from:s.relationship_state.bond_id,to:update.after.bond_id,reason:relationship_event.reason,turn:update.after.turns}:update.transition;
+ if(trace){
+  const before=s.relationship_state,after=update.after;
+  const scores=r=>({rapport:r.rapport,sexual_attraction:r.sexual_attraction,romantic_interest:r.romantic_interest,engagement:r.engagement,bond:r.bond_id,lifecycle:relationshipLifecycle(r)});
+  const accepted=items=>(items??[]).map(({kind,axis,value})=>({kind,...(axis?{axis}:{}),value}));
+  observe(trace,"relationship","validated",{before:scores(before),candidate:scores(after),rapport:{delta:update.delta,accepted:accepted(update.events),rejected:update.rejected?.length??0},affinity:{delta:update.affinity_delta,accepted:accepted(update.affinity_events),rejected:update.affinity_rejected?.length??0},engagementDelta:engagement,relationshipEvent:relationship_event?.kind??null,missingEventFields:{rapport:output.rapport_events===null,affinity:output.affinity_events===null}});
+ }
  return {state:update.after,changes:{engagement,rapport:update.delta,sexual_attraction:update.affinity_delta.sexual_attraction,romantic_interest:update.affinity_delta.romantic_interest,bond_transition,relationship_event}};
 }
 
@@ -631,32 +638,38 @@ function createEngine({generateText,rng=Math.random,timeoutMs=120000,maxAttempts
    ]);
   }finally{clearTimeout(timer);}
  }
- async function generateStage(s,stage,plan){
+ async function generateStage(s,stage,plan,trace){
   let error;
   for(let i=0;i<maxAttempts;i++){
    try{
     const instruction=stage==="plan"?planPrompt(s,i):replyPrompt(s,plan,i);
-    return parseStage(await request(instruction),stage);
+    observe(trace,"provider","request",{stage,attempt:i+1});
+    const response=await request(instruction);
+    observe(trace,"provider","received",{stage,attempt:i+1});
+    const validated=parseStage(response,stage);
+    observe(trace,"provider","validated",{stage,attempt:i+1,recovered:validated.recovered??false});
+    return validated;
    }catch(e){
     error=e;
+    observe(trace,"provider","failed",{stage,attempt:i+1,code:e?.code||"PROVIDER_ERROR"});
     // Do not automatically start another potentially concurrent provider call after timeout.
     if(e?.code==="TIMEOUT")throw e;
    }
   }
   throw error instanceof Error?error:fail("GENERATION_FAILED",String(error||"Generation failed."));
  }
- async function completePending(session){
+ async function completePending(session,trace){
   const p=session.pending,s=p.snapshot;
-  if(s.mode==="separate"&&!p.plan)p.plan=await generateStage(s,"plan",null);
-  const output=await generateStage(s,"reply",p.plan);
-  const {state,changes}=applyTurn(s,output);
+  if(s.mode==="separate"&&!p.plan)p.plan=await generateStage(s,"plan",null,trace);
+  const output=await generateStage(s,"reply",p.plan,trace);
+  const {state,changes}=applyTurn(s,output,trace);
   const nextHistory=getContextHistory([...s.history,{role:"protagonist",content:s.message},{role:"character",content:output.reply}]);
   const result={turn_id:p.turn_id,character_response:output.reply,relationship_state:clone(state),relationship_label:relationshipLabel(state),changes,memory_events:output.memory_events,recovered:output.recovered,event_fields_missing:{rapport:output.rapport_events===null,affinity:output.affinity_events===null}};
   // Single commit: a failed request never changes history, scores or elapsed time.
   Object.assign(session,{relationship_state:state,history:nextHistory,pending:null});
   return result;
  }
- async function send(session,message,context){
+ async function send(session,message,context,trace){
   assertIdle(session);
   if(session.pending)throw fail("PENDING_TURN","Retry or discard the pending turn first.");
   const text=validateMessage(message);
@@ -665,14 +678,16 @@ function createEngine({generateText,rng=Math.random,timeoutMs=120000,maxAttempts
   const memory_context=normalizeMemoryContext(context?.memory_context);
   const snap={...sessionSnapshot(session),message:text,interaction_context,...(memory_context===undefined?{}:{memory_context})};
   snap.dice=makeDice(snap,rng);
+  if(trace)observe(trace,"dice","rolled",{rolls:snap.dice.rolls.map(({action,label,...roll})=>roll)});
   session.pending={turn_id:snap.relationship_state.turns+1,snapshot:snap,plan:null};
   busy.add(session);
-  try{return await completePending(session);}finally{busy.delete(session);}
+  try{return await completePending(session,trace);}finally{busy.delete(session);}
  }
- async function retry(session){
+ async function retry(session,trace){
   assertIdle(session);if(!session.pending)throw fail("NO_PENDING_TURN","No pending turn.");
+  if(trace)observe(trace,"dice","reused",{rolls:session.pending.snapshot.dice.rolls.map(({action,label,...roll})=>roll)});
   busy.add(session);
-  try{return await completePending(session);}finally{busy.delete(session);}
+  try{return await completePending(session,trace);}finally{busy.delete(session);}
  }
  function discardPending(session){
   assertIdle(session);
@@ -683,4 +698,3 @@ function createEngine({generateText,rng=Math.random,timeoutMs=120000,maxAttempts
 }
 return Object.freeze({VERSION,SESSION_SCHEMA,createEngine,createSession,normalizeProfile,serializeSession,restoreSession,validateInteractionContext:interactionContext,getCatalog:()=>clone(C),relationshipLabel,formatKnownMinutes});
 });
-

@@ -4,7 +4,7 @@
 "use strict";
 const VERSION="0.1.0";
 function fail(code,message){const e=new Error(message);e.code=code;return e;}
-function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
+function create({engineApi,generateText,rng,timeoutMs,maxAttempts,monitor}={}){
  if(!engineApi?.createEngine||engineApi.VERSION!=="1.0.0")throw fail("ENGINE_VERSION","Expected VGChatEngine 1.0.0.");
  const engine=engineApi.createEngine({generateText,rng,timeoutMs,maxAttempts});
  const busy=new WeakSet();
@@ -42,39 +42,46 @@ function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
    return t;
  }
  async function run(store,token,session,scene,interaction_context){
+   const trace=monitor?.enabled?event=>{try{monitor.record({...event,turnId:token.id,characterId:token.characterId});}catch(_){} }:undefined;
+   const event=(name,details={})=>trace?.({module:"chat",event:name,details});
+   event(session.pending?"retry":"begin");
    const original=engine.serializeSession(session);
    let durable=original;
    // send() prepares the same dice synchronously before its first await.
    // Capture the promise outcome immediately so a checkpoint error cannot
    // turn a rejected provider request into an unhandled rejection.
-   const request=session.pending?engine.retry(session):engine.send(session,token.playerMessage,{channel:scene.channel,situation:scene.situation,interaction_context,memory_context:store.getMemoryContext?.(token.characterId,token.playerMessage)});
+   const request=session.pending?engine.retry(session,trace):engine.send(session,token.playerMessage,{channel:scene.channel,situation:scene.situation,interaction_context,memory_context:store.getMemoryContext?.(token.characterId,token.playerMessage)},trace);
    const outcome=Promise.resolve(request).then(turn=>({ok:true,turn}),error=>({ok:false,error}));
    try{
      if(session.pending){
        const candidate=engine.serializeSession(session);
        store.checkpointTurn(token.id,candidate);
-       durable=candidate;
+       durable=candidate;event("checkpointed");
      }
    }catch(error){
      await outcome;
      // Keep the last successfully validated pending snapshot if the local
      // checkpoint itself failed. Do not commit outside the central store.
      store.saveFailedTurn(token.id,durable);
+     event("checkpoint_failed",{code:"CHECKPOINT_FAILED"});
      throw fail("CHECKPOINT_FAILED","Could not checkpoint the turn: "+error.message);
    }
    const result=await outcome;
    if(!result.ok){
      // The engine has not committed; preserve its pending dice/plan.
      store.saveFailedTurn(token.id,engine.serializeSession(session));
+     event("failed",{code:result.error?.code||"PROVIDER_ERROR"});
      throw result.error;
    }
    try{
      const committed=store.commitChatTurn(token.id,{turn:result.turn,serializedSession:engine.serializeSession(session)});
+     event("committed",{elapsedMinutes:committed.elapsedMinutes,sceneRevision:committed.sceneRevision});
      return {turn:result.turn,committed};
    }catch(error){
      // The engine committed only in the temporary session; central state
      // remains unchanged on a rejected commit. Recover using its checkpoint.
      store.saveFailedTurn(token.id,durable);
+     event("commit_failed",{code:"COMMIT_FAILED"});
      throw fail("COMMIT_FAILED","Could not commit the response: "+error.message);
    }
  }
@@ -109,6 +116,7 @@ function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
    const session=engine.restoreSession(store.getConversation(token.characterId).engineSession);
    engine.discardPending(session);
    store.discardPendingTurn(token.id,engine.serializeSession(session));
+   if(monitor?.enabled)try{monitor.record({module:"chat",event:"discarded",turnId:token.id,characterId:token.characterId});}catch(_){}
    return true;
  }
  return Object.freeze({adaptProfile,ensureConversation,send,retry,discard,isBusy:store=>!!store&&busy.has(store)});
@@ -116,4 +124,3 @@ function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
 const api=Object.freeze({VERSION,create});
 if(typeof module==="object"&&module.exports)module.exports=api;else g.VGChatCoordinator=api;
 })(globalThis);
-
