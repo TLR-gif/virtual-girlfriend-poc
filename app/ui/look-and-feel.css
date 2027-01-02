@@ -501,11 +501,30 @@ html,body{margin:0;padding:0;min-height:100%;background:#191b2a}
 #vg-lf .integration-note{font-size:12px;color:var(--muted);padding:8px 12px;text-align:center;overflow-wrap:anywhere}
 #vg-lf .profile-draft-note{margin-top:8px}
 
-/* Contact avatar profile only — actual relationship scores, 0–100. */
-#vg-lf .story-profile-dialog .profile-affinity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:0 0 14px;padding:12px 0;border-block:1px solid var(--app-line)}
-#vg-lf .story-profile-dialog .profile-affinity-row{min-width:0}
-#vg-lf .story-profile-dialog .profile-affinity-label{display:flex;justify-content:space-between;align-items:baseline;gap:6px;color:var(--app-ink);font:500 12px/1.35 system-ui,sans-serif}
-#vg-lf .story-profile-dialog .profile-affinity-value{color:var(--app-muted);font-variant-numeric:tabular-nums;flex:none}
-#vg-lf .story-profile-dialog .profile-affinity-track{height:6px;background:var(--app-line);border-radius:4px;overflow:hidden;margin-top:5px}
-#vg-lf .story-profile-dialog .profile-affinity-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--app-accent-end),var(--app-accent))}
-@media(max-width:360px){#vg-lf .story-profile-dialog .profile-affinity{grid-template-columns:1fr;gap:8px}}
+/* Contact avatar profile only — preserve the existing profile and theme.
+   Reuse Discover's horizontal photo/content approach, with an adaptive photo. */
+#vg-lf .avatar-profile-dialog .profile-affinity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--app-line)}
+#vg-lf .avatar-profile-dialog .profile-affinity-row{min-width:0}
+#vg-lf .avatar-profile-dialog .profile-affinity-label{display:flex;justify-content:space-between;align-items:baseline;gap:6px;color:var(--app-ink);font:500 12px/1.35 system-ui,sans-serif}
+#vg-lf .avatar-profile-dialog .profile-affinity-value{color:var(--app-muted);font-variant-numeric:tabular-nums;flex:none}
+#vg-lf .avatar-profile-dialog .profile-affinity-track{height:6px;background:var(--app-line);border-radius:4px;overflow:hidden;margin-top:5px}
+#vg-lf .avatar-profile-dialog .profile-affinity-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--app-accent-end),var(--app-accent))}
+#vg-lf[data-device="desktop"] .avatar-profile-dialog{width:min(860px,calc(var(--dialog-app-width,100vw) - 24px),calc(100vw - 24px));max-width:min(860px,calc(var(--dialog-app-width,100vw) - 24px),calc(100vw - 24px));padding:18px}
+#vg-lf[data-device="desktop"] .avatar-profile-dialog .story-profile{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:20px;align-items:center}
+#vg-lf[data-device="desktop"] .avatar-profile-dialog .story-profile-photo{width:min(100%,320px,max(120px,calc(var(--view-h) - 150px)));max-width:100%;max-height:none;align-self:center}
+#vg-lf[data-device="desktop"] .avatar-profile-dialog .story-profile-content{min-width:0;padding:0}
+#vg-lf[data-device="desktop"] .avatar-profile-dialog .story-profile-content h2{font-size:23px;margin:0 0 8px}
+#vg-lf[data-device="desktop"] .avatar-profile-dialog .story-profile-content p{font-size:13px;line-height:1.45;margin:0 0 8px}
+#vg-lf[data-device="desktop"] .avatar-profile-dialog .story-profile-content h3{margin:8px 0 4px;font-size:12px}
+#vg-lf .avatar-profile-dialog .story-tags{gap:4px}
+#vg-lf .avatar-profile-dialog .story-tag{padding:3px 7px;font-size:11px;line-height:1.3}
+#vg-lf[data-device="mobile"] .avatar-profile-dialog{padding:14px}
+#vg-lf[data-device="mobile"] .avatar-profile-dialog .dialog-head{margin-bottom:8px}
+#vg-lf[data-device="mobile"] .avatar-profile-dialog .story-profile-photo{width:min(100%,clamp(100px,calc(var(--view-h) * .23),180px));max-width:100%}
+#vg-lf[data-device="mobile"] .avatar-profile-dialog .story-profile-content{padding:8px 0 0}
+#vg-lf[data-device="mobile"] .avatar-profile-dialog .story-profile-content h2{font-size:21px;margin:0 0 6px}
+#vg-lf[data-device="mobile"] .avatar-profile-dialog .story-profile-content p{font-size:12px;line-height:1.4;margin-bottom:6px}
+#vg-lf[data-device="mobile"] .avatar-profile-dialog .story-profile-content h3{font-size:11px;margin:6px 0 4px}
+#vg-lf[data-device="mobile"] .avatar-profile-dialog .profile-affinity{gap:8px 10px;margin-top:8px;padding-top:8px}
+#vg-lf[data-device="mobile"] .avatar-profile-dialog .profile-affinity-label{font-size:11px}
+@media(max-width:340px){#vg-lf .avatar-profile-dialog .profile-affinity{grid-template-columns:1fr;gap:8px}}
