@@ -471,11 +471,13 @@ function mount(host,providers){
  function profileDialog(p,fromAvatar=false){
    if(!p)return;
    const card=storyCard(p);
-   if(fromAvatar){
-     const content=card.querySelector(".story-profile-content");
-     content.insertBefore(affinityPanel(p),content.children[1]||null);
-   }
-   $("lf-story-profile-body").replaceChildren(card);show("lf-story-remove",false);dialog("lf-story-profile-dialog");
+   $("lf-story-profile-dialog").classList.toggle("avatar-profile-dialog",fromAvatar);
+   if(fromAvatar)card.querySelector(".story-profile-content").append(affinityPanel(p));
+   // Preserve the established contact-removal affordance. Its action is still
+   // disabled until the production contact lifecycle is connected.
+   const isStoryContact=fromAvatar&&storyContacts.some(contact=>contact.id===p.id);
+   const inPerson=state.store?.getSnapshot()?.scene?.channel==="in_person";
+   $("lf-story-profile-body").replaceChildren(card);show("lf-story-remove",isStoryContact&&!inPerson);dialog("lf-story-profile-dialog");
  }
  function testScene(channel){
    if(!testMode)return;
