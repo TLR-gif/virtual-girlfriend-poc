@@ -81,3 +81,51 @@ test("blank and oversized messages do not start a pending turn or call provider"
  await assert.rejects(c.send(game,"  "),/1–6000/);await assert.rejects(c.send(game,"x".repeat(6001)),/1–6000/);
  assert.equal(game.getPendingTurn(),null);assert.equal(calls,0);
 });
+
+
+test("engagement scores independently on all channels, without extra provider requests",async()=>{
+ const game=gameFor("story");let calls=0;
+ const c=make(({instruction})=>{
+  calls++;assert.match(instruction,/ENGAGEMENT:/);
+  const input=JSON.parse(instruction.split("INPUT:\n").at(-1));
+  assert.equal(input.interaction_context.availability, calls===1?10:100);
+  return JSON.stringify({character_response:"Interesting!",rapport_events:[],affinity_events:[],
+    engagement_event:{kind:"shared_interest",evidence:input.player_message,reason:"Shared music interest"}});
+ });
+ const axes=()=>{const r=game.getRelationship(other.id);return [r.rapport,r.sexual_attraction,r.romantic_interest];};
+ await c.send(game,"I play music.",{availability:10,fatigue:90,discipline:5});
+ const initial=axes();
+ assert.equal(game.getRelationship(other.id).engagement,54);
+ game.startScene({characterId:other.id,channel:"in_person",situation:"Talking in person."});
+ await c.send(game,"I play music."); // same evidence cannot reward again
+ assert.equal(game.getRelationship(other.id).engagement,54);
+ game.startScene({characterId:other.id,channel:"webcam",situation:"Video call."});
+ await c.send(game,"I also sing.");
+ assert.equal(game.getRelationship(other.id).engagement,58);
+ assert.deepEqual(axes(),initial);assert.equal(calls,3);
+});
+test("idle days drift toward baseline once, on successful turn only; old saves still load",async()=>{
+ const game=gameFor(),c=make(reply);
+ await c.send(game,"Hello!");
+ const saved=game.getSnapshot(),r=saved.conversations[other.id].engineSession.relationship_state;
+ r.engagement=80;game.advanceClock(2880);saved.clock.elapsedMinutes=game.getClock().elapsedMinutes;
+ const restored=core.restoreGame(JSON.stringify(saved));
+ await c.send(restored,"Back again");
+ assert.equal(restored.getRelationship(other.id).engagement,78);
+ await c.send(restored,"How are you?");
+ assert.equal(restored.getRelationship(other.id).engagement,78);
+ const old=restored.getSnapshot();
+ for(const k of ["engagement","initial_engagement","recent_engagement_events"])delete old.conversations[other.id].engineSession.relationship_state[k];
+ const legacy=core.restoreGame(JSON.stringify(old));
+ await c.send(legacy,"Hello!");
+ assert.equal(legacy.getRelationship(other.id).engagement,50);
+});
+test("monotony decreases engagement and invented evidence does not",async()=>{
+ const game=gameFor();let calls=0;
+ const c=make(()=>JSON.stringify({character_response:"Okay.",rapport_events:[],affinity_events:[],
+   engagement_event:{kind:"monotony",evidence:++calls===1?"same old topic":"not in message",reason:"Repetitive topic"}}));
+ await c.send(game,"same old topic");
+ assert.equal(game.getRelationship(other.id).engagement,47);
+ await c.send(game,"another subject");
+ assert.equal(game.getRelationship(other.id).engagement,47);
+});

@@ -84,7 +84,7 @@ function initialRelationship(p){
  const minutes=C.acquaintance_duration_options.find(x=>x.id===p.acquaintance_duration_id)?.minutes??0;
  const [base,bond]=RELATION_START[p.relationship_id]||[30,"acquaintances"];
  const rapport=Number.isFinite(p.initial_rapport)&&p.initial_rapport!=null?affinityNumber(p.initial_rapport):baseRapport(p.relationship_id,p.acquaintance_duration_id);
- return {version:RAPPORT_VERSION,original_relationship_id:p.relationship_id,bond_id:bond,initial_bond_id:bond,rapport,initial_rapport:rapport,initial_known_minutes:minutes,known_minutes:minutes,elapsed_minutes:0,turns:0,positive_since_transition:0,last_transition_turn:0,recent_events:[],sexual_attraction:affinityNumber(p.initial_sexual_attraction),initial_sexual_attraction:affinityNumber(p.initial_sexual_attraction),romantic_interest:affinityNumber(p.initial_romantic_interest),initial_romantic_interest:affinityNumber(p.initial_romantic_interest),recent_affinity_events:[]};
+ return {version:RAPPORT_VERSION,original_relationship_id:p.relationship_id,bond_id:bond,initial_bond_id:bond,rapport,initial_rapport:rapport,initial_known_minutes:minutes,known_minutes:minutes,elapsed_minutes:0,turns:0,positive_since_transition:0,last_transition_turn:0,recent_events:[],sexual_attraction:affinityNumber(p.initial_sexual_attraction),initial_sexual_attraction:affinityNumber(p.initial_sexual_attraction),romantic_interest:affinityNumber(p.initial_romantic_interest),initial_romantic_interest:affinityNumber(p.initial_romantic_interest),recent_affinity_events:[],engagement:initialEngagement(p),initial_engagement:initialEngagement(p),recent_engagement_events:[]};
 }
 function relationshipLabel(state){
  const original=state.original_relationship_id;
@@ -201,6 +201,45 @@ function nextRelationshipState(before,profile,message,rawEvents){
   u.affinity_version=AFFINITY_VERSION;u.affinity_events=accepted;u.affinity_rejected=rejected;u.affinity_delta=delta;u.affinity_proposed=proposed;u.affinity_bounded=bounded;
   u.affinity_warning=Array.isArray(rawEvents)?"":"Model omitted affinity_events; no affinity change was applied.";
   return u;
+ }
+ // Engagement is independent of the three existing scores and uses one extra
+ // classification in the SAME model response; the host owns all numbers.
+ const ENGAGEMENT_EVENTS={novelty:3,shared_interest:4,positive_experience:3,monotony:-3,negative_experience:-5};
+ function initialEngagement(profile){
+  return profile.initial_engagement??clampNum(50+5*((profile.traits.curiosity??3)-3),0,100);
+ }
+ function interactionContext(value={}){
+  if(!objectJSON(value))throw fail("INVALID_CONTEXT","Invalid interaction context.");
+  const {idle_minutes=0,availability=100,fatigue=0,discipline=3}=value;
+  if(!Number.isSafeInteger(idle_minutes)||idle_minutes<0||
+     ![availability,fatigue].every(n=>Number.isFinite(n)&&n>=0&&n<=100)||
+     !Number.isInteger(discipline)||discipline<1||discipline>5)throw fail("INVALID_CONTEXT","Invalid engagement context.");
+  return {idle_minutes,availability,fatigue,discipline};
+ }
+ function engagementAtTurn(s){
+  const r=s.relationship_state,base=r.initial_engagement??initialEngagement(s.profile),current=r.engagement??base;
+  // Full game days without interaction gently return motivation to its baseline.
+  const drift=Math.min(Math.abs(current-base),Math.floor((s.interaction_context?.idle_minutes??0)/1440));
+  return current+Math.sign(base-current)*drift;
+ }
+ function applyEngagement(s,after,raw){
+  const before=s.relationship_state,base=before.initial_engagement??initialEngagement(s.profile);
+  const recent=(before.recent_engagement_events??[]).filter(e=>after.turns-e.turn<=8);
+  const current=engagementAtTurn(s);
+  const kind=raw?.kind,key=evidenceKey(str(raw?.evidence,260)),reason=str(raw?.reason,300);
+  let value=0;
+  if(typeof kind==="string"&&Object.hasOwn(ENGAGEMENT_EVENTS,kind)&&key.length>=3&&
+     evidenceKey(s.message).includes(key)&&reason&&
+     !recent.some(e=>e.evidence_key===key)){
+   value=ENGAGEMENT_EVENTS[kind];
+   if(kind==="novelty")value=Math.max(1,value+((s.profile.traits.curiosity??3)-3));
+   if(kind==="monotony"&&s.profile.hates.includes("boredom"))value--;
+   recent.push({turn:after.turns,kind,evidence_key:key});
+  }
+  after.engagement=clampNum(current+value,0,100);
+  after.initial_engagement=base;
+  after.recent_engagement_events=recent.slice(-8);
+  return after.engagement-(before.engagement??base);
  }
  // JavaScript owns the d100 checks. Rapport moderates discretionary behaviour,
 // but never changes a permanent personality level or an established boundary.
@@ -376,7 +415,7 @@ function normalizeProfile(input){
     p[g]=[...ids];
   }
   // Existing relationship defaults remain automatic unless the host explicitly sets a score.
-  for(const field of ["initial_rapport","initial_sexual_attraction","initial_romantic_interest"]){
+  for(const field of ["initial_rapport","initial_sexual_attraction","initial_romantic_interest","initial_engagement"]){
     const v=r[field]??f[field];
     if(v==null||v==="")continue;
     if(!Number.isFinite(Number(v)))throw fail("INVALID_PROFILE","Invalid "+field);
@@ -403,6 +442,12 @@ function validateState(state,profile){
  if(state.last_transition_turn>state.turns||state.positive_since_transition>state.turns||state.known_minutes!==state.initial_known_minutes+state.elapsed_minutes)throw fail("INVALID_STATE","Invalid relationship counters.");
  for(const [key,allowed] of [["recent_events",RAPPORT_EVENTS],["recent_affinity_events",AFFINITY_EVENTS]]){
   if(!Array.isArray(state[key])||state[key].length>20||state[key].some(e=>!objectJSON(e)||!Object.hasOwn(allowed,e.kind)||!Number.isInteger(e.turn)||e.turn<1||e.turn>state.turns||!Number.isFinite(e.value)||typeof e.evidence_key!=="string"||(key==="recent_affinity_events"&&e.axis!==allowed[e.kind].axis)))throw fail("INVALID_STATE","Invalid "+key);
+ }
+ // Older saves are kept byte-identical until the next successful turn.
+ if(Object.hasOwn(state,"engagement")||Object.hasOwn(state,"initial_engagement")||Object.hasOwn(state,"recent_engagement_events")){
+  for(const key of ["engagement","initial_engagement"])if(!Number.isInteger(state[key])||state[key]<0||state[key]>100)throw fail("INVALID_STATE","Invalid "+key);
+  if(!Array.isArray(state.recent_engagement_events)||state.recent_engagement_events.length>8||
+     state.recent_engagement_events.some(e=>!objectJSON(e)||!Object.hasOwn(ENGAGEMENT_EVENTS,e.kind)||!Number.isInteger(e.turn)||e.turn<1||e.turn>state.turns||typeof e.evidence_key!=="string"))throw fail("INVALID_STATE","Invalid recent_engagement_events");
  }
  return clone(state);
 }
@@ -455,32 +500,37 @@ function restoreSession(value){
   if(used.some(x=>!Number.isInteger(x.roll)||x.roll<1||x.roll>100))throw fail("INVALID_STATE","Invalid saved roll.");
   const rebuilt=makeDice(snap,()=>((used[ix++]?.roll??1)-0.5)/100);
   if(JSON.stringify(rebuilt)!==JSON.stringify(snap.dice))throw fail("INVALID_STATE","Saved dice no longer match their snapshot.");
-  session.pending={turn_id:p.turn_id,snapshot:{...expected,message,dice:clone(snap.dice)},plan:p.plan==null?null:normalizeOutwardPlan({response_plan:p.plan})};
+  session.pending={turn_id:p.turn_id,snapshot:{...expected,message,dice:clone(snap.dice),...(snap.interaction_context===undefined?{}:{interaction_context:interactionContext(snap.interaction_context)})},plan:p.plan==null?null:normalizeOutwardPlan({response_plan:p.plan})};
  }
  return session;
 }
 
 // ----- Generation prompts (no evaluator calls) -----
-const replyShape={character_response:"in-character dialogue/actions only",rapport_events:rapportEventShape,affinity_events:affinityEventShape};
+const replyShape={character_response:"in-character dialogue/actions only",rapport_events:rapportEventShape,affinity_events:affinityEventShape,engagement_event:{kind:"one engagement event ID",evidence:"exact current player quote",reason:"short reason"} };
 const outwardShape={response_plan:{tone:"...",speech:"...",action:"...",initiative:"...",disclosure:"...",length:"..."}};
 function inputBlock(s,compact=false){
  const rel=s.relationship_state;
  const relationship_state={sexual_attraction:rel.sexual_attraction,romantic_interest:rel.romantic_interest,rapport:rel.rapport,initial_rapport:rel.initial_rapport,bond_id:rel.bond_id,original_relationship_id:rel.original_relationship_id,known_minutes:rel.known_minutes,turns:rel.turns,band:rapportBand(rel.rapport)};
  // Keep the entire scene and profile even on retry; shrink only the recent history and dice representation.
+ relationship_state.engagement=engagementAtTurn(s);
+ const interaction_context=interactionContext(s.interaction_context);
  const history=compact?s.history.slice(-6):s.history;
  const dice={rolls:s.dice.rolls.map(({trait,label,action,level,target,roll,result})=>({trait,label,action,level,target,roll,result}))};
- return JSON.stringify({character:profileForAI(s),channel:s.channel,situation:s.situation,history,player_message:s.message,relationship_state,dice});
+ return JSON.stringify({character:profileForAI(s),channel:s.channel,situation:s.situation,history,player_message:s.message,relationship_state,interaction_context,dice});
 }
 function planPrompt(s,compact){
  return ["VIRTUAL GIRLFRIEND — OUTWARD BEHAVIOUR PLAN",...rules,...diceInstructions,
+ "Engagement describes motivation, not permission or availability; respect fatigue, discipline, obligations and existing dice.",
  "Return ONLY one small, complete JSON object containing response_plan. Choose tone, speech intention, observable action, initiative, disclosure and length from the supplied traits, preferences, relationship and dice. No dialogue, event classifications, explanations or audits. Use short phrases and close the JSON object.",
  "JSON shape:",JSON.stringify(outwardShape),"INPUT:",inputBlock(s,compact)].join("\n");
 }
 function replyPrompt(s,plan,compact){
  return ["VIRTUAL GIRLFRIEND — CHARACTER RESPONSE",...rules,...diceInstructions,
  plan?"Follow the established outward behaviour plan unless it conflicts with context or boundaries.":"Choose a coherent outward behaviour before replying; output only the response and relationship events.",
- "Return ONLY one complete valid JSON object, no markdown. Write character_response first, then rapport_events, then affinity_events. Keep character_response "+(compact>=2?"to 1–2 concise sentences":compact===1?"to at most 45 words":"under 90 words")+", event reasons short, arrays empty when no evidence, and close the object. No other fields.",
- rapportPrompt(),affinityPrompt(),"JSON shape:",JSON.stringify(replyShape),"INPUT:",inputBlock(s,compact),...(plan?["ESTABLISHED OUTWARD PLAN:",JSON.stringify(plan)]:[])].join("\n");
+ "Return ONLY one complete valid JSON object, no markdown. Write character_response first, then rapport_events, then affinity_events, then engagement_event (null if none). Keep character_response "+(compact>=2?"to 1–2 concise sentences":compact===1?"to at most 45 words":"under 90 words")+", event reasons short, arrays empty when no evidence, and close the object. No other fields.",
+ rapportPrompt(),affinityPrompt(),
+ "ENGAGEMENT: Motivation to continue or resume interaction, independent of attraction and rapport. Use engagement only to guide willingness within existing dice, context and boundaries; never override them. Availability, fatigue and discipline affect practical capacity, not motivation. Respect obligations and rest. Classify at most one new player event: novelty (genuinely new stimulating topic), shared_interest (specific common interest), positive_experience (enjoyable shared experience), monotony (meaningful repetitive/stale exchange, not ordinary pauses or concise messages), negative_experience (genuinely unpleasant experience). Use context and preferences, quote the current player exactly, give a short reason. Return null if neutral; no points or autonomous actions. Do not count the same evidence twice for engagement.",
+ "JSON shape:",JSON.stringify(replyShape),"INPUT:",inputBlock(s,compact),...(plan?["ESTABLISHED OUTWARD PLAN:",JSON.stringify(plan)]:[])].join("\n");
 }
 function parseStage(raw,stage){
  const d=decodeOuterJSON(extractText(raw));
@@ -488,11 +538,12 @@ function parseStage(raw,stage){
  if(stage==="plan")return normalizeOutwardPlan(d.data);
  if(!hasReplyField(d.data))throw fail("INVALID_RESPONSE",d.error||"Missing character_response.");
  // A complete reply is usable even if later arrays were truncated. Never infer missing events.
- return {reply:str(d.data.character_response,6000),rapport_events:Array.isArray(d.data.rapport_events)?d.data.rapport_events:null,affinity_events:Array.isArray(d.data.affinity_events)?d.data.affinity_events:null,recovered:!d.complete};
+ return {reply:str(d.data.character_response,6000),rapport_events:Array.isArray(d.data.rapport_events)?d.data.rapport_events:null,affinity_events:Array.isArray(d.data.affinity_events)?d.data.affinity_events:null,engagement_event:objectJSON(d.data.engagement_event)?d.data.engagement_event:null,recovered:!d.complete};
 }
 function applyTurn(s,output){
  const update=applyAffinityUpdate(nextRelationshipState(s.relationship_state,s.profile,s.message,output.rapport_events),s.profile,s.message,output.affinity_events);
- return {state:update.after,changes:{rapport:update.delta,sexual_attraction:update.affinity_delta.sexual_attraction,romantic_interest:update.affinity_delta.romantic_interest,bond_transition:update.transition}};
+ const engagement=applyEngagement(s,update.after,output.engagement_event);
+ return {state:update.after,changes:{engagement,rapport:update.delta,sexual_attraction:update.affinity_delta.sexual_attraction,romantic_interest:update.affinity_delta.romantic_interest,bond_transition:update.transition}};
 }
 
 // ----- Host-facing interface -----
@@ -551,8 +602,9 @@ function createEngine({generateText,rng=Math.random,timeoutMs=120000,maxAttempts
   assertIdle(session);
   if(session.pending)throw fail("PENDING_TURN","Retry or discard the pending turn first.");
   const text=validateMessage(message);
+  const interaction_context=interactionContext(context?.interaction_context);
   if(context!==undefined)updateContext(session,context);
-  const snap={...sessionSnapshot(session),message:text};
+  const snap={...sessionSnapshot(session),message:text,interaction_context};
   snap.dice=makeDice(snap,rng);
   session.pending={turn_id:snap.relationship_state.turns+1,snapshot:snap,plan:null};
   busy.add(session);
@@ -570,5 +622,5 @@ function createEngine({generateText,rng=Math.random,timeoutMs=120000,maxAttempts
  }
  return Object.freeze({createSession,updateContext,send,retry,discardPending,isBusy:session=>busy.has(session),serializeSession,restoreSession});
 }
-return Object.freeze({VERSION,SESSION_SCHEMA,createEngine,createSession,normalizeProfile,serializeSession,restoreSession,getCatalog:()=>clone(C),relationshipLabel,formatKnownMinutes});
+return Object.freeze({VERSION,SESSION_SCHEMA,createEngine,createSession,normalizeProfile,serializeSession,restoreSession,validateInteractionContext:interactionContext,getCatalog:()=>clone(C),relationshipLabel,formatKnownMinutes});
 });

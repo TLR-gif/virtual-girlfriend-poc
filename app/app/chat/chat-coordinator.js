@@ -20,7 +20,7 @@ function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
    if(!p||!Number.isInteger(p.age)||p.age<18||p.age>120)throw fail("INVALID_PROFILE","An adult character profile is required.");
    const r={name:p.name,gender:p.gender,relationship_id:p.relationship_id,acquaintance_duration_id:p.acquaintance_duration_id,traits:p.personality_traits||{},peculiarity:p.peculiarity||""};
    for(const group of ["interests","loves","hates","kinks"])r[group]=p.preferences?.[group]||[];
-   for(const key of ["initial_rapport","initial_sexual_attraction","initial_romantic_interest"])if(p[key]!=null)r[key]=p[key];
+   for(const key of ["initial_rapport","initial_sexual_attraction","initial_romantic_interest","initial_engagement"])if(p[key]!=null)r[key]=p[key];
    // Reject unknown IDs, never silently reinterpret trait or preference data.
    return engineApi.normalizeProfile(r);
  }
@@ -41,13 +41,13 @@ function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
    if(!t||t.length>6000)throw fail("INVALID_MESSAGE","Write a message of 1–6000 characters.");
    return t;
  }
- async function run(store,token,session,scene){
+ async function run(store,token,session,scene,interaction_context){
    const original=engine.serializeSession(session);
    let durable=original;
    // send() prepares the same dice synchronously before its first await.
    // Capture the promise outcome immediately so a checkpoint error cannot
    // turn a rejected provider request into an unhandled rejection.
-   const request=session.pending?engine.retry(session):engine.send(session,token.playerMessage,{channel:scene.channel,situation:scene.situation});
+   const request=session.pending?engine.retry(session):engine.send(session,token.playerMessage,{channel:scene.channel,situation:scene.situation,interaction_context});
    const outcome=Promise.resolve(request).then(turn=>({ok:true,turn}),error=>({ok:false,error}));
    try{
      if(session.pending){
@@ -78,15 +78,18 @@ function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
      throw fail("COMMIT_FAILED","Could not commit the response: "+error.message);
    }
  }
- async function send(store,value){
+ async function send(store,value,context={}){
    idle(store);if(store.getPendingTurn())throw fail("PENDING_TURN","Retry or discard the pending turn first.");
    const text=message(value);const {scene,id}=active(store);
    const conversation=ensureConversation(store);
    const session=engine.restoreSession(conversation.engineSession);
+   const last=conversation.transcript.at(-1);
+   const interaction_context={...context,idle_minutes:last?store.getClock().elapsedMinutes-last.gameMinute:0};
+   engineApi.validateInteractionContext(interaction_context);
    busy.add(store);
    try{
      const token=store.beginTurn({characterId:id,playerMessage:text});
-     return await run(store,token,session,scene);
+     return await run(store,token,session,scene,interaction_context);
    }finally{busy.delete(store);}
  }
  async function retry(store){

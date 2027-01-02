@@ -116,3 +116,42 @@ existing Step 5 UI files and test remain unchanged.
    Development tools → Export for debugging chat logic. The JSON is the full
    Game State snapshot and may include private dialogue/profile details;
    share only if comfortable.
+
+
+## Engagement — extension of the existing affinity logic
+
+The fourth meter is motivation to continue or resume interaction, independent
+of Rapport, Sexual Attraction and Romantic Interest. It uses the same turn
+and the same provider request in chat, webcam and in-person channels.
+
+- Score 0–100; default 50, adjusted by 5 points per Curiosity level above/below
+  3 (40–60). An explicit `initial_engagement` overrides that default.
+- The provider can return one optional `engagement_event` (kind, exact player
+  quote, short reason), or null. JavaScript sets points: novelty +3 (adjusted
+  by Curiosity, +1 to +5), shared_interest +4, positive_experience +3,
+  monotony -3 (-4 if the character hates boredom), negative_experience -5.
+  Exact repeated evidence is ignored for eight turns across engagement kinds.
+  Distinct axes can react to one event independently; existing axes and caps
+  remain unchanged. Missing/invalid evidence gives no event points.
+- For each complete game day since the previous committed exchange, the
+  score moves one point toward its initial baseline, never past it. Applied
+  lazily on the next successful turn, not during failed requests or retries.
+- The coordinator derives idle minutes from the central clock and transcript;
+  the optional third argument to `send(store, message, context)` accepts
+  availability (0–100, default 100), fatigue (0–100, default 0), and discipline
+  (1–5, default 3). The engine passes them separately to the existing prompt;
+  these values do not change Engagement. Future schedule/discipline modules
+  supply real values; the existing interface uses neutral defaults.
+- Engagement guides willingness within the existing dice and boundaries,
+  not autonomous decisions, actual availability, relationship status or
+  consent. Existing dice probabilities and all other affinity rules are intact.
+- Scores live in the per-character engine session; legacy session formats,
+  including pending turns, remain valid. Legacy sessions acquire the new meter
+  at their first successful turn. The result exposes `changes.engagement`.
+  No additional standalone tester, UI meter or Perchance change is required
+  for this engine-only extension; UI display and actual schedule wiring remain
+  separate integration work.
+
+Run the existing regression suite with `node --test app/tests/*.test.cjs`.
+The coordinator tests verify score independence, all channels, duplicate
+evidence, temporal drift and legacy saves with a mocked provider.

@@ -104,6 +104,7 @@
       check(typeof r[k] === "number" && Number.isFinite(r[k]) && r[k]>=0 && r[k]<=100,
         "INVALID_SESSION","Invalid relationship value: "+k);
     }
+    if(Object.hasOwn(r,"engagement"))check(integer(r.engagement)&&r.engagement<=100,"INVALID_SESSION","Invalid engagement");
     check(s.history.length%2===0 && s.history.every((m,i)=>object(m)
       && m.role===(i%2?"character":"protagonist") && typeof m.content==="string" && m.content.trim()),
       "INVALID_SESSION","Invalid chat history");
