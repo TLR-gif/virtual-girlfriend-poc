@@ -42,7 +42,7 @@ test("Actual Game State integrated scene, world, relationship, calendar and tran
  game.startScene({characterId:"a",channel:"chat",situation:"Talking remotely",location:"Remote"});
  const engineApi=require("../chat/chat-engine.js");
  const coordinator=require("../chat/chat-coordinator.js").create({engineApi,rng:()=>0.42,generateText:async()=>JSON.stringify({character_response:"Hello!",rapport_events:[],affinity_events:[]})});
- game.sceneEvent({type:"world_ready"});await coordinator.send(game,"Hi!");game.sceneEvent({type:"suspend"});
+ game.sceneEvent({type:"world_ready"});await coordinator.send(game,"Hi!");game.sceneEvent({type:"suspend"});game.recordMemory("a",{kind:"fact",topic:"favorite drink",content:"Alex likes tea",importance:3,private:true},{eventId:"memory-fixture"});
  const {createCalendar,appointmentEvent,gameMinute}=await import("../../tools/character-engine/appointments.mjs");
  const city=game.getSnapshot().sceneRuntime.world.cities[0],venue=city.places.find(x=>x.type==="cafe");
  const now=gameMinute(game.getClock().now),env={now,rules:read("character-engine/schedule-rules.json"),actors:{p:{},a:{}},routeFeasible:()=>true};
@@ -53,7 +53,7 @@ test("Actual Game State integrated scene, world, relationship, calendar and tran
  await db.save(game);const loaded=await db.latest();
  assert.deepEqual(loaded.game.getSnapshot(),game.getSnapshot());
  assert.equal(loaded.game.getSnapshot().scene.status,"suspended");assert.ok(loaded.game.getSnapshot().sceneRuntime.world);
- assert.equal(loaded.game.getConversation("a").transcript.length,1);assert.equal(loaded.game.getSnapshot().calendar.appointments["next-meeting"].status,"confirmed");
+ assert.equal(loaded.game.getConversation("a").transcript.length,1);assert.equal(loaded.game.getMemories("a")[0].content,"Alex likes tea");assert.equal(loaded.game.getSnapshot().calendar.appointments["next-meeting"].status,"confirmed");
 });
 test("No checkpoint saved while a real coordinator is generating; successful result saved exactly once",async()=>{
  const db=api.create({core,indexedDB:fakeIDB()});

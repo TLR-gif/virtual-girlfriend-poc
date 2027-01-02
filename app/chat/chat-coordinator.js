@@ -47,7 +47,7 @@ function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
    // send() prepares the same dice synchronously before its first await.
    // Capture the promise outcome immediately so a checkpoint error cannot
    // turn a rejected provider request into an unhandled rejection.
-   const request=session.pending?engine.retry(session):engine.send(session,token.playerMessage,{channel:scene.channel,situation:scene.situation,interaction_context});
+   const request=session.pending?engine.retry(session):engine.send(session,token.playerMessage,{channel:scene.channel,situation:scene.situation,interaction_context,memory_context:store.getMemoryContext?.(token.characterId,token.playerMessage)});
    const outcome=Promise.resolve(request).then(turn=>({ok:true,turn}),error=>({ok:false,error}));
    try{
      if(session.pending){
@@ -116,3 +116,4 @@ function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
 const api=Object.freeze({VERSION,create});
 if(typeof module==="object"&&module.exports)module.exports=api;else g.VGChatCoordinator=api;
 })(globalThis);
+

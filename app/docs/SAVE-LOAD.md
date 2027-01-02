@@ -1,12 +1,12 @@
 # Save & Load v0.2 — integration notes
 Source: 03_Save_and_Load(1).md and D01–D10 (all approved).
 Branch: feature/save-load-v0.2. Base main: 7e8f3d83f04feba90c345d727b818528780b6b01 (2027-01-02).
-No merge or Perchance/Fuel Tracker changes.
+Feature branch subsequently synchronized with main bddb5d0c0b9349218b6d90ed449c29463222bcbe (Memory & Knowledge v0.2). No merge into main or Perchance/Fuel Tracker changes.
 
 ## Audit / contracts
 - Game State `vg-game-1` is the canonical snapshot: clock, player, characters, transcript, chat session/affinity, relationship events, memories, calendar, wardrobe, visual state, image metadata and sceneRuntime. Serialized sceneRuntime retains city, buildings, routines, spatial and appearance state. Restore with the same scene controller; the adapter never reconstructs or rerolls these values.
 - The current Chat Coordinator persists only accepted state; a live awaiting turn is not written. A completed or retryable failed turn can be saved. If the browser closes during a request, the last completed durable snapshot is recovered, not an uncommitted reply. The UI explicitly saves after the coordinator settles.
-- The currently accessible main includes Schedule/appointments, Scene Integration, Relationship Lifecycle and Game State; separate future modules are not implemented here. New JSON fields in Game State persist without bespoke transforms. No new clock, relation, memory or schedule rules.
+- The currently accessible main includes Schedule/appointments, Scene Integration, Relationship Lifecycle, Memory & Knowledge v0.2 and Game State; separate future modules are not implemented here. Memory records, including private records, round-trip in Game State without duplication. New JSON fields in Game State persist without bespoke transforms. No new clock, relation, memory or schedule rules.
 - The proof of concept in poc/poc.js writes one marker and closes the DB only after the transaction completes. The same tested IndexedDB pattern is adapted to named stores; the diagnostic marker and its database remain untouched. No parallel persistence engine or server.
 - UI v0.2.1 holds Discovery queue, liked contacts and current card outside Game State. They are saved as UI metadata (not recomputed). Test mode does not write live data. The old UI fragments remain unchanged.
 - Storage is origin-specific: using a different browser, host, iframe partition or private session may not see the same data. The SHA-256 integrity check detects corruption, not malicious tampering. No encryption or synchronization.
@@ -42,5 +42,5 @@ python3 -m http.server 8765
 ```
 Open http://localhost:8765/tools/save-load/ in desktop/mobile browser; Run all tests, Create game, Advance 5 min + save, Reload page, Continue last fixture, Simulate aborted write. Compare virtual date before/after. Export a fixture, delete, import, load. This is intentionally on an isolated database, not the live game.
 
-Node automated regression: 66 tests passed (including 3 new suites/tests covering 11 scenarios, integrated Game State scene/world/calendar/transcript round trip, and the real coordinator with simulated text provider and stored final turn). The storage tests use an async in-memory IndexedDB transaction double, NOT actual Chromium IndexedDB. A Chromium Playwright run was attempted but browser executable was missing. Real browser, mobile, origin/partition behavior and visual validation remain pending.
+Node automated regression: 74 tests passed (including 3 new suites/tests covering 11 scenarios, integrated Game State scene/world/calendar/memory/transcript round trip, and the real coordinator with simulated text provider and stored final turn). The storage tests use an async in-memory IndexedDB transaction double, NOT actual Chromium IndexedDB. A Chromium Playwright run was attempted but browser executable was missing. Real browser, mobile, origin/partition behavior and visual validation remain pending.
 No main merge or production rollout; the GitHub Pages tester menu stays unchanged until authorized deployment.
