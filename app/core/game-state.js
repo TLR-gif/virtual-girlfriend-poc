@@ -10,7 +10,7 @@
   else root.VGGameState = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
-  const VERSION = "0.1.0";
+  const VERSION = "0.2.0";
   const SCHEMA = "vg-game-1";
   const CHAT_SCHEMA = "vg-chat-1";
   const MODES = ["quick", "story"];
@@ -85,7 +85,9 @@
       "INVALID_TIME", "Invalid game date"); return ms;
   }
   function clockNow(clock) {
-    const ms=dateMinute(clock.startAt)+clock.elapsedMinutes*60000;
+    const seconds=clock.elapsedSeconds??clock.elapsedMinutes*60;
+    check(integer(seconds)&&Math.floor(seconds/60)===clock.elapsedMinutes,"INVALID_TIME","Inconsistent clock seconds");
+    const ms=dateMinute(clock.startAt)+seconds*1000;
     check(integer(clock.elapsedMinutes) && Number.isFinite(ms) && Math.abs(ms) <= 8640000000000000,
       "INVALID_TIME", "Invalid elapsed game time");
     const result = new Date(ms).toISOString().slice(0,16);
@@ -174,10 +176,17 @@
   function sceneActor(s,a) {
     id(a,"actor"); check(sceneExists(s).participants.includes(a),"NOT_PRESENT","Actor not in active scene");
   }
-  function advance(s, minutes) {
-    check(integer(minutes,1), "INVALID_TIME", "Advance by a positive whole number of game minutes");
-    s.clock.elapsedMinutes += minutes; clockNow(s.clock);
+  function elapsed(s){return s.clock.elapsedSeconds??s.clock.elapsedMinutes*60;}
+  function advance(s, seconds) {
+    check(integer(seconds), "INVALID_TIME", "Advance by whole nonnegative game seconds");
+    s.clock.elapsedSeconds=elapsed(s)+seconds;
+    s.clock.elapsedMinutes=Math.floor(s.clock.elapsedSeconds/60);
+    clockNow(s.clock);
   }
+  // Word duration belongs to the game clock; the chat engine retains its own
+  // affinity/session counters for backward compatibility.
+  function visibleWords(value){return (value.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;}
+  function clockDisplay(clock){const now=clockNow(clock);return now.slice(8,10)+"/"+now.slice(5,7)+"/"+now.slice(2,4)+" "+now.slice(11,16);}
   function touchScene(s) { if (s.scene) s.scene.revision++; }
   function unlocked(s) { check(s.game.pendingTurn===null,"TURN_ACTIVE","Complete or discard the pending turn first"); }
   function sameScene(s,expected) {
@@ -398,6 +407,15 @@
     validateCalendarBlock(s,s.calendar);
     for(const k of Object.keys(s.wardrobe)) check(object(s.wardrobe[k]),"INVALID_STATE","Invalid wardrobe");
     for(const k of Object.keys(s.visualState)) check(object(s.visualState[k]),"INVALID_STATE","Invalid visual state");
+    // Optional on old vg-game-1 snapshots; a removed contact remains a world character.
+    if(has(s,"removedContacts")){
+      check(object(s.removedContacts),"INVALID_STATE","Invalid removed contacts");
+      for(const [k,v] of Object.entries(s.removedContacts)){
+        check(has(s.characters,k)&&object(v)&&integer(v.gameMinute)&&v.gameMinute<=s.clock.elapsedMinutes,"INVALID_STATE","Invalid removed contact");
+        check(s.scene?.participants[1]!==k,"CONTACT_REMOVED","Removed contact cannot have a current scene");
+        check(!Object.values(s.calendar.appointments??{}).some(a=>a.participants.includes(k)&&["proposed","confirmed","travelling","in_progress"].includes(a.status)),"CONTACT_REMOVED","Removed contact cannot have a live appointment");
+      }
+    }
     if(s.scene!==null) {
       const sc=s.scene;
       check(object(sc)&&integer(sc.revision,1)&&CHANNELS.includes(sc.channel)
@@ -470,41 +488,62 @@
     return s;
   }
 
-  function createInitial({player,mode="quick",startAt,gameId=uniqueId("game")}={}) {
+  function createInitial({player,mode="quick",startAt="2026-12-31T23:55",gameId=uniqueId("game")}={}) {
     const p=profile(player);
     check(MODES.includes(mode),"INVALID_MODE","Use quick or story");
     dateMinute(startAt);
     return validate({schema:SCHEMA,coreVersion:VERSION,revision:0,player:p,characters:{},relationships:{},
-      game:{id:id(gameId),mode,pendingTurn:null},clock:{startAt,elapsedMinutes:0},
-      scene:null,wardrobe:{},visualState:{},conversations:{},memories:{},images:{},calendar:{}});
+      game:{id:id(gameId),mode,pendingTurn:null},clock:{startAt,elapsedMinutes:0,elapsedSeconds:0},
+      scene:null,wardrobe:{},visualState:{},conversations:{},memories:{},images:{},calendar:{},removedContacts:{}});
   }
 
   function createStore(source,sceneController) {
     let current=validate(parse(source));
     check(!current.sceneRuntime||sceneController?.reduce,"SCENE_CONTROLLER_REQUIRED","Restore integrated saves with the scene controller");
+    sceneController?.validateMovement?.(current);
     const listeners=new Set();
+    function tick(s){
+      const arrivals=sceneController?.tickMovement?.(s)??[];
+      const calendar=sceneController?.tickCalendar?.(s);
+      if(calendar)rememberAppointments(s,calendar.effects,calendar.eventId);
+      return arrivals;
+    }
+    function advanceAndTick(s,seconds){
+      check(integer(seconds),"INVALID_TIME","Invalid seconds");
+      const end=elapsed(s)+seconds, arrivals=[];
+      check(Number.isSafeInteger(end),"INVALID_TIME","Elapsed time out of range");
+      // Process arrival at its precise game second before applying remaining
+      // time; multiple travellers share this same clock.
+      let next=sceneController?.nextMovementArrival?.(s);
+      while(next!=null&&next<=end){
+        check(integer(next)&&next>=elapsed(s),"INVALID_TIME","Overdue journey");
+        advance(s,next-elapsed(s));arrivals.push(...tick(s));
+        const following=sceneController?.nextMovementArrival?.(s);
+        check(following==null||following>next,"INVALID_TIME","Movement failed to consume arrival");
+        next=following;
+      }
+      if(elapsed(s)<end){advance(s,end-elapsed(s));arrivals.push(...tick(s));}
+      return arrivals;
+    }
     function mutate(type,fn) {
       const draft=copy(current);
       const result=fn(draft);
       draft.revision++;
-      validate(draft); current=draft;
+      validate(draft); sceneController?.validateMovement?.(draft); current=draft;
       for(const listener of [...listeners]) {
         try {listener(copy(current),type);} catch(_) { /* Listener errors cannot undo an accepted operation. */ }
       }
       return result===undefined ? copy(current) : copy(result);
     }
-    const api={
-      getSnapshot:()=>copy(current),
-      serialize:()=>JSON.stringify(current),
-      getClock:()=>({...copy(current.clock),now:clockNow(current.clock),
-        weekday:new Date(dateMinute(clockNow(current.clock))).getUTCDay()}),
-      // Schedule Engine is the only producer of the next validated calendar.
-      // Compare-and-swap prevents stale asynchronous responses from replacing
-      // concurrent updates. All changes obey the existing pending-turn lock.
-      commitCalendar(next,expectedRevision,eventId=null){
-        return mutate("calendar:commit",s=>{
-          unlocked(s);
-          check(s.revision===expectedRevision,"STALE_CALENDAR","Game changed; recompute calendar event");
+    function applyAppearance(s,actor,wardrobe,visual,metadata){
+      s.wardrobe[actor]=asRecord(wardrobe,"Wardrobe");
+      s.visualState[actor]=asRecord(visual,"Visual state");
+      if(metadata!==undefined){
+        if(s.sceneRuntime){s.sceneRuntime.appearance??={};s.sceneRuntime.appearance[actor]=asRecord(metadata,"Appearance metadata");delete s.visualState[actor].appearanceState;}
+        else s.visualState[actor].appearanceState=asRecord(metadata,"Appearance metadata");
+      }
+    }
+    function applyCalendar(s,next,eventId){
           const value=copy(next);
           check(value.version===1,"INVALID_CALENDAR","Expected Schedule Engine calendar");
           validateCalendarBlock(s,value);
@@ -515,8 +554,16 @@
             check(!has(s.calendar.events??{},eventId)&&has(value.events,eventId),"STALE_CALENDAR","Expected a new agenda event");
             const effects=value.events[eventId].effects??[];
             check(Array.isArray(effects),"INVALID_CALENDAR","Invalid agenda effects");
+            const event=value.events[eventId].event;
+            if(event.type==="arrive"&&sceneController?.isAtLocation){
+              const a=value.appointments[event.appointmentId];
+              check(a&&sceneController.isAtLocation(s,event.actorId,a.terms.location),"INVALID_CALENDAR","Arrival requires actual mapped position");
+            }
             s.calendar=value;
             for(const effect of effects){
+              if(effect.type==="appointment_cancelled"){
+                sceneController?.cancelAppointmentTravel?.(s,value.appointments[effect.appointmentId]);continue;
+              }
               if(effect.type!=="appointment_started"&&effect.type!=="appointment_finished")continue;
               check(sceneController?.reduce,"SCENE_CONTROLLER_REQUIRED","Appointment requires Scene Transition");
               const a=value.appointments[effect.appointmentId];
@@ -524,14 +571,46 @@
               if(effect.type==="appointment_started"){
                 check(a.status==="in_progress"&&s.scene?.channel!=="in_person","INVALID_CALENDAR","Another in-person encounter is active");
                 const loc=a.terms.location;
+                if(sceneController.isAtLocation)check(a.participants.every(actor=>sceneController.isAtLocation(s,actor,loc)),"INVALID_CALENDAR","Both participants must have arrived");
                 sceneController.reduce(s,{type:"open",characterId:a.participants.find(x=>x!==s.player.id),channel:"in_person",situation:"Appointment at "+loc.label,location:loc.label,context:{activityId:"meeting",label:loc.label,location:{key:"meeting:"+a.id,kind:"meeting",cityId:loc.cityId,placeId:loc.placeId,roomId:loc.roomId??null}}});
                 a.encounterId=s.scene.encounterId;
               }else if(a.encounterId&&s.scene?.encounterId===a.encounterId)sceneController.reduce(s,{type:"finish"});
             }
             rememberAppointments(s,effects,eventId);
           }else s.calendar=value;
+
+    }
+    const api={
+      getSnapshot:()=>copy(current),
+      serialize:()=>JSON.stringify(current),
+      getClock:()=>({...copy(current.clock),elapsedSeconds:elapsed(current),now:clockNow(current.clock),display:clockDisplay(current.clock),
+        weekday:new Date(dateMinute(clockNow(current.clock))).getUTCDay()}),
+      // Schedule Engine is the only producer of the next validated calendar.
+      // Compare-and-swap prevents stale asynchronous responses from replacing
+      // concurrent updates. All changes obey the existing pending-turn lock.
+      commitCalendar(next,expectedRevision,eventId=null){
+        return mutate("calendar:commit",s=>{
+          unlocked(s);
+          check(s.revision===expectedRevision,"STALE_CALENDAR","Game changed; recompute calendar event");
+          applyCalendar(s,next,eventId);
         });
       },
+      enterAppointment(appointmentId){
+        return mutate("appointment:enter",s=>{
+          unlocked(s);check(s.game.mode==="story"&&sceneController?.planAppointmentEntry,"SCENE_CONTROLLER_REQUIRED","Story appointment requires the scene controller");
+          const plan=sceneController.planAppointmentEntry(s,appointmentId);
+          if(plan.seconds>0)advanceAndTick(s,plan.seconds);
+          for(const actor of plan.participants){const {event,r}=sceneController.appointmentAction(s,appointmentId,"arrive",actor);applyCalendar(s,r.calendar,event.id);}
+          const {event,r}=sceneController.appointmentAction(s,appointmentId,"start",s.player.id);applyCalendar(s,r.calendar,event.id);
+        });
+      },
+      finishAppointment(appointmentId){
+        return mutate("appointment:finish",s=>{
+          unlocked(s);check(sceneController?.appointmentAction,"SCENE_CONTROLLER_REQUIRED","Story appointment requires the scene controller");
+          const {event,r}=sceneController.appointmentAction(s,appointmentId,"finish",s.player.id);applyCalendar(s,r.calendar,event.id);
+        });
+      },
+      getAppointmentContext(characterId){return copy(sceneController?.appointmentContext?.(current,characterId)??null)??undefined;},
       getRelationship(characterId) {
         // The serialized chat session is the one authoritative source of affinity.
         return copy(conversation(current,characterId).engineSession.relationship_state);
@@ -557,6 +636,13 @@
         check(typeof listener==="function","INVALID_DATA","Listener must be a function");
         listeners.add(listener);return ()=>listeners.delete(listener);
       },
+      setProfileAvatar(actorId,assetRef){
+        return mutate("profile:avatar",s=>{
+          id(actorId);check(actorExists(s,actorId),"UNKNOWN_CHARACTER","Unknown actor");
+          check(typeof assetRef==="string"&&/^sha256:[a-f0-9]{64}$/.test(assetRef),"INVALID_DATA","Invalid saved image reference");
+          const p=actorId===s.player.id?s.player:s.characters[actorId];p.avatarRef=assetRef;
+        });
+      },
       addCharacter(character){
         return mutate("character:add",s=>{
           unlocked(s);const p=profile(character);
@@ -564,17 +650,37 @@
           s.characters[p.id]=p; s.wardrobe[p.id]={};s.visualState[p.id]={};
         });
       },
-      startScene({characterId,channel="chat",situation="",location="",context,sceneId=uniqueId("scene")}={}){
+      removeContact(characterId){
+        id(characterId);
+        check(current.game.mode==="story","INVALID_MODE","Only Story contacts can be removed");
+        check(has(current.characters,characterId),"UNKNOWN_CHARACTER","Character not registered");
+        if(has(current.removedContacts??{},characterId))return copy(current);
+        return mutate("contact:remove",s=>{
+          unlocked(s);
+          const appointments=Object.values(s.calendar.appointments??{}).filter(a=>a.participants.includes(characterId));
+          check(!(s.scene?.participants[1]===characterId&&s.scene.channel==="in_person")&&!appointments.some(a=>a.status==="in_progress"),"ACTIVE_ENCOUNTER","Finish the in-person encounter before removing this contact");
+          const pending=appointments.filter(a=>["proposed","confirmed","travelling"].includes(a.status));
+          if(pending.length){
+            check(sceneController?.cancelContactAppointments,"SCENE_CONTROLLER_REQUIRED","Schedule controller required to cancel pending appointments");
+            for(const result of sceneController.cancelContactAppointments(s,characterId))rememberAppointments(s,result.effects,result.eventId);
+          }
+          if(sceneController&&(s.sceneRuntime||s.scene))sceneController.reduce(s,{type:"remove_contact",characterId});
+          else if(s.scene?.participants[1]===characterId)s.scene=null;
+          (s.removedContacts??={})[characterId]={gameMinute:s.clock.elapsedMinutes};
+        });
+      },
+      startScene({characterId,channel="chat",situation="",location="",context,appearanceContext,initial,sceneId=uniqueId("scene")}={}){
         return mutate("scene:start",s=>{
           unlocked(s);id(characterId);
           check(has(s.characters,characterId),"UNKNOWN_CHARACTER","Character not registered");
+          check(!has(s.removedContacts??{},characterId),"CONTACT_REMOVED","This contact was removed");
           check(CHANNELS.includes(channel),"INVALID_CHANNEL","Invalid conversation channel");
           check(typeof location==="string"&&typeof situation==="string"&&situation.length<=6000,"INVALID_DATA","Invalid scene description");
-          if(sceneController)return sceneController.reduce(s,{type:"open",characterId,channel,situation,location,...(context?{context}:{})});
+          if(sceneController){const r=sceneController.reduce(s,{type:"open",characterId,channel,situation,location,...(context?{context}:{}),...(appearanceContext?{appearanceContext}:{})});if(initial&&s.scene)s.scene.initial=asRecord(initial,"Initial situation");return r;}
           const used = s.scene?.id===sceneId || Object.values(s.images).some(i=>i.sceneId===sceneId)
             || Object.values(s.conversations).some(c=>c.transcript.some(t=>t.sceneId===sceneId));
           check(!used,"DUPLICATE_ID","Scene id already used");
-          s.scene={id:id(sceneId),revision:1,participants:[s.player.id,characterId],channel,situation:situation.trim(),location:location.trim()};
+          s.scene={id:id(sceneId),revision:1,participants:[s.player.id,characterId],channel,situation:situation.trim(),location:location.trim(),...(initial?{initial:asRecord(initial,"Initial situation")}:{})};
         });
       },
       sceneEvent(event){
@@ -593,6 +699,12 @@
           Object.assign(sc,normalized);touchScene(s);
         });
       },
+      setAppearance(actor,wardrobe,visual,expected,metadata){
+        return mutate("appearance:replace",s=>{
+          unlocked(s);sameScene(s,expected);sceneActor(s,actor);
+          applyAppearance(s,actor,wardrobe,visual,metadata);touchScene(s);
+        });
+      },
       setWardrobe(actor,record,expected){
         return mutate("wardrobe:replace",s=>{
           unlocked(s);sameScene(s,expected);sceneActor(s,actor);
@@ -607,7 +719,28 @@
         });
       },
       advanceClock(minutes){
-        return mutate("clock:advance",s=>{unlocked(s);advance(s,minutes);touchScene(s);const tick=sceneController?.tickCalendar?.(s);if(tick)rememberAppointments(s,tick.effects,tick.eventId);});
+        check(integer(minutes,1),"INVALID_TIME","Advance by positive whole minutes");
+        return api.advanceClockSeconds(minutes*60);
+      },
+      advanceClockSeconds(seconds){
+        return mutate("clock:advance",s=>{unlocked(s);check(integer(seconds,1),"INVALID_TIME","Advance by positive whole seconds");advanceAndTick(s,seconds);touchScene(s);});
+      },
+      getPosition(actorId){id(actorId);check(actorExists(current,actorId),"UNKNOWN_CHARACTER","Unknown actor");return copy(sceneController?.position?.(current,actorId)??null);},
+      isAtLocation(actorId,location){id(actorId);return !!sceneController?.isAtLocation?.(current,actorId,location);},
+      estimateTravel(actorId,destination){
+        id(actorId);check(actorExists(current,actorId)&&sceneController?.estimateTravel,"MOVEMENT_UNAVAILABLE","Movement controller unavailable");
+        return copy(sceneController.estimateTravel(copy(current),actorId,asRecord(destination,"Destination")));
+      },
+      setInitialPosition(actorId,location){
+        return mutate("movement:initialize",s=>{unlocked(s);check(actorExists(s,actorId)&&sceneController?.initializePosition,"MOVEMENT_UNAVAILABLE","Movement controller unavailable");return sceneController.initializePosition(s,actorId,asRecord(location,"Location"));});
+      },
+      startTravel(request){
+        return mutate("movement:start",s=>{
+          unlocked(s);check(sceneController?.startTravel,"MOVEMENT_UNAVAILABLE","Movement controller unavailable");
+          const r=sceneController.startTravel(s,asRecord(request,"Travel"));
+          if((r.mode==="ellipsis"&&!r.deferred)||r.seconds===0)advanceAndTick(s,r.seconds);
+          touchScene(s);return r;
+        });
       },
       registerConversation(characterId,serializedSession){
         return mutate("conversation:register",s=>{
@@ -661,7 +794,7 @@
           c.engineSession=after;s.game.pendingTurn=null;
         });
       },
-      commitChatTurn(token,{turn,serializedSession}={}){
+      commitChatTurn(token,{turn,serializedSession,actionSeconds=0,appearanceUpdate=null}={}){
         return mutate("turn:commit",s=>{
           const p=pending(s,token),sc=sceneExists(s),c=conversation(s,p.characterId);
           const before=c.engineSession,after=session(serializedSession);
@@ -676,16 +809,32 @@
             "TURN_MISMATCH","Engine history does not match message and reply");
           const delta=a.elapsed_minutes-b.elapsed_minutes;
           check(integer(delta,1),"INVALID_TIME","Invalid engine elapsed time delta");
-          advance(s,delta);
+          check(integer(actionSeconds),"INVALID_TIME","Invalid explicit action duration");
+          const seconds=Math.max(visibleWords(p.playerMessage)+visibleWords(reply),actionSeconds);
+          const endMinute=Math.floor((elapsed(s)+seconds)/60);
           c.engineSession=after;
           c.transcript.push({turnId:turn.turn_id,sceneId:sc.id,channel:sc.channel,
-            gameMinute:s.clock.elapsedMinutes,playerMessage:p.playerMessage,characterResponse:reply,...(sc.encounterId?{encounterId:sc.encounterId}:{})});
+            gameMinute:endMinute,gameStartSecond:elapsed(s),gameSecond:elapsed(s)+seconds,playerMessage:p.playerMessage,characterResponse:reply,...(sc.encounterId?{encounterId:sc.encounterId}:{})});
+          if(appearanceUpdate){
+            check(appearanceUpdate.actor===p.characterId,"INVALID_DATA","Appearance update must be for the speaking character");
+            applyAppearance(s,p.characterId,appearanceUpdate.wardrobe,appearanceUpdate.visual,appearanceUpdate.metadata);
+          }
+          s.game.pendingTurn=null;
+          const beforeMinute=s.clock.elapsedMinutes;
+          advanceAndTick(s,seconds);
+          if(turn.appointment_event&&sceneController?.chatAppointment&&s.game.mode==="story"){
+            try{
+              const r=sceneController.chatAppointment(s,p.characterId,turn.appointment_event,p.playerMessage,reply,turn.turn_id);
+              if(r){validateCalendarBlock(s,r.calendar);s.calendar=r.calendar;s.sceneRuntime=r.sceneRuntime;
+                for(const e of r.events)rememberAppointments(s,e.effects,e.eventId);
+                c.transcript.at(-1).appointmentFeedback=r.feedback;
+              }
+            }catch(e){c.transcript.at(-1).appointmentFeedback={status:"not_scheduled",reason:String(e.message||e).slice(0,250)};}
+          }
           captureMemory(s,p.characterId,c.transcript.at(-1),turn.memory_events);
           relationshipMemory(s,p.characterId,turn,sc,b,a);
-          s.game.pendingTurn=null;
-          const tick=sceneController?.tickCalendar?.(s);if(tick)rememberAppointments(s,tick.effects,tick.eventId);
-          if(sceneController)sceneController.reduce(s,{type:"state_change"});else touchScene(s);
-          return {turnId:turn.turn_id,elapsedMinutes:delta,clockNow:clockNow(s.clock),sceneId:sc.id,sceneRevision:sc.revision};
+          if(sceneController&&s.scene?.status!=="suspended"&&s.scene)sceneController.reduce(s,{type:"state_change"});else touchScene(s);
+          return {turnId:turn.turn_id,elapsedMinutes:s.clock.elapsedMinutes-beforeMinute,elapsedSeconds:seconds,clockNow:clockNow(s.clock),sceneId:s.scene?.id??sc.id,sceneRevision:s.scene?.revision??sc.revision,appointmentFeedback:c.transcript.at(-1).appointmentFeedback??null};
         });
       },
       beginSceneImage({imageId=uniqueId("image"),parameters={}}={}){
@@ -697,6 +846,12 @@
           s.images[imageId]={id:imageId,sceneId:sc.id,sceneRevision:sc.revision,gameMinute:s.clock.elapsedMinutes,
             status:"pending",parameters:asRecord(parameters,"Image parameters"),snapshot};
           return s.images[imageId];
+        });
+      },
+      deleteSceneImages(){
+        return mutate("image:delete",s=>{
+          const sc=sceneExists(s);unlocked(s);
+          for(const [key,img] of Object.entries(s.images))if(img.sceneId===sc.id&&img.sceneRevision===sc.revision)delete s.images[key];
         });
       },
       finishSceneImage(imageId,{assetRef,error}={}){

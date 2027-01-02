@@ -1,7 +1,32 @@
 import {createWorld,activeCity,ensureHome,serialize,deserialize,CATALOG,generateCity} from './engine.mjs';
+import {GROUP_COLORS,DEFAULT_VENUE_RULES,GROUP_RULES,TYPE_RULES} from './catalogs/establishments.mjs';
+import {NAME_POOL,NAMES_BY_TYPE} from './catalogs/names.mjs';
+import {FURNITURE_BY_ROOM} from './catalogs/furniture.mjs';
+import {GROUND_FLOORS,SIZE_BY_TYPE,DEFAULT_SIZE,HOTEL_UPPER_FLOORS,LARGE_HOME_UPPER_FLOORS,OUTDOOR_TYPES} from './catalogs/architecture.mjs';
 function assert(condition,message){if(!condition)throw Error(message)}
 export function runChecks(){
  const out=[],pass=(label)=>out.push('PASS · '+label);
+ const typeIds=new Set(CATALOG.map(c=>c.id));
+ assert(typeIds.size===CATALOG.length,'Duplicate venue type IDs');
+ assert(NAME_POOL.length>0&&NAME_POOL.every(n=>typeof n==='string'&&n.trim()),'Invalid general name pool');
+ for(const [type,pool] of Object.entries(NAMES_BY_TYPE))assert(typeIds.has(type)&&Array.isArray(pool)&&pool.length>0&&pool.every(n=>typeof n==='string'&&n.trim()),'Invalid name pool '+type);
+ let coastalCount=0;
+ for(const c of CATALOG){
+  assert(typeof c.label==='string'&&c.label.trim()&&Number.isInteger(c.count)&&c.count>=0&&Object.hasOwn(GROUP_COLORS,c.group),'Invalid venue type '+c.id);
+  assert(Object.hasOwn(GROUND_FLOORS,c.id),'Missing floor template '+c.id);
+  const rules={...DEFAULT_VENUE_RULES,...GROUP_RULES[c.group],...TYPE_RULES[c.id]};
+  assert(['shuffled','eastmost','coast'].includes(rules.placement)&&rules.roles.length>0&&rules.hours.length===2,'Invalid rules '+c.id);
+  if(rules.placement==='coast')coastalCount+=c.count;
+ }
+ assert(coastalCount===1,'The current geometry requires one coastal venue');
+ assert(Object.hasOwn(GROUND_FLOORS,'home'),'Missing home template');
+ for(const template of [...Object.values(GROUND_FLOORS),...HOTEL_UPPER_FLOORS,...LARGE_HOME_UPPER_FLOORS]){
+  assert(Array.isArray(template)&&template.length===4,'Floor generator requires four zones');
+  for(const room of template)assert(Object.hasOwn(FURNITURE_BY_ROOM,room)&&Array.isArray(FURNITURE_BY_ROOM[room]),'Missing furniture template '+room);
+ }
+ for(const size of [DEFAULT_SIZE,...Object.values(SIZE_BY_TYPE)])assert(size.length===2&&size.every(v=>Number.isFinite(v)&&v>0),'Invalid dimensions');
+ for(const type of OUTDOOR_TYPES)assert(typeIds.has(type),'Unknown outdoor type '+type);
+ pass('Catalogue integrity: names, types, policies, rooms, furniture and dimensions');
  const a=createWorld('test-alpha'),b=createWorld('test-alpha'),c=createWorld('test-beta'),city=activeCity(a);
  assert(serialize(a)===serialize(b),'Same seed differs');assert(serialize(a)!==serialize(c),'Different seed identical');assert(city.places.some((p,i)=>p.parcelId!==activeCity(c).places[i].parcelId),'No location variation');pass('Seed reproducibility and variation');
  for(let seed=0;seed<30;seed++){

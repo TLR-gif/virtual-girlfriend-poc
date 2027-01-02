@@ -1,0 +1,16 @@
+<h2>Virtual Girlfriend · Text Provider</h2>
+<p>Production adapter v0.1.0. Use the main application to test the imported provider.</p>
+<button type="button" onclick="vgTextProviderTest()">Test official text plugin</button>
+<pre id="vgTextProviderOutput" style="white-space:pre-wrap" aria-live="polite"></pre>
+<script>
+async function vgTextProviderTest() {
+  const box = document.getElementById("vgTextProviderOutput");
+  box.textContent = "Generating…";
+  try {
+    const result = await root.ai({instruction:"Respond exactly with: VG-TEXT-OK"});
+    box.textContent = String(result?.generatedText ?? result?.text ?? result);
+  } catch (error) {
+    box.textContent = String(error);
+  }
+}
+</script>

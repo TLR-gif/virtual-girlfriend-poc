@@ -1,0 +1,4 @@
+<h2>Virtual Girlfriend · Image Provider</h2>
+<p>Production adapter v0.1.0. Use the main application to test the imported provider.</p>
+<button type="button" onclick="window.vgProviderDemoRequested=true; update(document.getElementById('vgProviderDemoHost'))">Test official image plugin</button>
+<div id="vgProviderDemoHost">[window.vgProviderDemoRequested ? image(vgProviderDemoSettings) : ""]</div>

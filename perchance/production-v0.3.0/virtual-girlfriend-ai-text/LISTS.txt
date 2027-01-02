@@ -1,0 +1,5 @@
+ai = {import:ai-text-plugin}
+
+$output(options) =>
+  if (options && options.vgProviderProbe === "identity") return "VG-PROD-TEXT-0.1.0";
+  return ai(options);

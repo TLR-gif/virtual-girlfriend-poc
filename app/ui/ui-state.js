@@ -16,9 +16,10 @@
         if(!valid(player))throw Error("Enter a name, gender and adult age (18–120).");
         const next=core.createGame({player:copy(player),mode,startAt:START,sceneController});
         unsubscribe?.();store=next;unsubscribe=store.subscribe(notify);notify();
-        if(sceneController&&typeof setTimeout==="function")setTimeout(()=>{try{if(store===next&&!next.getPendingTurn()&&!next.getSnapshot().sceneRuntime?.world)next.sceneEvent({type:"world_ready"});}catch(err){console.warn("Deferred world generation; retry on encounter",err);}},0);
+        if(mode==="story"&&sceneController&&typeof setTimeout==="function")setTimeout(()=>{try{if(store===next&&!next.getPendingTurn()&&!next.getSnapshot().sceneRuntime?.world)next.sceneEvent({type:"world_ready"});}catch(err){console.warn("Deferred world generation; retry on encounter",err);}},0);
         return store;
       },
+      restore(game){unsubscribe?.();store=game;unsubscribe=store.subscribe(notify);notify();return store;},
       get integrated(){return !!sceneController;},
       suspend(){if(sceneController&&store?.getSnapshot().scene?.status==="active")store.sceneEvent({type:"suspend"});},
       resume(){const scene=store?.getSnapshot().scene;if(sceneController&&scene?.status==="suspended")store.startScene({characterId:scene.participants[1],channel:scene.channel,situation:scene.situation,location:scene.location});},
@@ -30,7 +31,7 @@
         if(!situation?.description?.trim()||!["chat","inperson"].includes(situation.type))throw Error("Choose an initial situation.");
         const snap=store.getSnapshot();
         if(!Object.hasOwn(snap.characters,character.id))store.addCharacter(copy(character));
-        store.startScene({characterId:character.id,channel:situation.type==="inperson"?"in_person":"chat",situation:situation.description,location:situation.location||"",context:situation.context});
+        store.startScene({characterId:character.id,channel:situation.type==="inperson"?"in_person":"chat",situation:situation.description,location:situation.location||"",context:situation.context?.location?situation.context:undefined,appearanceContext:situation.context?.category?situation.context:undefined,initial:{catalogId:situation.id??null,role:situation.role??null,relationshipRole:situation.relationship_role??null,selectionLog:situation.creation_log??[]}});
       },
       setWebcam(enabled){
         const scene=store?.getSnapshot().scene;
@@ -45,4 +46,5 @@
   if(typeof module==="object"&&module.exports)module.exports=api;
   else g.VGUiState=api;
 })(globalThis);
+
 

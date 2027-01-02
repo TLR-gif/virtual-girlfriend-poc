@@ -1,0 +1,12 @@
+image = {import:text-to-image-plugin}
+
+$output(options) =>
+  if (options && options.vgProviderProbe === "identity") return "VG-PROD-IMAGE-0.1.0";
+  return image(options);
+
+vgProviderDemoSettings
+  prompt = A realistic studio photograph of a red ceramic coffee mug on a wooden table, natural daylight, no people
+  seed = 431729
+  resolution = 512x512
+  guidanceScale = 9
+  negativePrompt = blurry, cartoon, text, watermark

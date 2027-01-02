@@ -55,7 +55,7 @@ export function applyEvent(state,event,env={}){
  }else if(event.type==='open'){
   const id=event.characterId,channel=event.channel??'chat';
   if(!validId(id)||!Object.hasOwn(local.characters??{},id)||!channels.includes(channel))throw Error('Unknown character or channel');
-  if(family(channel)==='in_person'&&!env.mapsReady)throw Error('City map not ready');
+  if(s.mode==='story'&&family(channel)==='in_person'&&!env.mapsReady)throw Error('City map not ready');
   if(a?.channel==='in_person'&&(a.characterId!==id||family(channel)!=='in_person'))throw Error('Finish the in-person encounter first');
   if(s.mode==='quick'&&s.scenes.some(x=>x.characterId!==id))throw Error('Quick Game supports one character');
   if(a&&a.characterId===id&&family(a.channel)===family(channel)){
@@ -86,6 +86,14 @@ export function applyEvent(state,event,env={}){
     const scene=createScene(s,{characterId:id,channel,context,at,encounterId,previousSceneId:old?.id??(a?.characterId===id?a.id:null),reason:'interaction_start'});update(scene,'open','interaction_start');
    }
   }
+ }else if(event.type==='remove_contact'){
+  const id=event.characterId;
+  if(!validId(id))throw Error('Invalid contact');
+  const scenes=s.scenes.filter(x=>x.characterId===id&&x.status!=='closed');
+  if(scenes.some(x=>x.channel==='in_person'&&x.status==='active'))throw Error('Finish the in-person encounter before removing this contact');
+  for(const scene of scenes){close(scene,at,'contact_removed');endEncounter(s,scene.encounterId,at);}
+  if(a?.characterId===id)s.activeSceneId=null;
+  update(active(s),'close','contact_removed','none');
  }else if(event.type==='finish'){
   if(!a)throw Error('No active scene');finish(s,a,at,'interaction_finished');update(null,'close','interaction_finished','none');
  }else if(event.type==='transition'){

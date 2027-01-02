@@ -45,7 +45,7 @@ for(const mode of ["quick","story"])test(mode+": friendship/romance independent;
  assert.equal(life(g).romantic_status,"romantic_partners");assert.equal(life(g).commitment,"unspecified");
  assert.deepEqual(scores(g),initial);assert.equal(f.calls,5);
  assert.equal(memories(g).length,4);assert.deepEqual(memories(g).map(e=>e.sourceTurnId),[1,2,4,5]);
- assert.deepEqual(memories(g).map(e=>e.gameMinute),[2,4,8,10]);assert.equal(memories(g)[3].channel,"webcam");
+ assert.deepEqual(memories(g).map(e=>e.gameMinute),memories(g).map(e=>g.getConversation("c").transcript.find(t=>t.turnId===e.sourceTurnId).gameMinute));assert.ok(g.getClock().elapsedSeconds>0&&g.getClock().elapsedSeconds<60);assert.equal(memories(g)[3].channel,"webcam");
  assert.deepEqual(core.restoreGame(g.serialize()).getSnapshot(),g.getSnapshot());
 });
 test("reject one-sided proposal, fabricated quote, impossible transition, or unknown event",async()=>{

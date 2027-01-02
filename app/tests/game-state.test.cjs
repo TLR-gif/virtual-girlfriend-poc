@@ -57,11 +57,11 @@ test("pending turn locks scene, clock and second messages",()=>{
   fails(()=>pending(g),"TURN_ACTIVE");fails(()=>g.advanceClock(10),"TURN_ACTIVE");
   fails(()=>g.updateScene({channel:"webcam"},g.getSceneToken()),"TURN_ACTIVE");
 });
-test("turn commits transcript, affinity, scene revision and two minutes once",()=>{
+test("turn commits transcript, affinity, scene revision and five visible-word seconds once",()=>{
   const g=setup(),token=pending(g);const last=g.getSceneToken();
   const result=g.commitChatTurn(token,completed(g));
-  assert.equal(result.elapsedMinutes,2);assert.equal(g.getClock().now,"2026-01-04T00:01");
-  assert.equal(g.getClock().weekday,0);
+  assert.equal(result.elapsedSeconds,5);assert.equal(g.getClock().now,"2026-01-03T23:59");
+  assert.equal(g.getClock().weekday,6);
   assert.equal(g.getRelationship("char-1").rapport,31);
   assert.equal(g.getConversation("char-1").transcript.length,1);
   assert.equal(g.getSnapshot().scene.revision,last.sceneRevision+1);
@@ -75,7 +75,7 @@ test("failed turn persists without time, affinity or transcript changes; retry o
   assert.equal(g.getPendingTurn().status,"retryable");
   assert.equal(g.getConversation("char-1").engineSession.pending.snapshot.dice.example,42);
   assert.equal(g.getClock().elapsedMinutes,0);assert.equal(g.getRelationship("char-1").rapport,30);
-  g.commitChatTurn(token,completed(g));assert.equal(g.getClock().elapsedMinutes,2);
+  g.commitChatTurn(token,completed(g));assert.equal(g.getClock().elapsedSeconds,5);
 });
 test("discard engine pending turn does not consume time or change history",()=>{
   const g=setup(),token=pending(g),s=g.getConversation("char-1").engineSession;
@@ -101,7 +101,7 @@ test("history outside engine context remains complete after 15 turns",()=>{
   for(let i=0;i<15;i++){const m="Message "+i,t=pending(g,m);g.commitChatTurn(t,completed(g,m));}
   assert.equal(g.getConversation("char-1").transcript.length,15);
   assert.equal(g.getConversation("char-1").engineSession.history.length,24);
-  assert.equal(g.getClock().elapsedMinutes,30);
+  assert.equal(g.getClock().elapsedSeconds,90);
 });
 test("wardrobe persists while stale scene writes are prevented",()=>{
   const g=setup(),old=g.getSceneToken();
@@ -126,7 +126,7 @@ test("current image does not affect time or affinity; image failure does not blo
   assert.equal(g.getCurrentImages().length,1);g.beginSceneImage({imageId:"image-3"});
   r=g.finishSceneImage("image-3",{error:"Provider unavailable"});assert.equal(r.isCurrent,false);
   const token=pending(g);g.commitChatTurn(token,completed(g));
-  assert.equal(g.getClock().elapsedMinutes,2);assert.equal(g.getCurrentImages().length,0);
+  assert.equal(g.getClock().elapsedSeconds,5);assert.equal(g.getCurrentImages().length,0);
 });
 test("manual clock advance updates visual scene revision without changing conversation counters",()=>{
   const g=setup(),sc=g.getSceneToken();g.advanceClock(61);
@@ -168,5 +168,5 @@ test("checkpoint persists exact pending engine dice before response and survives
   assert.equal(g.getPendingTurn().status,"awaiting");
   assert.equal(g.getConversation("char-1").engineSession.pending.snapshot.dice.example,19);
   assert.equal(g.getClock().elapsedMinutes,0);
-  g.commitChatTurn(token,completed(g));assert.equal(g.getClock().elapsedMinutes,2);
+  g.commitChatTurn(token,completed(g));assert.equal(g.getClock().elapsedSeconds,5);
 });

@@ -76,12 +76,12 @@ for(const width of [1396,384])test("UI wiring — "+width+"px mock viewport",asy
   assert.equal(by("lf-send").disabled,true);assert.equal(by("lf-webcam-toggle").disabled,true);
   assert.equal(by("lf-settings").disabled,true);
   await wait(()=>!!release);release();await wait(()=>!app.getGameState().getPendingTurn()&&!app.getDiagnostic().chatBusy);
-  assert.equal(requests,1);assert.equal(app.getGameState().getClock().elapsedMinutes,2);
+  assert.equal(requests,1);assert.equal(app.getGameState().getClock().elapsedMinutes,0);
   const messages=by("lf-messages").children.filter(x=>x.tagName==="ARTICLE");
   assert.equal(messages.length,2);
   assert.match(messages[0].children[1].children[0].textContent,/You · 23:55/);
-  assert.match(messages[1].children[1].children[0].textContent,/· 23:57/);
-  assert.equal(messages[1].children[1].children[1].children.at(-1).textContent,"23:57");
+  assert.match(messages[1].children[1].children[0].textContent,/· 23:55/);
+  assert.equal(messages[1].children[1].children[1].children.at(-1).textContent,"23:55");
   assert.ok(by("lf-messages").children.some(x=>x.className==="day"));
   assert.equal(by("lf-webcam-toggle").disabled,false);
   click("lf-webcam-toggle");assert.equal(app.getGameState().getSnapshot().scene.channel,"webcam",err.join("\n"));
