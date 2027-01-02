@@ -1,3 +1,4 @@
+import {createMovementState,config,normalizeLocation,setPosition,estimateRoute,startJourneys,nextArrival,advanceJourneys,actorPosition} from '../movement/engine.mjs';
 import {appointmentEvent} from '../../tools/character-engine/appointments.mjs';
 import {createSceneState,applyEvent} from '../../tools/scene-transition/engine.mjs';
 import {toTime} from '../../tools/scene-transition/routine.mjs';
@@ -23,7 +24,7 @@ function runtimeProfile(p,rules,seed){
  // Legacy Studio profiles lack schedules; use the existing schedule engine's provisional occupation policy.
  const generated=generateSchedule(out,rules,seed);return {...out,schedule:generated.schedule??generated};
 }
-export function createSceneIntegration({scheduleRules,catalog,wardrobeData}){
+export function createSceneIntegration({scheduleRules,catalog,wardrobeData,movementConfig={}}){
  if(!scheduleRules||!catalog||!wardrobeData)throw Error('Missing scene integration catalogs');
  function data(s){return s.sceneRuntime??={engine:createSceneState(now(s),s.game.mode),runtimes:{},profiles:{},world:null,locations:{},appearance:{},descriptions:{},sequence:0};}
  function resolver(s,d,characterId,loc){
@@ -49,10 +50,74 @@ export function createSceneIntegration({scheduleRules,catalog,wardrobeData}){
   if(loc.roomId&&!room)throw Error('Room does not belong to mapped place');
   return {cityId:city.id,placeId:place.id,roomId:room?.id??null};
  }
+ const elapsed=s=>s.clock.elapsedSeconds??s.clock.elapsedMinutes*60;
+ const samePlace=(a,b)=>a?.cityId===b?.cityId&&a?.placeId===b?.placeId&&(!b?.roomId||a?.roomId===b.roomId);
+ const actor=(s,id)=>id===s.player.id?s.player:s.characters[id];
+ function movement(d){return d.movement??={...createMovementState(),config:config(movementConfig)};}
+ function position(s,id){return s.sceneRuntime?.movement?actorPosition(s.sceneRuntime.movement,id,elapsed(s)):null;}
+ function isAtLocation(s,id,loc){const p=position(s,id);return !!p&&!p.travelling&&samePlace(p.location,loc);}
+ function initializePosition(s,id,loc){
+  const d=data(s),m=movement(d);if(!actor(s,id))throw Error('Unknown actor');
+  if(Object.hasOwn(m.actors,id))throw Error('Actor already has a persistent position');
+  d.world??=createWorld(s.game.id);setPosition(m,d.world,id,loc);return position(s,id);
+ }
+ function estimateTravel(s,id,destination){
+  const d=s.sceneRuntime,p=position(s,id);if(!d?.world||!p||p.travelling)throw Error('No stationary mapped origin');
+  return estimateRoute(d.world,p.location,destination,d.movement.config);
+ }
+ function startTravel(s,{actors,destination,mode='ellipsis',context=null,vehicle=null}){
+  const d=data(s),m=movement(d);
+  if(!d.world||!Array.isArray(actors)||!actors.every(id=>actor(s,id)))throw Error('Unknown traveller or city not ready');
+  const sc=s.scene,shared=sc?.channel==='in_person'&&sc.participants.some(id=>actors.includes(id));
+  if(shared&&!sc.participants.every(id=>actors.includes(id)))throw Error('Finish the encounter before travelling separately');
+  if(shared&&!actors.every(id=>{const p=position(s,id);return p&&!p.travelling&&JSON.stringify(p.location)===JSON.stringify(position(s,actors[0])?.location)}))throw Error('Shared travel requires the same departure position');
+  if(mode==='narrated'&&!shared)throw Error('Narrated travel requires a shared in-person scene');
+  const loc=normalizeLocation(d.world,destination),place=activeCity(d.world).places.find(x=>x.id===loc.placeId);
+  if(!place)throw Error('Destination is outside active city');
+  const arrivalContext={activityId:context?.activityId??'arrival',label:context?.label??place.name,location:{key:'place:'+loc.placeId+(loc.roomId?':'+loc.roomId:''),kind:context?.location?.kind??'venue',...loc}};
+  const r=startJourneys(m,d.world,actors,loc,elapsed(s),{mode,context:arrivalContext});
+  if(shared&&new Set(Object.values(r.routes).map(x=>x.seconds)).size>1)throw Error('Shared travel requires the same departure position');
+  if(mode==='narrated'&&r.seconds>0){
+   reduce(s,{type:'transition',confirmed:true,reason:'displacement',context:{activityId:'travel',label:vehicle||'Travelling',location:{key:'transit:'+d.sequence,kind:'transit'}}});
+  }
+  return {...r,mode};
+ }
+ function tickMovement(s){
+  const m=s.sceneRuntime?.movement;if(!m)return [];
+  const arrivals=advanceJourneys(m,elapsed(s));
+  const sc=s.scene;
+  // Offscreen movement changes position only. A shared encounter (or the
+  // active chat partner) changes context exactly at the confirmed arrival.
+  if(sc?.status==='active'){
+   const relevant=arrivals.find(a=>a.id===sc.participants[1]);
+   if(relevant&&(sc.channel!=='in_person'||sc.participants.every(id=>isAtLocation(s,id,relevant.route.to)))){
+    reduce(s,{type:'transition',confirmed:true,reason:'displacement',context:relevant.context,movementArrival:true});
+   }
+  }
+  return arrivals;
+ }
+ function validateMovement(s){
+  const d=s.sceneRuntime,m=d?.movement;if(!m)return;
+  if(m.version!==1||!d.world||!m.actors||Array.isArray(m.actors))throw Error('Invalid movement state');
+  config(m.config);
+  for(const [id,a] of Object.entries(m.actors)){
+   if(!actor(s,id))throw Error('Unknown saved traveller');
+   normalizeLocation(d.world,a.position);
+   if(a.journey){
+    const j=a.journey,r=estimateRoute(d.world,a.position,j.route.to,m.config);
+    if(!['ellipsis','narrated'].includes(j.mode)||!Number.isSafeInteger(j.startedAt)||!Number.isSafeInteger(j.arriveAt)||j.startedAt>elapsed(s)||j.arriveAt<=elapsed(s)||j.arriveAt-j.startedAt!==r.seconds||JSON.stringify(j.route)!==JSON.stringify(r))throw Error('Invalid saved journey');
+   }
+  }
+ }
  function reduce(s,input){
   const d=data(s),prev=s.scene,at=now(s);
   if(input.type==='world_ready'){
-   d.world??=createWorld(s.game.id);return {action:'world_ready'};
+   d.world??=createWorld(s.game.id);
+   if(prev?.channel==='chat'||prev?.channel==='webcam'){
+    const known=resolver(s,d,prev.participants[1],prev.context?.location??{});
+    if(known&&prev.status==='active')reduce(s,{type:'transition',confirmed:true,reason:'location',context:{...prev.context,location:{...prev.context.location,...known}}});
+   }
+   return {action:'world_ready'};
   }
   const id=input.characterId??prev?.participants[1];
   if(id&&s.characters[id]&&!d.profiles[id]){
@@ -94,6 +159,14 @@ export function createSceneIntegration({scheduleRules,catalog,wardrobeData}){
   
   const loc=scene.context.location;
   const place=d.world&&activeCity(d.world).places.find(x=>x.id===loc.placeId);
+  if(place&&loc.cityId){
+   const m=movement(d),ids=scene.channel==='in_person'?[s.player.id,scene.characterId]:[scene.characterId];
+   for(const aid of ids){
+    const p=m.actors[aid];
+    if(!p)setPosition(m,d.world,aid,loc);
+    else if(scene.channel==='in_person'&&!isAtLocation(s,aid,loc))throw Error('Mapped location changed: use startTravel before opening or transitioning the scene');
+   }
+  }
   d.descriptions[scene.id]=d.descriptions[scene.id]??input.situation??scene.context.label;
   s.scene={id:scene.id,revision:s.revision+1,participants:[s.player.id,scene.characterId],channel:scene.channel,
    situation:d.descriptions[scene.id]+(scene.context.label&&scene.context.label!==d.descriptions[scene.id]?' · Current activity: '+scene.context.label:'')+(place?' · Location: '+place.name:''),
@@ -115,7 +188,7 @@ export function createSceneIntegration({scheduleRules,catalog,wardrobeData}){
   const result=appointmentEvent(s.calendar,{id:eventId,type:'tick'},{now:minute});
   s.calendar=result.calendar;return {eventId,effects:result.effects};
  }
- return Object.freeze({reduce,tickCalendar});
+ return Object.freeze({reduce,tickCalendar,position,isAtLocation,initializePosition,estimateTravel,startTravel,tickMovement,nextMovementArrival:s=>nextArrival(s.sceneRuntime?.movement),validateMovement});
 }
 export async function loadSceneIntegration(fetcher=globalThis.fetch){
  const read=async path=>{const r=await fetcher(new URL(path,import.meta.url));if(!r.ok)throw Error('Scene catalog unavailable: '+path);return r.json();};
