@@ -198,7 +198,7 @@ function mount(host,providers){
  function renderSetup(){
    renderSituations();note("lf-chosen-character",chosen?chosen.name+", "+(chosen.age??"—")+" · "+(valid(chosen)?"Selected":"Incomplete profile"):"No character selected.");
    const box=$("lf-single-character-result");box.replaceChildren();show("lf-single-character-result",!!chosen);
-   if(chosen){box.append(E("span","mini-avatar",initial(chosen)),E("p","shell-note","Profile in this tab only."));}
+   if(chosen){box.append(E("span","mini-avatar",initial(chosen)),E("p","shell-note","Selected profile."));}
    show("lf-single-dating-profile",!!chosen&&valid(chosen));
    $("lf-story-continue").disabled=state.store?.getSnapshot().game.mode!=="story";
    renderStoryImports();
@@ -578,7 +578,7 @@ function mount(host,providers){
    const include=val("lf-story-import")==="include";show("lf-story-import-panel",include);
    if(!include)return;
    for(const p of characters.filter(valid)){const item=E("label","studio-option"),c=E("input");c.type="checkbox";c.value=p.id;c.checked=prev.has(p.id);item.append(c,document.createTextNode(p.name+", "+p.age));list.append(item);}
-   if(!list.children.length)list.append(E("p","shell-note","No complete character profiles in this tab."));
+   if(!list.children.length)list.append(E("p","shell-note","No complete character profiles."));
  }
  function startStory(){
    ensureUnlocked();
@@ -727,6 +727,7 @@ function mount(host,providers){
    note("lf-tester-toggle",testMode?"Exit test mode":"Start test mode");
    note("lf-plugin-status",testMode?(testEngine?"Natural-language QA interpreter · Personality and affinity bypassed · Live game unchanged":"Text provider unavailable · Manual preview only"):"Text: "+(chat?"ready":"unavailable")+" · Images: "+(providers?.image?"ready":"unavailable"));
    for(const k of ["lf-mode","lf-situation","lf-light-test","lf-example","lf-reset"])$(k).disabled=!testMode||chatAction;
+   $("lf-camera-test").disabled=!testMode||chatAction||!providers?.image;
  }
  function toggleTest(){
    ensureUnlocked();close("lf-dev-dialog");close("lf-settings-dialog");
@@ -854,6 +855,7 @@ function mount(host,providers){
  on("lf-logic-off",()=>activateLogic("off"));on("lf-logic-deferred",()=>activateLogic("deferred"));on("lf-logic-live",()=>activateLogic("live"));on("lf-logic-inspect",inspectLogic);
  on("lf-test-toggle",toggleTest);on("lf-tester-toggle",toggleTest);
  on("lf-device",()=>{deviceOverride=val("lf-device");layout();updateChatControls();},"change");
+ on("lf-camera-test",()=>{if(!testMode)return;ensureUnlocked();if(state.store.getSnapshot().scene.channel==="chat")testScene("video");else requestSceneImage(true);close("lf-settings-dialog");});
  on("lf-mode",()=>testScene(val("lf-mode")),"change");on("lf-situation",()=>testScene(val("lf-mode")),"change");
  on("lf-example",()=>{testSample();close("lf-settings-dialog");});on("lf-reset",()=>{if(testMode){ensureUnlocked();testMessages=[];renderConversation();close("lf-settings-dialog");}});
  on("lf-light-test",()=>{testLight(app.dataset.light==="day"?"night":"day");close("lf-settings-dialog");});

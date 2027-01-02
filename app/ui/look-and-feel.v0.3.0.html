@@ -43,7 +43,7 @@
           <div class="profile-copy"><h2 id="lf-home-name">Alex</h2><p id="lf-home-bio"></p></div>
         </div>
         <div class="home-welcome">
-          <div class="home-intro"><h1>Welcome!</h1><p>Profiles and conversations are kept in this tab only. Images are not connected yet.</p></div>
+          <div class="home-intro"><h1>Welcome!</h1><p>Profiles and games are saved locally in this browser.</p></div>
           <div class="home-actions"><button class="shell-btn accent" id="lf-home-continue" type="button">Continue as Alex</button><button class="shell-btn secondary" id="lf-home-load" type="button">Load player</button><button class="shell-btn secondary" id="lf-home-new" type="button">Create new player</button><button class="shell-btn secondary" id="lf-saves-home" hidden type="button">Saved games</button></div>
         </div>
       </div>
@@ -115,7 +115,7 @@
         <div class="shell-row"><div class="shell-field"><label for="lf-character-gender">Gender</label><select id="lf-character-gender"><option value="">Select gender…</option><option value="female">Female</option><option value="male">Male</option></select></div><div class="shell-field"><div class="basic-spoiler-title"><label for="lf-character-age">Age</label><label class="studio-reveal"><input id="lf-basic-age-reveal" type="checkbox" aria-label="Reveal Age">Reveal</label></div><input id="lf-character-age" type="number" min="18" max="120" step="1" placeholder="18–120"><div class="spoiler-text" id="lf-basic-age-cover" hidden>spoiler!</div></div></div>
         <div class="shell-field"><div class="basic-spoiler-title"><label for="lf-character-relationship">Relationship with the protagonist</label><label class="studio-reveal"><input id="lf-basic-relationship-reveal" type="checkbox" aria-label="Reveal Relationship with the protagonist">Reveal</label></div><select id="lf-character-relationship" aria-label="Relationship"></select><div class="spoiler-text" id="lf-basic-relationship-cover" hidden>spoiler!</div></div>
         <div class="shell-field"><div class="basic-spoiler-title"><label for="lf-character-known">How long they have known the protagonist</label><label class="studio-reveal"><input id="lf-basic-known-reveal" type="checkbox" aria-label="Reveal How long they have known the protagonist">Reveal</label></div><select id="lf-character-known" aria-label="How long they have known each other"></select><div class="spoiler-text" id="lf-basic-known-cover" hidden>spoiler!</div></div>
-        <p class="shell-note" id="lf-character-feedback" role="status">Changes are kept in this tab only.</p>
+        <p class="shell-note" id="lf-character-feedback" role="status">Draft changes are applied when you accept the profile.</p>
       </section>
       <div id="lf-studio" hidden>
         <section class="shell-panel" id="lf-studio-appearance">
@@ -148,7 +148,7 @@
         <div class="shell-row"><div class="shell-field"><label for="lf-player-age">Age</label><input id="lf-player-age" type="number" min="18" max="120" step="1" placeholder="18–120"></div><div class="shell-field"><label for="lf-player-gender">Gender</label><select id="lf-player-gender"><option value="">Select gender…</option><option value="female">Female</option><option value="male">Male</option></select></div></div>
         <div class="shell-field"><label for="lf-player-bio">Bio</label><textarea id="lf-player-bio" maxlength="280"></textarea></div>
         <button class="shell-btn" id="lf-player-load" type="button">Load existing player</button>
-        <p class="shell-note" id="lf-player-feedback" role="status">Changes are kept in this tab only.</p>
+        <p class="shell-note" id="lf-player-feedback" role="status">Draft changes are applied when you accept the profile.</p>
       </section>
       <div id="lf-player-studio-mount"></div>
     </section>
@@ -185,9 +185,9 @@
     <p class="tool-note" id="lf-plugin-status"></p>
     <div class="field"><label for="lf-situation">Test scene description</label><textarea id="lf-situation" maxlength="600" placeholder="Describe a scene for the local test"></textarea></div>
     <div class="dialog-actions">
-      <button id="lf-avatar-generate" type="button" disabled title="Image Engine pending">Generate avatar</button>
-      <button id="lf-photo-test" type="button" disabled title="Image Engine pending">Generate example photo</button>
-      <button id="lf-camera-test" type="button" disabled title="Image Engine pending">Generate webcam frame</button>
+      <button id="lf-avatar-generate" type="button" disabled title="Three-photo profile selection is planned for the next update">Generate avatar</button>
+      <button id="lf-photo-test" type="button" disabled title="Use a webcam or POV scene to test the live image provider">Generate example photo</button>
+      <button id="lf-camera-test" type="button" disabled title="Available when Test mode is active">Generate webcam frame</button>
       <button id="lf-light-test" type="button">Jump to daytime / nighttime</button>
       <button id="lf-example" type="button">Load sample messages</button>
       <button id="lf-reset" type="button">Clear test conversation</button>
