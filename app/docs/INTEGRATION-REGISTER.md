@@ -1,6 +1,6 @@
 # Virtual Girlfriend APP — Registro de integración y regresiones
 **Fecha:** 02/01/2027 (Europe/Madrid). **Repositorio exclusivo:** TLR-gif/virtual-girlfriend-poc.
-**Estado de auditoría:** candidato v0.3.0 consolidado y probado localmente; publicación de main pendiente de verificar. Perchance no editado.
+**Estado de auditoría:** v0.3.0 consolidado y publicado en main de GitHub. Perchance no editado; comprobación GitHub Pages y Perchance real pendiente.
 **Base auditada:** main `bddb5d0c0b9349218b6d90ed449c29463222bcbe`. Revalidar HEAD antes de publicar: otros chats trabajan en paralelo.
 **Documento relacionado:** checklist maestro de cierre 02/01/2027 (B001–B007, C001–C004, T01–T25). No se sustituyen sus IDs.
 **Instrucción de trabajo:** todo lo desarrollado se considera validado funcionalmente por el usuario, no equivale a integrado o probado en conjunto. Si aparece una decisión incompatible, duplicidad o regresión, parar, registrar evidencia y consultar al usuario antes de resolverla. No tocar Fuel Tracker ni los testers aprobados; no editar Perchance directamente.
@@ -99,3 +99,10 @@ Evidencia histórica (no equivale a prueba consolidada): POC validada PC/móvil;
 - **Limitaciones de verificación:** Chromium local no se pudo iniciar: el ejecutable está ausente. Por tanto R01/R04/R05/R10/R13 requieren todavía prueba real de GitHub Pages + Perchance en PC/móvil. R02/R03/R06/R07/R08/R09/R11/R12/R15 cubiertas parcialmente o totalmente por automatización descrita, no por inspección visual real. R14: se limita toda escritura al repositorio VG; no se tocará Fuel Tracker ni se editarán generadores Perchance.
 - Pendientes no bloqueantes: tres fotos/selector manual, ampliar variedad de initial situations, encuentros aleatorios, despedidas, autonomía offline y multi-character. Test mode se ejecuta con estado aislado y no modifica la partida normal.
 - Archivos de instalación: `perchance/production-v0.3.0` con tres parejas LISTS/HTML e instrucciones; no confundir con el POC ni v0.2.4.
+
+## 8. Publicación
+- Commit de código consolidado verificado directamente en `main`: `9f3b32e08f07fa20aa5c7c525c02200ad6f350a6`.
+- Rama de recuperación/inspección: `feature/production-consolidated-v0.3.0`, apunta al mismo commit de código.
+- Árbol de código `3b9d08b4246670f870c755b3ff7df0228e9fa0af`: 127 blobs frente a 88 de base; 58 cambios exactamente coincidentes con los SHA locales, cero eliminaciones y cero cambios no previstos. Actualización fast-forward con precondición de SHA verificada.
+- Fuel Tracker intacto; no se ha editado ningún generador Perchance. El proveedor de texto e imagen conserva su contrato validado.
+- GitHub Pages aún no confirmado: la consulta al acceso web no devolvió los archivos; no equivale a un fallo de aplicación. Antes de pegar el cargador comprobar que la URL https://tlr-gif.github.io/virtual-girlfriend-poc/app/ui/look-and-feel.v0.3.0.html está publicada y no devuelve 404. La comprobación de PC y móvil real es el paso de validación siguiente.
