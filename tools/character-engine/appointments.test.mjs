@@ -64,7 +64,7 @@ const wardrobeData=JSON.parse(readFileSync(new URL('../appearance-engine/wardrob
 const controller=createSceneIntegration({scheduleRules:rules,catalog,wardrobeData});
 const integrated=Core.createGame({player:{id:'player',name:'Player',gender:'male',age:30},startAt:'2027-01-03T00:00',mode:'story',sceneController:controller});
 integrated.addCharacter({id:'npc',name:'NPC',gender:'female',age:30,preferences:{interests:[]}});
-integrated.startScene({characterId:'npc',situation:'Chat'});integrated.sceneEvent({type:'world_ready'});
+integrated.sceneEvent({type:'world_ready'});
 const city=integrated.getSnapshot().sceneRuntime.world.cities[0],venue=city.places.find(x=>x.type==='cafe');
 assert(venue);
 const mapped={start:now+60,end:now+120,location:{cityId:city.id,placeId:venue.id,label:venue.name},travel:{player:{before:0,after:0},npc:{before:0,after:0}}};
@@ -74,7 +74,9 @@ function dispatch(type,fields={}){
  integrated.commitCalendar(result.calendar,snap.revision,event.id);
 }
 dispatch('propose',{actorId:'player',participants:['player','npc'],terms:mapped});dispatch('accept',{actorId:'npc'});
-integrated.advanceClock(60);assert.equal(integrated.getSnapshot().calendar.appointments.mapped.status,'travelling');assert(Object.values(integrated.getSnapshot().calendar.events).some(e=>e.effects?.some(x=>x.type==='appointment_reminder')));dispatch('arrive',{actorId:'player'});dispatch('arrive',{actorId:'npc'});dispatch('start',{actorId:'player'});
+integrated.advanceClock(60);assert.equal(integrated.getSnapshot().calendar.appointments.mapped.status,'travelling');assert(Object.values(integrated.getSnapshot().calendar.events).some(e=>e.effects?.some(x=>x.type==='appointment_reminder')));assert.throws(()=>dispatch('arrive',{actorId:'player'}),/actual mapped position/);
+integrated.setInitialPosition('player',mapped.location);integrated.setInitialPosition('npc',mapped.location);
+dispatch('arrive',{actorId:'player'});dispatch('arrive',{actorId:'npc'});dispatch('start',{actorId:'player'});
 assert.equal(integrated.getSnapshot().scene.channel,'in_person');assert.equal(integrated.getSnapshot().scene.context.location.placeId,venue.id);
 assert(integrated.getSnapshot().calendar.appointments.mapped.encounterId);
 integrated.advanceClock(15);dispatch('finish',{actorId:'player'});assert.equal(integrated.getSnapshot().scene,null);assert(integrated.getSnapshot().memories.npc.appointmentEvents.some(x=>x.type==='appointment_finished'));
