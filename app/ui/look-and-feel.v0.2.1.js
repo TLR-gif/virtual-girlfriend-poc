@@ -417,23 +417,32 @@ function mount(host,providers){
      if(values.length){const tags=E("div","story-tags");for(const v of values)tags.append(E("span","story-tag",v.label));content.append(E("h3","",title),tags);}
    }card.append(photo,content);return card;
  }
+ function contactRemoved(p){return !!p&&Object.hasOwn(state.store?.getSnapshot()?.removedContacts??{},p.id);}
+ function pruneRemovedContacts(){
+   const removed=state.store?.getSnapshot()?.removedContacts??{};
+   const kept=p=>!Object.hasOwn(removed,p.id);
+   storyContacts=storyContacts.filter(kept);storyQueue=storyQueue.filter(kept);
+   if(storyCurrent&&!kept(storyCurrent))storyCurrent=storyQueue.shift()||null;
+ }
  function renderDiscovery(){
+   pruneRemovedContacts();
    const box=$("lf-story-card");box.replaceChildren();
    if(storyCurrent)box.append(storyCard(storyCurrent));else box.append(E("div","story-card-empty","No more preview profiles. Open your contacts or start a new story."));
    show("lf-story-vote-row",!!storyCurrent);note("lf-story-discover-note","Provisional discovery pool · Production ranking and memory pending.");renderContacts();
  }
  function openContact(p){
-   ensureUnlocked();validateChatProfile(p);chatError="";
+   ensureUnlocked();if(testMode||contactRemoved(p)||!storyContacts.some(contact=>contact.id===p.id))return;validateChatProfile(p);chatError="";
    const snap=state.store.getSnapshot();
    if(snap.scene?.participants[1]!==p.id||snap.scene?.status==="suspended")state.openScene(p,{type:"chat",description:p.relationship_id==="strangers"?"Two adults matched through the dating app and are chatting remotely.":"Two adults who already know each other reconnect through the dating app.",location:"Remote"});
    if(chat)chat.ensureConversation(state.store);close("lf-story-agenda-dialog");pageTo("conversation");
  }
  function vote(like){
    ensureUnlocked();
-   if(!storyCurrent)return;const p=storyCurrent;storyCurrent=storyQueue.shift()||null;
+   pruneRemovedContacts();if(!storyCurrent)return;const p=storyCurrent;storyCurrent=storyQueue.shift()||null;
    if(like){if(!storyContacts.some(x=>x.id===p.id))storyContacts.push(p);addProfile(p);} $("lf-story-card").scrollTop=0;renderDiscovery();
  }
  function renderContacts(){
+   pruneRemovedContacts();
    const snap=state.store?.getSnapshot();
    const last=p=>snap?.conversations[p.id]?.transcript?.filter(t=>t.channel!=="in_person").at(-1)?.gameMinute;
    const ordered=[...storyContacts].sort((a,b)=>(last(b)??-1)-(last(a)??-1));
@@ -473,11 +482,22 @@ function mount(host,providers){
    const card=storyCard(p);
    $("lf-story-profile-dialog").classList.toggle("avatar-profile-dialog",fromAvatar);
    if(fromAvatar)card.querySelector(".story-profile-content").append(affinityPanel(p));
-   // Preserve the established contact-removal affordance. Its action is still
-   // disabled until the production contact lifecycle is connected.
-   const isStoryContact=fromAvatar&&storyContacts.some(contact=>contact.id===p.id);
+   const isStoryContact=fromAvatar&&!testMode&&!contactRemoved(p)&&storyContacts.some(contact=>contact.id===p.id);
    const inPerson=state.store?.getSnapshot()?.scene?.channel==="in_person";
+   $("lf-story-remove").disabled=locked()||typeof state.store?.removeContact!=="function";
+   $("lf-story-remove").title=locked()?"Wait for the current response.":"";
    $("lf-story-profile-body").replaceChildren(card);show("lf-story-remove",isStoryContact&&!inPerson);dialog("lf-story-profile-dialog");
+ }
+ function removeCurrentContact(){
+   ensureUnlocked();
+   const p=selectedCharacter();
+   if(testMode||!p||contactRemoved(p)||!storyContacts.some(contact=>contact.id===p.id)||state.store.getSnapshot().scene?.channel==="in_person")return;
+   if(!g.confirm("Remove "+p.name+" from your contacts? Pending appointments will be cancelled. Their history and memories will be kept."))return;
+   try{state.store.removeContact(p.id);}catch(error){g.alert(error.message||"Unable to remove contact.");return;}
+   pruneRemovedContacts();chatError="";set("lf-input","");
+   close("lf-story-profile-dialog");close("lf-story-agenda-dialog");pageTo("story");
+   // Save & Load supplies autosave; Game State also notifies its subscribers.
+   if(typeof autosave==="function")autosave();
  }
  function testScene(channel){
    if(!testMode)return;
@@ -565,7 +585,7 @@ function mount(host,providers){
  on("lf-dev-expand",()=>{const open=$("lf-dev-output").hidden;diagnosticRender();show("lf-dev-output",open);$("lf-dev-expand").setAttribute("aria-expanded",String(open));note("lf-dev-indicator",open?"−":"+");});
  on("lf-export-txt",exportTxt);on("lf-export-state",exportState);
  on("lf-export-chat",exportState);
- for(const k of ["lf-export-picture","lf-nav-settings","lf-generate-profile-pictures","lf-random-avatar","lf-story-load","lf-story-retry","lf-story-remove","lf-story-finish-encounter","lf-story-appointment","lf-prepare-correction","lf-apply-correction"])pending(k,"Not connected in this integration stage.");
+ for(const k of ["lf-export-picture","lf-nav-settings","lf-generate-profile-pictures","lf-random-avatar","lf-story-load","lf-story-retry","lf-story-finish-encounter","lf-story-appointment","lf-prepare-correction","lf-apply-correction"])pending(k,"Not connected in this integration stage.");
  if(liveState.integrated){$("lf-story-finish-encounter").disabled=false;$("lf-story-finish-encounter").title="";on("lf-story-finish-encounter",()=>{ensureUnlocked();state.finish();pageTo(state.store.getSnapshot().game.mode==="story"?"story":"game");});}
  on("lf-home-continue",()=>pageTo("game"));on("lf-nav-home",()=>pageTo("home"));on("lf-nav-game",()=>pageTo("game"));on("lf-nav-resume",()=>pageTo("conversation"));
  on("lf-home-new",()=>openEditor("player",null));on("lf-nav-player",()=>openEditor("player",player));on("lf-home-load",()=>openLoad("player","home"));on("lf-player-load",()=>openLoad("player","player"));
@@ -599,7 +619,8 @@ function mount(host,providers){
  on("lf-story-select-all",()=>{$("lf-story-import-list").querySelectorAll("input").forEach(x=>x.checked=true);});
  on("lf-story-unselect-all",()=>{$("lf-story-import-list").querySelectorAll("input").forEach(x=>x.checked=false);});
  on("lf-story-like",()=>vote(true));on("lf-story-dislike",()=>vote(false));on("lf-story-discover",()=>pageTo("story"));on("lf-story-agenda-button",()=>{renderContacts();dialog("lf-story-agenda-dialog");});on("lf-story-agenda-close",()=>close("lf-story-agenda-dialog"));on("lf-story-agenda-discover",()=>{close("lf-story-agenda-dialog");pageTo("story");});
- on("lf-header-avatar",()=>profileDialog(selectedCharacter(),true));$("lf-header-avatar").addEventListener("keydown",safe(e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();profileDialog(selectedCharacter(),true);}}));on("lf-story-profile-close",()=>close("lf-story-profile-dialog"));on("lf-story-load-close",()=>close("lf-story-load-dialog"));
+ on("lf-story-remove",removeCurrentContact);$("lf-story-remove").prepend(icon("trash"));
+  on("lf-header-avatar",()=>profileDialog(selectedCharacter(),true));$("lf-header-avatar").addEventListener("keydown",safe(e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();profileDialog(selectedCharacter(),true);}}));on("lf-story-profile-close",()=>close("lf-story-profile-dialog"));on("lf-story-load-close",()=>close("lf-story-load-dialog"));
  $("lf-composer").addEventListener("submit",safe(e=>{e.preventDefault();return performChat("send");}));
  on("lf-input",()=>{updateChatControls();resizeComposer();},"input");
  $("lf-input").addEventListener("keydown",safe(e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.isComposing&&e.keyCode!==229&&device()==="desktop"){e.preventDefault();return performChat("send");}}));
