@@ -1,3 +1,4 @@
+import {appointmentEvent} from '../../tools/character-engine/appointments.mjs';
 import {createSceneState,applyEvent} from '../../tools/scene-transition/engine.mjs';
 import {toTime} from '../../tools/scene-transition/routine.mjs';
 import {generateSchedule} from '../../tools/character-engine/schedule.mjs';
@@ -83,7 +84,7 @@ export function createSceneIntegration({scheduleRules,catalog,wardrobeData}){
    const mapped=resolver(s,d,id,event.context.location);
    if(!mapped?.roomId)throw Error('Room transition requires a mapped room');
   }
-  const result=applyEvent(d.engine,event,{characters:d.profiles,runtimes:d.runtimes,scheduleRules,mapsReady:!!d.world,resolveLocation:loc=>resolver(s,d,id,loc)});
+  const result=applyEvent(d.engine,event,{characters:d.profiles,runtimes:d.runtimes,scheduleRules,calendar:s.calendar,mapsReady:!!d.world,resolveLocation:loc=>resolver(s,d,id,loc)});
   d.engine=result.state;d.runtimes=result.runtimes;
   const r=result.result,scene=d.engine.scenes.find(x=>x.id===d.engine.activeSceneId);
   if(!scene){
@@ -108,7 +109,13 @@ export function createSceneIntegration({scheduleRules,catalog,wardrobeData}){
   }
   s.sceneRuntime=clean(d);s.scene=clean(s.scene);s.wardrobe=clean(s.wardrobe);s.visualState=clean(s.visualState);return clean(r);
  }
- return Object.freeze({reduce});
+ function tickCalendar(s){
+  if(s.calendar?.version!==1||!Object.values(s.calendar.appointments).some(a=>['proposed','confirmed','travelling'].includes(a.status)))return null;
+  const minute=Math.floor(now(s)/60),eventId='clock-tick:'+s.revision+':'+String(minute).replace('-','m');
+  const result=appointmentEvent(s.calendar,{id:eventId,type:'tick'},{now:minute});
+  s.calendar=result.calendar;return {eventId,effects:result.effects};
+ }
+ return Object.freeze({reduce,tickCalendar});
 }
 export async function loadSceneIntegration(fetcher=globalThis.fetch){
  const read=async path=>{const r=await fetcher(new URL(path,import.meta.url));if(!r.ok)throw Error('Scene catalog unavailable: '+path);return r.json();};

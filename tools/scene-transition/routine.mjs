@@ -61,12 +61,12 @@ function fillGap(character,state,characterId,start,end,anchor){
 }
 // Return complete slot intervals covering [from,to], without simulating every second.
 // Dates are game-local and existing date-specific schedule decisions are cached.
-export function timeline(character,state,rules,characterId,from,to,{resolveLocation}={}){
+export function timeline(character,state,rules,characterId,from,to,{resolveLocation,calendar}={}){
  if(!character.schedule||!state||!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from>to)throw Error('Invalid simulation range');
  const result=[];
  for(let day=Math.floor(from/DAY_SECONDS);day<=Math.floor(to/DAY_SECONDS);day++){
   const start=day*DAY_SECONDS,end=start+DAY_SECONDS;
-  const events=actualDay(character.schedule,state,rules,dateAt(day)).map(e=>({...e,start:e.start*60,end:e.end*60,activityId:e.kind}));
+  const events=actualDay(character.schedule,state,rules,dateAt(day),{calendar,actorId:characterId}).map(e=>({...e,start:e.start*60,end:e.end*60,activityId:e.kind}));
   let cursor=start,anchor=null;
   for(const [index,e] of events.entries()){
    if(e.start>cursor){

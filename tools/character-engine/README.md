@@ -67,3 +67,45 @@ Unknown occupation profiles receive a **provisional** generic flexible-work base
 and a catalog gap; unknown interest IDs do not invent booked hobby times and record a gap.
 The generated baseline has `catalog_gaps`, which a host can forward to the gap logger.
 These provisional hours are game defaults, not actual occupational statistics.
+
+## Future appointments (Schedule extension v0.2)
+
+`appointments.mjs` extends the existing agenda; `state.mjs` projects confirmed
+commitments into `actualDay(...,{calendar,actorId})` and `currentActivity`.
+The original 21-day baseline is immutable. A single shared calendar stores
+proposals, confirmed terms, amendments, cancellations, arrival checks, explicit
+starts/finishes, extensions, missed appointments and idempotent event history.
+Use `gameMinute(YYYY-MM-DDTHH:mm)` to convert the Game State clock to the
+schedule epoch (2027-01-04, floating game minutes); no real wall clock.
+
+Host contract:
+1. On a structured proposal interpreted from chat, supply participants, date,
+   duration, stable city/place IDs and movement-engine travel estimates for
+   each participant. The proposer accepts by proposing; the other participant
+   accepts or rejects. `evaluateAppointmentResponse` reuses the established
+   meter/trait/resistance formula for NPC decisions; never reroll the same
+   proposal revision. The host must enforce the result before sending accept.
+2. `appointmentEvent(calendar,event,env)` returns a new canonical calendar
+   plus effects. Supply known actors, rules, their runtime schedules, the game
+   minute, route feasibility and physical feasibility of changing protected
+   activities. Existing confirmed appointments cannot be silently overwritten;
+   explicitly cancel or modify them first. Unverified routes cannot confirm.
+3. Save the returned calendar via `GameState.commitCalendar(next, revision, event.id)`
+   after validating it; use its serialized snapshot on restore. Event IDs are
+   stable and history persists effects for replay. Read only a participant's
+   records through `visibleAppointments`; private NPC routine is tester-only.
+4. The configured Scene Integration dispatches tick on game clock advancement; the host displays reminders and handles movement when travel is due.
+   Send arrival only after real movement; start only after both are present and
+   the scene engine can start. Game State dispatches appointment start/finish atomically to the configured Scene Transition controller; Game State records important appointment effects in the character memory bucket; display and relationship-score consequences remain host responsibilities. Do
+   not independently create an encounter based on scheduled time. An active
+   meeting does not automatically end; explicitly extend when necessary and
+   finish. Defaults: reminder 15 minutes before earliest departure, grace 30
+   minutes. Both are configurable game parameters, not user-approved constants.
+5. The Character Lab Schedule tab supports simulated routes and arrivals,
+   proposal by either side, NPC decision, amendment, cancel, tick, start,
+   extension, finish and JSON export/import. No new tester page.
+
+`node tools/character-engine/appointments.test.mjs` exercises the lifecycle
+and save/load. The production conversation interpreter, actual routing,
+player-facing reminders and relationship-score consequences require their host
+integration; the tester does not exercise live Perchance or actual maps.

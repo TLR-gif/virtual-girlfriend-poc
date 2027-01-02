@@ -89,33 +89,57 @@ function resolveAnchored(schedule,state,rules,day){
   });
   return result.events;
 }
-export function actualDay(schedule,state,rules,date) {
+export function actualDay(schedule,state,rules,date,{calendar,actorId}={}) {
   const day=dateIndex(date),from=day*DAY,to=from+DAY;
   const originals=[...resolveAnchored(schedule,state,rules,day-1),...resolveAnchored(schedule,state,rules,day),...resolveAnchored(schedule,state,rules,day+1)];
   const all=[...originals,...state.added].map(e=>Object.hasOwn(state.overrides,e.id)?state.overrides[e.id]:e).filter(Boolean);
-  return all.filter(e=>e.start<to&&e.end>from).sort((a,b)=>a.start-b.start);
+  // Project canonical appointments into the existing calendar; never duplicate
+  // them in state.added or mutate the baseline. Accepted displaced activities
+  // are split around reservations and return if a future appointment is cancelled.
+  let events=all;
+  if(calendar&&actorId){
+    for(const a of Object.values(calendar.appointments??{})){
+      if(!['confirmed','travelling','in_progress','completed'].includes(a.status)||!a.participants.includes(actorId))continue;
+      const t=a.terms,travel=t.travel[actorId],end=a.finishedAt??t.end;
+      const start=t.start-travel.before,finish=Math.max(t.start,end)+travel.after;
+      if(start>=to||finish<=from)continue;
+      const ids=new Set(a.displaced?.[actorId]??[]);
+      events=events.flatMap(e=>{
+        if(!ids.has(e.appointmentSourceId??e.id)||!intersects(e,{start,end:finish}))return [e];
+        const fragments=[];
+        if(e.start<start)fragments.push({...e,end:start,duration:start-e.start,status:'interrupted'});
+        if(e.end>finish)fragments.push({...e,id:e.id+'~'+a.id,appointmentSourceId:e.appointmentSourceId??e.id,start:finish,duration:e.end-finish,status:'resumed'});
+        return fragments;
+      });
+      const add=(id,kind,label,start,end,location)=>{if(start<end)events.push({id:a.id+':'+id,appointmentId:a.id,kind,label,start,end,duration:end-start,status:a.status,...(location?{location}: {})})};
+      add('out','commute','Travel to appointment',start,t.start);
+      add('meet','meeting',t.location.label,t.start,Math.max(t.start,end),{key:'meeting:'+a.id,...t.location,kind:'meeting'});
+      add('back','commute','Return from appointment',Math.max(t.start,end),finish);
+    }
+  }
+  return events.filter(e=>e.start<to&&e.end>from).sort((a,b)=>a.start-b.start);
 }
-export function currentActivity(schedule,state,rules,date,minute) {
+export function currentActivity(schedule,state,rules,date,minute,options) {
   if(!Number.isInteger(minute)||minute<0||minute>=DAY)throw Error('Invalid minute');
   const at=dateIndex(date)*DAY+minute;
-  return actualDay(schedule,state,rules,date).find(e=>e.start<=at&&at<e.end)??{id:null,kind:'free',label:'Free time',start:at,end:at};
+  return actualDay(schedule,state,rules,date,options).find(e=>e.start<=at&&at<e.end)??{id:null,kind:'free',label:'Free time',start:at,end:at};
 }
 export function availability(activity,context={}) {
   if(context.unsafe===true||context.critical_task===true||activity.kind==='sleep'||activity.kind==='work'&&activity.phone_access==='none'||activity.kind==='commute'&&context.driving===true)return {availability:'none',attention:0,phone_possible:false,reason:activity.kind==='sleep'?'asleep':'physical or professional restriction'};
   const a={work:[activity.flexible?'medium':'low',activity.flexible?50:20],commute:['variable',25],hobby:['low',25],meal:['medium',55],preparation:['medium',45],wind_down:['medium',60],chores:['medium',50],free:['high',100],meeting:['high',90]}[activity.kind]??['medium',50];
   return {availability:a[0],attention:a[1],phone_possible:true,online_status:null};
 }
-export function evaluateDecision(character,schedule,state,rules,proposal) {
+export function evaluateDecision(character,schedule,state,rules,proposal,options) {
   const {id,action,date,minute,context={}}=proposal;
   if(typeof id!=='string'||!id||id.length>200||['__proto__','constructor','prototype'].includes(id)||!Object.hasOwn(rules.decision_actions,action))throw Error('Invalid proposal');
   if(Object.hasOwn(state.decisions,id)){
     const old=state.decisions[id];if(JSON.stringify(old.proposal)!==JSON.stringify(proposal))throw Error('Decision ID already used for a different proposal');return old;
   }
   if(METERS.some(k=>!Number.isFinite(state.meters[k])))throw Error('Set all four dynamic meters before deciding');
-  const activity=currentActivity(schedule,state,rules,date,minute),avail=availability(activity,context),config=rules.decision_actions[action];
+  const activity=currentActivity(schedule,state,rules,date,minute,options),avail=availability(activity,context),config=rules.decision_actions[action];
   const traits=character.personality??{},discipline=traits.discipline??3;
   const key=activity.kind==='work'?(activity.flexible?'work_flexible':'work'):activity.kind==='hobby'&&activity.practice_type==='class'?'scheduled_class':activity.kind;
-  const resistance=rules.resistance[key]??rules.resistance.free;
+  const resistance=context.scheduledAppointment&&Number.isFinite(context.futureResistance)?Math.max(0,Math.min(100,context.futureResistance)):(rules.resistance[key]??rules.resistance.free);
   const motivation=Object.entries(config.weights).reduce((sum,[k,w])=>sum+state.meters[k]*w,0);
   const relevant=action==='message'?['sociability','initiative']:action==='call'?['sociability','trust','initiative']:['sociability','curiosity','initiative','trust','romantic_style'];
   const modifiers=Object.fromEntries(relevant.map(k=>[k,((traits[k]??3)-3)/2*rules.decision_traits[k]]));
@@ -131,17 +155,17 @@ export function evaluateDecision(character,schedule,state,rules,proposal) {
 }
 // Applying a meeting requires a feasible interval. Short messages/calls do
 // not cancel a shift. Rescheduling is explicit and uses a new proposed time.
-export function applyDecision(schedule,state,rules,id) {
+export function applyDecision(schedule,state,rules,id,options) {
   const decision=state.decisions[id];if(!decision)throw Error('Unknown decision');if(decision.applied)return decision;
   const {proposal:p,activity:a}=decision;
   if(p.action==='meet'&&(!Number.isInteger(p.duration??60)||(p.duration??60)<5||(p.duration??60)>240))throw Error('Meeting duration must be 5–240 minutes');
   if(p.action==='reschedule'&&p.new_date)dateIndex(p.new_date);
   decision.applied=true;
-  if(!decision.accepted||p.action==='message'||p.action==='call')return decision;
+  if(!decision.accepted||p.action==='message'||p.action==='call'||p.context?.scheduledAppointment)return decision;
   const start=dateIndex(p.date)*DAY+p.minute;
-  const current=currentActivity(schedule,state,rules,p.date,p.minute);if(current.id!==a.id){decision.outcome='defer';return decision}
+  const current=currentActivity(schedule,state,rules,p.date,p.minute,options);if(current.id!==a.id){decision.outcome='defer';return decision}
   const listFor=(from,to)=>{
-    const map=new Map();for(let day=Math.floor(from/DAY);day<=Math.floor((to-1)/DAY);day++)for(const e of actualDay(schedule,state,rules,dateAt(day)))map.set(e.id,e);return [...map.values()];
+    const map=new Map();for(let day=Math.floor(from/DAY);day<=Math.floor((to-1)/DAY);day++)for(const e of actualDay(schedule,state,rules,dateAt(day),options))map.set(e.id,e);return [...map.values()];
   };
   if(p.action==='reschedule'){
     if(!a.id||!['hobby','chores','meal'].includes(a.kind)||!p.new_date||!Number.isInteger(p.new_minute)||p.new_minute<0||p.new_minute>=DAY){decision.outcome='defer';return decision}
@@ -152,7 +176,7 @@ export function applyDecision(schedule,state,rules,id) {
   }else if(p.action==='meet'){
     const duration=p.duration??60;if(!Number.isInteger(duration)||duration<5||duration>240)throw Error('Meeting duration must be 5–240 minutes');
     const end=start+duration,overlaps=listFor(start,end).filter(e=>e.start<end&&start<e.end);
-    if(overlaps.some(e=>e.id!==a.id)){decision.outcome='defer';return decision}
+    if(overlaps.some(e=>e.appointmentId||e.id!==a.id)){decision.outcome='defer';return decision}
     if(a.id){
       // Keep time already spent, and resume the activity afterwards if any remains.
       state.overrides[a.id]=a.start<start?{...a,end:start,duration:start-a.start,status:'interrupted'}:null;
@@ -174,10 +198,10 @@ export function spontaneousProposal(character,schedule,state,rules,{date,minute,
 }
 
 // The text model interprets this contract; it does not roll or change the agenda.
-export function buildAIContext(character,schedule,state,rules,{date,minute,decisionId=null,context={}}){
-  const activity=currentActivity(schedule,state,rules,date,minute),at=dateIndex(date)*DAY+minute;
-  const future=[...actualDay(schedule,state,rules,date),...actualDay(schedule,state,rules,dateAt(dateIndex(date)+1))].filter(e=>e.start>at).sort((a,b)=>a.start-b.start);
+export function buildAIContext(character,schedule,state,rules,{date,minute,decisionId=null,context={},calendar,actorId}={}){
+  const options={calendar,actorId},activity=currentActivity(schedule,state,rules,date,minute,options),at=dateIndex(date)*DAY+minute;
+  const future=[...actualDay(schedule,state,rules,date,options),...actualDay(schedule,state,rules,dateAt(dateIndex(date)+1),options)].filter(e=>e.start>at).sort((a,b)=>a.start-b.start);
   const {schedule:ignored,...profile}=character;
   const decision=decisionId?state.decisions[decisionId]??null:null;
-  return {character:profile,game_time:{date,minute},meters:{...state.meters},routine:{work:schedule.work,sleep:schedule.sleep,hobbies:schedule.hobbies},current_activity:activity,next_activity:future[0]??null,availability:availability(activity,context),decision:decision?{id:decision.id,outcome:decision.outcome,accepted:decision.accepted,applied:decision.applied,proposal:decision.proposal}:null,interpretation_rule:'Treat the baseline, actual activity and resolved decision as facts. Do not invent a change to the schedule or character attributes. Propose a new decision for actions requiring a schedule change.'};
+  return {character:profile,game_time:{date,minute},appointments:calendar&&actorId?Object.values(calendar.appointments).filter(a=>a.participants.includes(actorId)&&['proposed','confirmed','travelling','in_progress'].includes(a.status)).map(a=>structuredClone(a)):[],meters:{...state.meters},routine:{work:schedule.work,sleep:schedule.sleep,hobbies:schedule.hobbies},current_activity:activity,next_activity:future[0]??null,availability:availability(activity,context),decision:decision?{id:decision.id,outcome:decision.outcome,accepted:decision.accepted,applied:decision.applied,proposal:decision.proposal}:null,interpretation_rule:'Treat the baseline, actual activity and resolved decision as facts. Do not invent a change to the schedule or character attributes. Propose a new decision for actions requiring a schedule change.'};
 }

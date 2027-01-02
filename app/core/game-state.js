@@ -205,6 +205,38 @@
     const v=copy(value); check(object(v),"INVALID_DATA",label+" must be an object"); return v;
   }
 
+  function rememberAppointments(s,effects,eventId){
+    for(const effect of effects){
+      if(!["appointment_confirmed","appointment_cancelled","appointment_rejected","appointment_started","appointment_finished","appointment_missed"].includes(effect.type))continue;
+      const a=s.calendar.appointments[effect.appointmentId];
+      const characterId=a?.participants.find(x=>x!==s.player.id);
+      if(!characterId||!has(s.characters,characterId))continue;
+      const bucket=s.memories[characterId]??(s.memories[characterId]={});
+      const list=bucket.appointmentEvents??(bucket.appointmentEvents=[]);
+      const eventKey="appointment:"+eventId+":"+effect.type+":"+a.id;
+      if(!list.some(m=>m.id===eventKey))list.push({id:eventKey,category:"appointment",characterId,playerId:s.player.id,gameId:s.game.id,gameMinute:s.clock.elapsedMinutes,type:effect.type,appointmentId:a.id,terms:copy(a.terms)});
+    }
+  }
+  function validateCalendarBlock(s,c){
+    if(Object.keys(c).length===0)return; // support existing vg-game-1 snapshots
+    check(c.version===1&&object(c.appointments)&&object(c.events),"INVALID_CALENDAR","Invalid Schedule Engine calendar");
+    function terms(t,actors){
+      check(object(t)&&Number.isSafeInteger(t.start)&&Number.isSafeInteger(t.end)&&t.end>t.start&&t.end-t.start<=1440&&object(t.location)&&object(t.travel),"INVALID_CALENDAR","Invalid appointment terms");
+      check([t.location.cityId,t.location.placeId].every(x=>typeof x==="string"&&/^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,199}$/.test(x)),"INVALID_CALENDAR","Invalid map identifiers");text(t.location.label,"place label",6000);
+      for(const actor of actors)check(object(t.travel[actor])&&integer(t.travel[actor].before)&&integer(t.travel[actor].after)&&t.travel[actor].before<=1440&&t.travel[actor].after<=1440,"INVALID_CALENDAR","Invalid travel estimate");
+    }
+    for(const [k,a] of Object.entries(c.appointments)){
+      id(k);
+      check(object(a)&&a.id===k&&Array.isArray(a.participants)&&a.participants.length===2&&new Set(a.participants).size===2&&a.participants.includes(s.player.id)&&a.participants.every(x=>actorExists(s,x)),"INVALID_CALENDAR","Unknown appointment participant");
+      check(["proposed","confirmed","travelling","in_progress","completed","cancelled","rejected","missed"].includes(a.status),"INVALID_CALENDAR","Invalid appointment status");
+      terms(a.terms,a.participants);
+      check(Array.isArray(a.accepted)&&a.accepted.every(x=>a.participants.includes(x))&&object(a.arrivals)&&Array.isArray(a.history),"INVALID_CALENDAR","Invalid appointment history");
+      if(a.pending){terms(a.pending.terms,a.participants);check(Array.isArray(a.pending.accepted)&&a.pending.accepted.every(x=>a.participants.includes(x)),"INVALID_CALENDAR","Invalid amendment");}
+    }
+    for(const [k,e] of Object.entries(c.events)){id(k);check(object(e)&&object(e.event)&&e.event.id===k&&Number.isSafeInteger(e.at),"INVALID_CALENDAR","Invalid agenda event");}
+    if(has(c,"lastAt"))check(Number.isSafeInteger(c.lastAt),"INVALID_CALENDAR","Invalid agenda clock");
+  }
+
   function validate(s) {
     json(s);
     check(object(s) && s.schema===SCHEMA,"UNSUPPORTED_SCHEMA","Unsupported Game State format");
@@ -219,9 +251,11 @@
     for(const [k,v] of Object.entries(s.characters)) {
       id(k); check(profile(v).id===k && k!==s.player.id,"INVALID_PROFILE","Character id conflict");
     }
+    validateCalendarBlock(s,s.calendar);
     for(const k of Object.keys(s.wardrobe).concat(Object.keys(s.visualState))) {
       check(actorExists(s,k),"INVALID_STATE","Unknown actor in visual data");
     }
+    validateCalendarBlock(s,s.calendar);
     for(const k of Object.keys(s.wardrobe)) check(object(s.wardrobe[k]),"INVALID_STATE","Invalid wardrobe");
     for(const k of Object.keys(s.visualState)) check(object(s.visualState[k]),"INVALID_STATE","Invalid visual state");
     if(s.scene!==null) {
@@ -323,6 +357,40 @@
       serialize:()=>JSON.stringify(current),
       getClock:()=>({...copy(current.clock),now:clockNow(current.clock),
         weekday:new Date(dateMinute(clockNow(current.clock))).getUTCDay()}),
+      // Schedule Engine is the only producer of the next validated calendar.
+      // Compare-and-swap prevents stale asynchronous responses from replacing
+      // concurrent updates. All changes obey the existing pending-turn lock.
+      commitCalendar(next,expectedRevision,eventId=null){
+        return mutate("calendar:commit",s=>{
+          unlocked(s);
+          check(s.revision===expectedRevision,"STALE_CALENDAR","Game changed; recompute calendar event");
+          const value=copy(next);
+          check(value.version===1,"INVALID_CALENDAR","Expected Schedule Engine calendar");
+          validateCalendarBlock(s,value);
+          // When the host supplies a new event ID, dispatch its persisted scene
+          // effects atomically with the calendar, never replay historical events.
+          if(eventId!==null){
+            id(eventId);
+            check(!has(s.calendar.events??{},eventId)&&has(value.events,eventId),"STALE_CALENDAR","Expected a new agenda event");
+            const effects=value.events[eventId].effects??[];
+            check(Array.isArray(effects),"INVALID_CALENDAR","Invalid agenda effects");
+            s.calendar=value;
+            for(const effect of effects){
+              if(effect.type!=="appointment_started"&&effect.type!=="appointment_finished")continue;
+              check(sceneController?.reduce,"SCENE_CONTROLLER_REQUIRED","Appointment requires Scene Transition");
+              const a=value.appointments[effect.appointmentId];
+              check(a&&a.participants.includes(s.player.id),"INVALID_CALENDAR","Unknown appointment effect");
+              if(effect.type==="appointment_started"){
+                check(a.status==="in_progress"&&s.scene?.channel!=="in_person","INVALID_CALENDAR","Another in-person encounter is active");
+                const loc=a.terms.location;
+                sceneController.reduce(s,{type:"open",characterId:a.participants.find(x=>x!==s.player.id),channel:"in_person",situation:"Appointment at "+loc.label,location:loc.label,context:{activityId:"meeting",label:loc.label,location:{key:"meeting:"+a.id,kind:"meeting",cityId:loc.cityId,placeId:loc.placeId,roomId:loc.roomId??null}}});
+                a.encounterId=s.scene.encounterId;
+              }else if(a.encounterId&&s.scene?.encounterId===a.encounterId)sceneController.reduce(s,{type:"finish"});
+            }
+            rememberAppointments(s,effects,eventId);
+          }else s.calendar=value;
+        });
+      },
       getRelationship(characterId) {
         // The serialized chat session is the one authoritative source of affinity.
         return copy(conversation(current,characterId).engineSession.relationship_state);
@@ -389,7 +457,7 @@
         });
       },
       advanceClock(minutes){
-        return mutate("clock:advance",s=>{unlocked(s);advance(s,minutes);touchScene(s);});
+        return mutate("clock:advance",s=>{unlocked(s);advance(s,minutes);touchScene(s);const tick=sceneController?.tickCalendar?.(s);if(tick)rememberAppointments(s,tick.effects,tick.eventId);});
       },
       registerConversation(characterId,serializedSession){
         return mutate("conversation:register",s=>{
@@ -464,6 +532,7 @@
             gameMinute:s.clock.elapsedMinutes,playerMessage:p.playerMessage,characterResponse:reply,...(sc.encounterId?{encounterId:sc.encounterId}:{})});
           relationshipMemory(s,p.characterId,turn,sc,b,a);
           s.game.pendingTurn=null;
+          const tick=sceneController?.tickCalendar?.(s);if(tick)rememberAppointments(s,tick.effects,tick.eventId);
           if(sceneController)sceneController.reduce(s,{type:"state_change"});else touchScene(s);
           return {turnId:turn.turn_id,elapsedMinutes:delta,clockNow:clockNow(s.clock),sceneId:sc.id,sceneRevision:sc.revision};
         });

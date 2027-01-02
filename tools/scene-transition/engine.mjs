@@ -27,7 +27,7 @@ function runtimeContext(env,id,from,to){
  const profile=env.characters?.[id];
  const runtime=env.runtimes?.[id];
  if(!validId(id)||!profile||!runtime)throw Error('Unknown character or routine');
- const slots=timeline(profile,runtime,env.scheduleRules,id,from,to,{resolveLocation:env.resolveLocation});
+ const slots=timeline(profile,runtime,env.scheduleRules,id,from,to,{resolveLocation:env.resolveLocation,calendar:env.calendar});
  const current=slots.find(e=>e.start<=to&&to<e.end);
  if(!current)throw Error('Missing current routine slot');
  return {slots,current};
