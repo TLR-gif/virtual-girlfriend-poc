@@ -2,11 +2,12 @@
 (function(g){
 "use strict";
 const VERSION="VG-UI-INTEGRATION-0.2.1";
+const scriptUrl=typeof document!=="undefined"?document.currentScript?.src:null;
 function mount(host,providers){
  const $=id=>{const el=host.querySelector("#"+id);if(!el)throw Error("Missing UI element: "+id);return el;};
  const app=$("vg-lf"), E=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;};
  const icon=g.VGUiIcon, {STUDIO_CATALOG,FACIAL_FIELDS,BODY_FIELDS,PHYSICAL_FIELDS,PREF_GROUPS,OUTFITS,POSES}=g.VGUiCatalog;
- const liveState=g.VGUiState.create(g.VGGameState),valid=g.VGUiState.valid;
+ const liveState=g.VGUiState.create(g.VGGameState,providers?.sceneController),valid=g.VGUiState.valid;
  let state=liveState,testMode=false,testMessages=[],testReturn=null,deviceOverride="auto";
  const catalog=g.VGChatEngine.getCatalog();
  const chat=typeof providers?.text==="function"?g.VGChatCoordinator.create({engineApi:g.VGChatEngine,generateText:({instruction})=>providers.text({instruction})}):null;
@@ -78,7 +79,7 @@ function mount(host,providers){
    $("lf-header-avatar").setAttribute("role",active?"button":"img");$("lf-header-avatar").setAttribute("tabindex",active?"0":"-1");$("lf-header-avatar").setAttribute("aria-hidden",String(!active));$("lf-header-avatar").setAttribute("aria-label","Open character profile");
    show("lf-camera",active&&m!=="chat");show("lf-story-chat-rail",active&&story&&d==="desktop");
    show("lf-story-agenda-button",(page==="story"||active&&story)&&d==="mobile");show("lf-story-header-space",active&&story&&d==="desktop");
-   show("lf-story-finish-bar",false);show("lf-story-appointment",false);
+   show("lf-story-finish-bar",!!(state.integrated&&active&&ch==="in_person"));show("lf-story-appointment",false);
    show("lf-webcam-toggle",active&&m!=="inperson"&&!testMode);
    $("lf-camera").setAttribute("aria-label",m==="inperson"?"Your point of view":"Character webcam");
    viewport();renderClock();
@@ -89,6 +90,8 @@ function mount(host,providers){
  }
  function pageTo(next){
    if(next!=="conversation"){ensureUnlocked();if(testMode)throw Error("Exit Test mode first.");}
+   if(state.integrated&&page==="conversation"&&next!=="conversation")state.suspend();
+   if(state.integrated&&next==="conversation")state.resume();
    if(next==="conversation"&&!selectedCharacter())return pageTo("game");
    if(next==="story"&&state.store?.getSnapshot().game.mode!=="story")return pageTo("game");
    page=next;app.dataset.page=next;
@@ -245,7 +248,7 @@ function mount(host,providers){
    }else{
      for(const turn of c?.transcript||[]){
        // The core records the committed game minute; the current engine advances two minutes per turn.
-       if(channel==="in_person"?turn.sceneId!==snap.scene.id:turn.channel==="in_person")continue;
+       if(channel==="in_person"?(snap.scene.encounterId?turn.encounterId!==snap.scene.encounterId:turn.sceneId!==snap.scene.id):turn.channel==="in_person")continue;
        add("player",snap.player,turn.playerMessage,turn.gameMinute-2);
        for(const segment of segments(turn.characterResponse)){
          if(segment.kind==="action"&&(channel==="chat"||turn.channel==="chat"))continue;
@@ -422,7 +425,7 @@ function mount(host,providers){
  function openContact(p){
    ensureUnlocked();validateChatProfile(p);chatError="";
    const snap=state.store.getSnapshot();
-   if(snap.scene?.participants[1]!==p.id)state.openScene(p,{type:"chat",description:p.relationship_id==="strangers"?"Two adults matched through the dating app and are chatting remotely.":"Two adults who already know each other reconnect through the dating app.",location:"Remote"});
+   if(snap.scene?.participants[1]!==p.id||snap.scene?.status==="suspended")state.openScene(p,{type:"chat",description:p.relationship_id==="strangers"?"Two adults matched through the dating app and are chatting remotely.":"Two adults who already know each other reconnect through the dating app.",location:"Remote"});
    if(chat)chat.ensureConversation(state.store);close("lf-story-agenda-dialog");pageTo("conversation");
  }
  function vote(like){
@@ -534,6 +537,7 @@ function mount(host,providers){
  on("lf-export-txt",exportTxt);on("lf-export-state",exportState);
  on("lf-export-chat",exportState);
  for(const k of ["lf-export-picture","lf-nav-settings","lf-generate-profile-pictures","lf-random-avatar","lf-story-load","lf-story-retry","lf-story-remove","lf-story-finish-encounter","lf-story-appointment","lf-prepare-correction","lf-apply-correction"])pending(k,"Not connected in this integration stage.");
+ if(liveState.integrated){$("lf-story-finish-encounter").disabled=false;$("lf-story-finish-encounter").title="";on("lf-story-finish-encounter",()=>{ensureUnlocked();state.finish();pageTo(state.store.getSnapshot().game.mode==="story"?"story":"game");});}
  on("lf-home-continue",()=>pageTo("game"));on("lf-nav-home",()=>pageTo("home"));on("lf-nav-game",()=>pageTo("game"));on("lf-nav-resume",()=>pageTo("conversation"));
  on("lf-home-new",()=>openEditor("player",null));on("lf-nav-player",()=>openEditor("player",player));on("lf-home-load",()=>openLoad("player","home"));on("lf-player-load",()=>openLoad("player","player"));
  on("lf-nav-character",()=>{pageTo("character");if(chosen)openEditor("character",chosen);else{show("lf-character-editor",false);show("lf-studio",false);}});
@@ -577,5 +581,10 @@ function mount(host,providers){
  modeSelect("single");pageTo("home");
  return Object.freeze({version:VERSION,getGameState:()=>liveState.store,getDiagnostic:diagnostic,destroy(){if(unsubscribed)return;unsubscribed=true;g.removeEventListener("resize",resize);g.visualViewport?.removeEventListener("resize",resize);state.reset();host.replaceChildren();}});
 }
-g.VGProductionUI={mount};
+g.VGProductionUI={mount,async mountWithScenes(host,providers={},moduleUrl){
+ const url=moduleUrl??(scriptUrl?new URL("../scene/integration.mjs",scriptUrl).href:null);
+ if(!url)throw Error("Provide the Scene Integration module URL");
+ const {loadSceneIntegration}=await import(url);
+ return mount(host,{...providers,sceneController:await loadSceneIntegration()});
+}};
 })(globalThis);

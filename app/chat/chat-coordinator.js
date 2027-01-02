@@ -84,7 +84,10 @@ function create({engineApi,generateText,rng,timeoutMs,maxAttempts}={}){
    const conversation=ensureConversation(store);
    const session=engine.restoreSession(conversation.engineSession);
    const last=conversation.transcript.at(-1);
-   const interaction_context={...context,idle_minutes:last?store.getClock().elapsedMinutes-last.gameMinute:0};
+   const snapshot=store.getSnapshot();
+   const attention=scene.context?.availability?.attention;
+   const discipline=snapshot.sceneRuntime?.profiles?.[id]?.schedule?.discipline;
+   const interaction_context={...(Number.isFinite(attention)?{availability:attention}:{}),...(Number.isInteger(discipline)?{discipline}:{}),...context,idle_minutes:last?store.getClock().elapsedMinutes-last.gameMinute:0};
    engineApi.validateInteractionContext(interaction_context);
    busy.add(store);
    try{

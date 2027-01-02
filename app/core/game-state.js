@@ -226,8 +226,9 @@
       scene:null,wardrobe:{},visualState:{},conversations:{},memories:{},images:{},calendar:{}});
   }
 
-  function createStore(source) {
+  function createStore(source,sceneController) {
     let current=validate(parse(source));
+    check(!current.sceneRuntime||sceneController?.reduce,"SCENE_CONTROLLER_REQUIRED","Restore integrated saves with the scene controller");
     const listeners=new Set();
     function mutate(type,fn) {
       const draft=copy(current);
@@ -267,17 +268,21 @@
           s.characters[p.id]=p; s.wardrobe[p.id]={};s.visualState[p.id]={};
         });
       },
-      startScene({characterId,channel="chat",situation="",location="",sceneId=uniqueId("scene")}={}){
+      startScene({characterId,channel="chat",situation="",location="",context,sceneId=uniqueId("scene")}={}){
         return mutate("scene:start",s=>{
           unlocked(s);id(characterId);
           check(has(s.characters,characterId),"UNKNOWN_CHARACTER","Character not registered");
           check(CHANNELS.includes(channel),"INVALID_CHANNEL","Invalid conversation channel");
           check(typeof location==="string"&&typeof situation==="string"&&situation.length<=6000,"INVALID_DATA","Invalid scene description");
+          if(sceneController)return sceneController.reduce(s,{type:"open",characterId,channel,situation,location,...(context?{context}:{})});
           const used = s.scene?.id===sceneId || Object.values(s.images).some(i=>i.sceneId===sceneId)
             || Object.values(s.conversations).some(c=>c.transcript.some(t=>t.sceneId===sceneId));
           check(!used,"DUPLICATE_ID","Scene id already used");
           s.scene={id:id(sceneId),revision:1,participants:[s.player.id,characterId],channel,situation:situation.trim(),location:location.trim()};
         });
+      },
+      sceneEvent(event){
+        return mutate("scene:event",s=>{unlocked(s);check(sceneController?.reduce,"SCENE_CONTROLLER_REQUIRED","Scene controller unavailable");return sceneController.reduce(s,asRecord(event,"Scene event"));});
       },
       updateScene(patch,expected){
         return mutate("scene:update",s=>{
@@ -286,6 +291,7 @@
             "INVALID_DATA","Only location, situation and channel may change here");
           if(has(patch,"channel"))check(CHANNELS.includes(patch.channel),"INVALID_CHANNEL","Invalid channel");
           for(const k of ["location","situation"])if(has(patch,k))check(typeof patch[k]==="string"&&(k!=="situation"||patch[k].length<=6000),"INVALID_DATA","Invalid "+k);
+          if(sceneController&&has(patch,"channel"))return sceneController.reduce(s,{type:"open",characterId:sc.participants[1],channel:patch.channel,situation:patch.situation??sc.situation,location:sc.location});
           const normalized=copy(patch);
           for(const k of ["location","situation"])if(has(normalized,k))normalized[k]=normalized[k].trim();
           Object.assign(sc,normalized);touchScene(s);
@@ -322,6 +328,7 @@
         return mutate("turn:begin",s=>{
           unlocked(s);const sc=sceneExists(s);sceneActor(s,characterId);
           check(sc.participants[1]===characterId,"INVALID_TURN","Choose the active character");
+          check(sc.status!=="suspended","NO_SCENE","Resume the scene first");
           const c=conversation(s,characterId);
           check(c.engineSession.pending===null,"TURN_ACTIVE","Restore or discard engine pending turn");
           s.game.pendingTurn={id:id(requestId),characterId,sceneId:sc.id,sceneRevision:sc.revision,
@@ -376,8 +383,9 @@
           advance(s,delta);
           c.engineSession=after;
           c.transcript.push({turnId:turn.turn_id,sceneId:sc.id,channel:sc.channel,
-            gameMinute:s.clock.elapsedMinutes,playerMessage:p.playerMessage,characterResponse:reply});
-          s.game.pendingTurn=null;touchScene(s);
+            gameMinute:s.clock.elapsedMinutes,playerMessage:p.playerMessage,characterResponse:reply,...(sc.encounterId?{encounterId:sc.encounterId}:{})});
+          s.game.pendingTurn=null;
+          if(sceneController)sceneController.reduce(s,{type:"state_change"});else touchScene(s);
           return {turnId:turn.turn_id,elapsedMinutes:delta,clockNow:clockNow(s.clock),sceneId:sc.id,sceneRevision:sc.revision};
         });
       },
@@ -408,7 +416,7 @@
   }
 
   return Object.freeze({VERSION,SCHEMA,CHAT_SCHEMA,StateError,
-    createGame:options=>createStore(createInitial(options)),
-    restoreGame:serialized=>createStore(serialized),
+    createGame:options=>createStore(createInitial(options),options?.sceneController),
+    restoreGame:(serialized,options)=>createStore(serialized,options?.sceneController),
     validateSnapshot:serialized=>copy(validate(parse(serialized)))});
 });
