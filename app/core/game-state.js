@@ -205,6 +205,146 @@
     const v=copy(value); check(object(v),"INVALID_DATA",label+" must be an object"); return v;
   }
 
+  // Memory & Knowledge v0.2. The Game State transaction owns all writes.
+  // Records carry knowledge provenance; conversation text/history remains authoritative.
+  const MEMORY_KINDS=["experience","fact","assumption","secret"];
+  const memoryWords=v=>new Set(String(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[\p{L}\p{N}]{3,}/gu)||[]);
+  function memoryOwner(s,owner) {
+    id(owner,"memory owner");check(has(s.characters,owner),"UNKNOWN_CHARACTER","Unknown memory owner");
+    return s.memories[owner]?.records||[];
+  }
+  function validateMemory(s) {
+    for(const [owner,bucket] of Object.entries(s.memories)){
+      check(object(bucket),"INVALID_MEMORY","Invalid memory bucket");
+      const records=memoryOwner(s,owner);
+      if(bucket.appointmentEvents!==undefined)check(Array.isArray(bucket.appointmentEvents)&&bucket.appointmentEvents.every(m=>object(m)&&m.characterId===owner&&m.playerId===s.player.id&&m.gameId===s.game.id&&integer(m.gameMinute)&&m.gameMinute<=s.clock.elapsedMinutes&&typeof m.id==="string"&&typeof m.type==="string"&&object(m.terms)&&object(m.terms.location)&&typeof m.terms.location.label==="string"),"INVALID_MEMORY","Invalid appointment memory provenance");
+      check(Array.isArray(records),"INVALID_MEMORY","Invalid memory records");
+      const ids=new Set();
+      for(const r of records){
+        check(object(r)&&r.owner===owner&&MEMORY_KINDS.includes(r.kind)&&!ids.has(r.id)
+          &&typeof r.topic==="string"&&r.topic.length<=80&&r.topic.trim()&&typeof r.content==="string"&&r.content.length<=500&&r.content.trim()
+          &&integer(r.gameMinute)&&r.gameMinute<=s.clock.elapsedMinutes&&integer(r.importance,1)&&r.importance<=5
+          &&integer(r.frequency,1)&&Array.isArray(r.observations)&&r.observations.length===r.frequency&&r.observations.every(x=>typeof x==="string"&&x.length<=200)&&new Set(r.observations).size===r.frequency&&integer(r.certainty)&&r.certainty<=100&&typeof r.private==="boolean"
+          &&["current","disputed","superseded"].includes(r.status)&&object(r.source)
+          &&["turn","event"].includes(r.source.type),"INVALID_MEMORY","Invalid memory record");
+        id(r.id);ids.add(r.id);
+        check(r.kind!=="assumption"||r.certainty<100,"INVALID_MEMORY","Assumption cannot be certain");
+        if(r.source.type==="turn"){
+          const t=s.conversations[owner]?.transcript?.find(t=>t.turnId===r.source.turnId);
+          check(t&&t.sceneId===r.source.sceneId&&["player","character"].includes(r.source.speaker)
+            &&typeof r.source.evidence==="string"&&r.source.evidence.length>0&&r.source.evidence.length<=500
+            &&(r.source.speaker==="player"?t.playerMessage:t.characterResponse).includes(r.source.evidence),
+            "INVALID_MEMORY","Memory evidence does not belong to owner");
+        }else id(r.source.eventId,"memory event");
+      }
+    }
+  }
+  function addMemory(s,owner,input,source) {
+    const records=memoryOwner(s,owner);
+    check(object(input)&&MEMORY_KINDS.includes(input.kind),"INVALID_MEMORY","Unknown memory kind");
+    const topic=text(input.topic,"memory topic",80).toLowerCase().replace(/\s+/g," ");
+    const content=text(input.content,"memory content",500);
+    const importance=input.importance??3;
+    check(integer(importance,1)&&importance<=5,"INVALID_MEMORY","Invalid importance");
+    const certainty=input.kind==="assumption"?Math.min(70,input.certainty??50):input.certainty??100;
+    check(integer(certainty)&&certainty<=100,"INVALID_MEMORY","Invalid certainty");
+    const privateRecord=input.kind==="secret"||input.private===true;
+    const observation=source.type==="turn"?"turn:"+source.turnId+":"+source.speaker:"event:"+source.eventId;
+    const correction=input.correction===true&&input.kind==="fact";
+    const existing=records.find(r=>r.kind===input.kind&&r.topic===topic&&r.content===content&&r.private===privateRecord&&r.status!=="superseded");
+    if(existing){
+      if(existing.observations.includes(observation))return existing;
+      existing.observations.push(observation);existing.frequency++;existing.gameMinute=s.clock.elapsedMinutes;existing.importance=Math.max(existing.importance,importance);
+      if(correction){
+        existing.status="current";
+        for(const r of records)if(r!==existing&&r.kind==="fact"&&r.topic===topic)r.status="superseded";
+      }
+      return existing;
+    }
+    const conflicts=records.filter(r=>r.kind===input.kind&&r.topic===topic&&r.status!=="superseded"&&r.content!==content);
+    // Only explicit corrections replace facts; contradictory statements remain visible as disputed.
+    const disputed=input.kind==="fact"&&conflicts.length>0&&!correction;
+    if(input.kind==="fact")for(const r of conflicts)r.status=correction?"superseded":"disputed";
+    const record={id:"memory-"+(records.length+1),owner,kind:input.kind,topic,content,gameMinute:s.clock.elapsedMinutes,
+      source:copy(source),importance,frequency:1,observations:[observation],certainty,private:privateRecord,status:disputed?"disputed":"current"};
+    if(!has(s.memories,owner))s.memories[owner]={};
+    if(!has(s.memories[owner],"records"))s.memories[owner].records=records;
+    records.push(record);return record;
+  }
+  function captureMemory(s,owner,t,events) {
+    if(!Array.isArray(events))return;
+    for(const e of events.slice(0,4)){
+      if(!object(e)||!MEMORY_KINDS.includes(e.kind)||typeof e.topic!=="string"||!e.topic.trim()||e.topic.length>80
+        ||typeof e.evidence!=="string"||!e.evidence.trim()||e.evidence.length>500
+        ||!["player","character"].includes(e.speaker))continue;
+      const utterance=e.speaker==="player"?t.playerMessage:t.characterResponse;
+      if(!utterance.includes(e.evidence))continue;
+      // Do not turn the model's paraphrase into a confirmed fact. Store the witnessed quotation.
+      // Character-generated statements are experiences/reported statements, not facts about the player.
+      if(e.kind==="fact"&&e.speaker!=="player")continue;
+      const content=e.kind==="assumption"?e.content:e.evidence;
+      if(typeof content!=="string"||!content.trim()||content.length>500)continue;
+      // Explicit correction must be grounded in the actual player wording, not just model classification.
+      const correction=e.correction===true&&e.speaker==="player"&&/\b(actually|correction|instead|no longer|sorry|rather|en realidad|rectifico|corrijo|ya no|me equivoqu[eé]|perd[oó]n)\b/i.test(e.evidence);
+      addMemory(s,owner,{kind:e.kind,topic:e.topic,content,private:e.private===true,importance:integer(e.importance,1)&&e.importance<=5?e.importance:3,
+        correction,certainty:e.kind==="assumption"?50:100},{type:"turn",turnId:t.turnId,sceneId:t.sceneId,speaker:e.speaker,evidence:e.evidence});
+    }
+  }
+  function knownMemories(s,owner) {
+    const records=memoryOwner(s,owner);
+    const privateTurns=new Set(records.filter(r=>r.private).flatMap(r=>(r.observations||[]).filter(o=>o.startsWith("turn:")).map(o=>Number(o.split(":")[1]))));
+    // Relationship Engine keeps the validated canonical milestone; project it into the same retrieval model.
+    const milestones=(s.memories[owner]?.relationshipEvents||[]).map(m=>{
+      const e=m.event;
+      const content=m.kind==="relationship"?
+        e.kind.replaceAll("_"," ")+": "+e.to.romantic_status.replaceAll("_"," ")+", commitment "+e.to.commitment:
+        "Social bond changed from "+e.from+" to "+e.to;
+      return {id:m.id,owner,kind:"experience",topic:"relationship",content,gameMinute:m.gameMinute,
+        source:{type:"event",eventId:m.id},importance:5,frequency:1,certainty:100,
+        private:privateTurns.has(m.sourceTurnId),status:"current"};
+    });
+    const appointments=(s.memories[owner]?.appointmentEvents||[]).map(m=>({
+      id:m.id,owner,kind:"experience",topic:"appointment",
+      content:(m.type.replaceAll("_"," ")+" at "+m.terms.location.label).slice(0,500),
+      gameMinute:m.gameMinute,source:{type:"event",eventId:m.id},importance:4,frequency:1,certainty:100,private:false,status:"current"
+    }));
+    return [...records,...milestones,...appointments];
+  }
+  function memoryContext(s,owner,query="") {
+    const records=knownMemories(s,owner),words=memoryWords(query),now=s.clock.elapsedMinutes;
+    const relevance=r=>{
+      const matches=[...memoryWords(r.topic+" "+r.content)].filter(w=>words.has(w)).length;
+      return r.importance*3+Math.log2(1+r.frequency)*2+8/(1+Math.max(0,now-r.gameMinute)/1440)+matches*8;
+    };
+    const selected=records.filter(r=>!r.private&&r.status!=="superseded")
+      .sort((a,b)=>relevance(b)-relevance(a)||b.gameMinute-a.gameMinute||a.id.localeCompare(b.id)).slice(0,8);
+    const facts=[],assumptions=[],experiences=[];
+    for(const r of selected){
+      const entry={topic:r.topic,content:r.content,status:r.status,certainty:r.certainty,gameMinute:r.gameMinute,
+        source:r.source.type==="turn"?"reported by "+r.source.speaker:"confirmed game event"};
+      (r.kind==="fact"?facts:r.kind==="assumption"?assumptions:experiences).push(entry);
+    }
+    // Extractive scene summaries are derived from the canonical transcript, never a second transcript.
+    // Exclude any turn marked private; the recent engine history already contains only this pair.
+    const privateTurns=new Set(records.filter(r=>r.private).flatMap(r=>(r.observations||[]).filter(o=>o.startsWith("turn:")).map(o=>Number(o.split(":")[1]))));
+    const groups=new Map();
+    for(const t of s.conversations[owner]?.transcript||[]){
+      if(t.sceneId===s.scene?.id||privateTurns.has(t.turnId))continue;
+      const g=groups.get(t.sceneId)||{sceneId:t.sceneId,channel:t.channel,firstTurn:t.turnId,turns:0,lastTurn:t.turnId,gameMinute:t.gameMinute,excerpt:""};
+      g.turns++;g.lastTurn=t.turnId;g.gameMinute=t.gameMinute;
+      const excerpt="Player: "+t.playerMessage.slice(0,140)+" / Character: "+t.characterResponse.slice(0,140);
+      if(!g.excerpt||[...memoryWords(excerpt)].some(w=>words.has(w)))g.excerpt=excerpt;
+      groups.set(t.sceneId,g);
+    }
+    const summaries=[...groups.values()].sort((a,b)=>b.gameMinute-a.gameMinute).slice(0,3);
+    const context={facts,assumptions,experiences,summaries};
+    while(JSON.stringify(context).length>11000){
+      const largest=[facts,assumptions,experiences,summaries].sort((a,b)=>JSON.stringify(b).length-JSON.stringify(a).length)[0];
+      if(!largest.length)break;
+      largest.pop();
+    }
+    return context;
+  }
   function rememberAppointments(s,effects,eventId){
     for(const effect of effects){
       if(!["appointment_confirmed","appointment_cancelled","appointment_rejected","appointment_started","appointment_finished","appointment_missed"].includes(effect.type))continue;
@@ -307,6 +447,7 @@
       if(chat.pending) check(s.game.pendingTurn?.characterId===k,"INVALID_STATE","Orphan pending engine turn");
     }
     for(const k of Object.keys(s.relationships)) check(has(s.conversations,k),"INVALID_STATE","Orphan relationship");
+    validateMemory(s);
     for(const [k,v] of Object.entries(s.memories))if(v?.relationshipEvents!==undefined)check(has(s.conversations,k),"INVALID_STATE","Orphan relationship memory");
     const p=s.game.pendingTurn;
     if(p!==null){
@@ -397,6 +538,15 @@
       },
       getConversation(characterId){return copy(conversation(current,characterId));},
       getPendingTurn:()=>copy(current.game.pendingTurn),
+      getMemories(owner){return copy(knownMemories(current,owner));},
+      getMemoryContext(owner,query){return copy(memoryContext(current,owner,query));},
+      recordMemory(owner,input,{eventId}={}){
+        return mutate("memory:record",s=>{
+          unlocked(s);id(eventId,"memory event");
+          // Trusted orchestrator events only: caller explicitly identifies the actual witness.
+          return addMemory(s,owner,asRecord(input,"Memory"),{type:"event",eventId});
+        });
+      },
       getSceneToken(){const sc=sceneExists(current);return {sceneId:sc.id,sceneRevision:sc.revision};},
       getCurrentImages(){
         const sc=current.scene;
@@ -530,6 +680,7 @@
           c.engineSession=after;
           c.transcript.push({turnId:turn.turn_id,sceneId:sc.id,channel:sc.channel,
             gameMinute:s.clock.elapsedMinutes,playerMessage:p.playerMessage,characterResponse:reply,...(sc.encounterId?{encounterId:sc.encounterId}:{})});
+          captureMemory(s,p.characterId,c.transcript.at(-1),turn.memory_events);
           relationshipMemory(s,p.characterId,turn,sc,b,a);
           s.game.pendingTurn=null;
           const tick=sceneController?.tickCalendar?.(s);if(tick)rememberAppointments(s,tick.effects,tick.eventId);
@@ -568,3 +719,4 @@
     restoreGame:(serialized,options)=>createStore(serialized,options?.sceneController),
     validateSnapshot:serialized=>copy(validate(parse(serialized)))});
 });
+
