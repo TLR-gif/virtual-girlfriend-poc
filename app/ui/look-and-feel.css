@@ -500,3 +500,12 @@ html,body{margin:0;padding:0;min-height:100%;background:#191b2a}
 /* Integration status uses the approved palette. */
 #vg-lf .integration-note{font-size:12px;color:var(--muted);padding:8px 12px;text-align:center;overflow-wrap:anywhere}
 #vg-lf .profile-draft-note{margin-top:8px}
+
+/* Contact avatar profile only — actual relationship scores, 0–100. */
+#vg-lf .story-profile-dialog .profile-affinity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:0 0 14px;padding:12px 0;border-block:1px solid var(--app-line)}
+#vg-lf .story-profile-dialog .profile-affinity-row{min-width:0}
+#vg-lf .story-profile-dialog .profile-affinity-label{display:flex;justify-content:space-between;align-items:baseline;gap:6px;color:var(--app-ink);font:500 12px/1.35 system-ui,sans-serif}
+#vg-lf .story-profile-dialog .profile-affinity-value{color:var(--app-muted);font-variant-numeric:tabular-nums;flex:none}
+#vg-lf .story-profile-dialog .profile-affinity-track{height:6px;background:var(--app-line);border-radius:4px;overflow:hidden;margin-top:5px}
+#vg-lf .story-profile-dialog .profile-affinity-fill{height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--app-accent-end),var(--app-accent))}
+@media(max-width:360px){#vg-lf .story-profile-dialog .profile-affinity{grid-template-columns:1fr;gap:8px}}
