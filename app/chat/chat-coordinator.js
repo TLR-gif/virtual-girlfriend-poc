@@ -1,5 +1,5 @@
 /* VG chat coordinator 0.1.0. The central Game State owns all committed state.
-   The validated Chat Engine owns generation, dice, relationship changes and turn duration. */
+   The validated Chat Engine owns generation, dice, relationship changes and its independent affinity counters. */
 (function(g){
 "use strict";
 const VERSION="0.1.0";

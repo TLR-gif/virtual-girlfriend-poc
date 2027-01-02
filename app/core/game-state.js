@@ -10,7 +10,7 @@
   else root.VGGameState = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
-  const VERSION = "0.1.0";
+  const VERSION = "0.2.0";
   const SCHEMA = "vg-game-1";
   const CHAT_SCHEMA = "vg-chat-1";
   const MODES = ["quick", "story"];
@@ -85,7 +85,9 @@
       "INVALID_TIME", "Invalid game date"); return ms;
   }
   function clockNow(clock) {
-    const ms=dateMinute(clock.startAt)+clock.elapsedMinutes*60000;
+    const seconds=clock.elapsedSeconds??clock.elapsedMinutes*60;
+    check(integer(seconds)&&Math.floor(seconds/60)===clock.elapsedMinutes,"INVALID_TIME","Inconsistent clock seconds");
+    const ms=dateMinute(clock.startAt)+seconds*1000;
     check(integer(clock.elapsedMinutes) && Number.isFinite(ms) && Math.abs(ms) <= 8640000000000000,
       "INVALID_TIME", "Invalid elapsed game time");
     const result = new Date(ms).toISOString().slice(0,16);
@@ -174,10 +176,17 @@
   function sceneActor(s,a) {
     id(a,"actor"); check(sceneExists(s).participants.includes(a),"NOT_PRESENT","Actor not in active scene");
   }
-  function advance(s, minutes) {
-    check(integer(minutes,1), "INVALID_TIME", "Advance by a positive whole number of game minutes");
-    s.clock.elapsedMinutes += minutes; clockNow(s.clock);
+  function elapsed(s){return s.clock.elapsedSeconds??s.clock.elapsedMinutes*60;}
+  function advance(s, seconds) {
+    check(integer(seconds), "INVALID_TIME", "Advance by whole nonnegative game seconds");
+    s.clock.elapsedSeconds=elapsed(s)+seconds;
+    s.clock.elapsedMinutes=Math.floor(s.clock.elapsedSeconds/60);
+    clockNow(s.clock);
   }
+  // Word duration belongs to the game clock; the chat engine retains its own
+  // affinity/session counters for backward compatibility.
+  function visibleWords(value){return (value.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;}
+  function clockDisplay(clock){const now=clockNow(clock);return now.slice(8,10)+"/"+now.slice(5,7)+"/"+now.slice(2,4)+" "+now.slice(11,16);}
   function touchScene(s) { if (s.scene) s.scene.revision++; }
   function unlocked(s) { check(s.game.pendingTurn===null,"TURN_ACTIVE","Complete or discard the pending turn first"); }
   function sameScene(s,expected) {
@@ -470,24 +479,48 @@
     return s;
   }
 
-  function createInitial({player,mode="quick",startAt,gameId=uniqueId("game")}={}) {
+  function createInitial({player,mode="quick",startAt="2026-12-31T23:55",gameId=uniqueId("game")}={}) {
     const p=profile(player);
     check(MODES.includes(mode),"INVALID_MODE","Use quick or story");
     dateMinute(startAt);
     return validate({schema:SCHEMA,coreVersion:VERSION,revision:0,player:p,characters:{},relationships:{},
-      game:{id:id(gameId),mode,pendingTurn:null},clock:{startAt,elapsedMinutes:0},
+      game:{id:id(gameId),mode,pendingTurn:null},clock:{startAt,elapsedMinutes:0,elapsedSeconds:0},
       scene:null,wardrobe:{},visualState:{},conversations:{},memories:{},images:{},calendar:{}});
   }
 
   function createStore(source,sceneController) {
     let current=validate(parse(source));
     check(!current.sceneRuntime||sceneController?.reduce,"SCENE_CONTROLLER_REQUIRED","Restore integrated saves with the scene controller");
+    sceneController?.validateMovement?.(current);
     const listeners=new Set();
+    function tick(s){
+      const arrivals=sceneController?.tickMovement?.(s)??[];
+      const calendar=sceneController?.tickCalendar?.(s);
+      if(calendar)rememberAppointments(s,calendar.effects,calendar.eventId);
+      return arrivals;
+    }
+    function advanceAndTick(s,seconds){
+      check(integer(seconds),"INVALID_TIME","Invalid seconds");
+      const end=elapsed(s)+seconds, arrivals=[];
+      check(Number.isSafeInteger(end),"INVALID_TIME","Elapsed time out of range");
+      // Process arrival at its precise game second before applying remaining
+      // time; multiple travellers share this same clock.
+      let next=sceneController?.nextMovementArrival?.(s);
+      while(next!=null&&next<=end){
+        check(integer(next)&&next>=elapsed(s),"INVALID_TIME","Overdue journey");
+        advance(s,next-elapsed(s));arrivals.push(...tick(s));
+        const following=sceneController?.nextMovementArrival?.(s);
+        check(following==null||following>next,"INVALID_TIME","Movement failed to consume arrival");
+        next=following;
+      }
+      if(elapsed(s)<end){advance(s,end-elapsed(s));arrivals.push(...tick(s));}
+      return arrivals;
+    }
     function mutate(type,fn) {
       const draft=copy(current);
       const result=fn(draft);
       draft.revision++;
-      validate(draft); current=draft;
+      validate(draft); sceneController?.validateMovement?.(draft); current=draft;
       for(const listener of [...listeners]) {
         try {listener(copy(current),type);} catch(_) { /* Listener errors cannot undo an accepted operation. */ }
       }
@@ -496,7 +529,7 @@
     const api={
       getSnapshot:()=>copy(current),
       serialize:()=>JSON.stringify(current),
-      getClock:()=>({...copy(current.clock),now:clockNow(current.clock),
+      getClock:()=>({...copy(current.clock),elapsedSeconds:elapsed(current),now:clockNow(current.clock),display:clockDisplay(current.clock),
         weekday:new Date(dateMinute(clockNow(current.clock))).getUTCDay()}),
       // Schedule Engine is the only producer of the next validated calendar.
       // Compare-and-swap prevents stale asynchronous responses from replacing
@@ -515,6 +548,11 @@
             check(!has(s.calendar.events??{},eventId)&&has(value.events,eventId),"STALE_CALENDAR","Expected a new agenda event");
             const effects=value.events[eventId].effects??[];
             check(Array.isArray(effects),"INVALID_CALENDAR","Invalid agenda effects");
+            const event=value.events[eventId].event;
+            if(event.type==="arrive"&&sceneController?.isAtLocation){
+              const a=value.appointments[event.appointmentId];
+              check(a&&sceneController.isAtLocation(s,event.actorId,a.terms.location),"INVALID_CALENDAR","Arrival requires actual mapped position");
+            }
             s.calendar=value;
             for(const effect of effects){
               if(effect.type!=="appointment_started"&&effect.type!=="appointment_finished")continue;
@@ -524,6 +562,7 @@
               if(effect.type==="appointment_started"){
                 check(a.status==="in_progress"&&s.scene?.channel!=="in_person","INVALID_CALENDAR","Another in-person encounter is active");
                 const loc=a.terms.location;
+                if(sceneController.isAtLocation)check(a.participants.every(actor=>sceneController.isAtLocation(s,actor,loc)),"INVALID_CALENDAR","Both participants must have arrived");
                 sceneController.reduce(s,{type:"open",characterId:a.participants.find(x=>x!==s.player.id),channel:"in_person",situation:"Appointment at "+loc.label,location:loc.label,context:{activityId:"meeting",label:loc.label,location:{key:"meeting:"+a.id,kind:"meeting",cityId:loc.cityId,placeId:loc.placeId,roomId:loc.roomId??null}}});
                 a.encounterId=s.scene.encounterId;
               }else if(a.encounterId&&s.scene?.encounterId===a.encounterId)sceneController.reduce(s,{type:"finish"});
@@ -607,7 +646,28 @@
         });
       },
       advanceClock(minutes){
-        return mutate("clock:advance",s=>{unlocked(s);advance(s,minutes);touchScene(s);const tick=sceneController?.tickCalendar?.(s);if(tick)rememberAppointments(s,tick.effects,tick.eventId);});
+        check(integer(minutes,1),"INVALID_TIME","Advance by positive whole minutes");
+        return api.advanceClockSeconds(minutes*60);
+      },
+      advanceClockSeconds(seconds){
+        return mutate("clock:advance",s=>{unlocked(s);check(integer(seconds,1),"INVALID_TIME","Advance by positive whole seconds");advanceAndTick(s,seconds);touchScene(s);});
+      },
+      getPosition(actorId){id(actorId);check(actorExists(current,actorId),"UNKNOWN_CHARACTER","Unknown actor");return copy(sceneController?.position?.(current,actorId)??null);},
+      isAtLocation(actorId,location){id(actorId);return !!sceneController?.isAtLocation?.(current,actorId,location);},
+      estimateTravel(actorId,destination){
+        id(actorId);check(actorExists(current,actorId)&&sceneController?.estimateTravel,"MOVEMENT_UNAVAILABLE","Movement controller unavailable");
+        return copy(sceneController.estimateTravel(copy(current),actorId,asRecord(destination,"Destination")));
+      },
+      setInitialPosition(actorId,location){
+        return mutate("movement:initialize",s=>{unlocked(s);check(actorExists(s,actorId)&&sceneController?.initializePosition,"MOVEMENT_UNAVAILABLE","Movement controller unavailable");return sceneController.initializePosition(s,actorId,asRecord(location,"Location"));});
+      },
+      startTravel(request){
+        return mutate("movement:start",s=>{
+          unlocked(s);check(sceneController?.startTravel,"MOVEMENT_UNAVAILABLE","Movement controller unavailable");
+          const r=sceneController.startTravel(s,asRecord(request,"Travel"));
+          if(r.mode==="ellipsis"||r.seconds===0)advanceAndTick(s,r.seconds);
+          touchScene(s);return r;
+        });
       },
       registerConversation(characterId,serializedSession){
         return mutate("conversation:register",s=>{
@@ -661,7 +721,7 @@
           c.engineSession=after;s.game.pendingTurn=null;
         });
       },
-      commitChatTurn(token,{turn,serializedSession}={}){
+      commitChatTurn(token,{turn,serializedSession,actionSeconds=0}={}){
         return mutate("turn:commit",s=>{
           const p=pending(s,token),sc=sceneExists(s),c=conversation(s,p.characterId);
           const before=c.engineSession,after=session(serializedSession);
@@ -676,16 +736,19 @@
             "TURN_MISMATCH","Engine history does not match message and reply");
           const delta=a.elapsed_minutes-b.elapsed_minutes;
           check(integer(delta,1),"INVALID_TIME","Invalid engine elapsed time delta");
-          advance(s,delta);
+          check(integer(actionSeconds),"INVALID_TIME","Invalid explicit action duration");
+          const seconds=Math.max(visibleWords(p.playerMessage)+visibleWords(reply),actionSeconds);
+          const endMinute=Math.floor((elapsed(s)+seconds)/60);
           c.engineSession=after;
           c.transcript.push({turnId:turn.turn_id,sceneId:sc.id,channel:sc.channel,
-            gameMinute:s.clock.elapsedMinutes,playerMessage:p.playerMessage,characterResponse:reply,...(sc.encounterId?{encounterId:sc.encounterId}:{})});
+            gameMinute:endMinute,gameSecond:elapsed(s)+seconds,playerMessage:p.playerMessage,characterResponse:reply,...(sc.encounterId?{encounterId:sc.encounterId}:{})});
+          s.game.pendingTurn=null;
+          const beforeMinute=s.clock.elapsedMinutes;
+          advanceAndTick(s,seconds);
           captureMemory(s,p.characterId,c.transcript.at(-1),turn.memory_events);
           relationshipMemory(s,p.characterId,turn,sc,b,a);
-          s.game.pendingTurn=null;
-          const tick=sceneController?.tickCalendar?.(s);if(tick)rememberAppointments(s,tick.effects,tick.eventId);
-          if(sceneController)sceneController.reduce(s,{type:"state_change"});else touchScene(s);
-          return {turnId:turn.turn_id,elapsedMinutes:delta,clockNow:clockNow(s.clock),sceneId:sc.id,sceneRevision:sc.revision};
+          if(sceneController&&s.scene?.status!=="suspended"&&s.scene)sceneController.reduce(s,{type:"state_change"});else touchScene(s);
+          return {turnId:turn.turn_id,elapsedMinutes:s.clock.elapsedMinutes-beforeMinute,elapsedSeconds:seconds,clockNow:clockNow(s.clock),sceneId:s.scene?.id??sc.id,sceneRevision:s.scene?.revision??sc.revision};
         });
       },
       beginSceneImage({imageId=uniqueId("image"),parameters={}}={}){

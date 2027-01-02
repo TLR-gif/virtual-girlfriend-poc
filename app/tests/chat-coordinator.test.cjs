@@ -18,7 +18,7 @@ test("profile adapter preserves canonical personality and preferences",()=>{
  assert.throws(()=>c.adaptProfile({...other,relationship_id:"unsupported"}),/relationship_id/);
  assert.throws(()=>c.adaptProfile({...other,age:17}),/adult/);
 });
-test("real engine response commits exactly one turn and two minutes",async()=>{
+test("real engine response commits exactly one turn and seven visible-word seconds",async()=>{
  let requests=0;const game=gameFor();
  const c=make(async({instruction})=>{requests++;assert.ok(instruction.includes("Jamie"));return {generatedText:reply()};});
  const result=c.send(game,"Hello!");
@@ -26,7 +26,7 @@ test("real engine response commits exactly one turn and two minutes",async()=>{
  assert.ok(game.getConversation(other.id).engineSession.pending.snapshot.dice);
  await assert.rejects(c.send(game,"Another message"),/wait|pending/i);
  await result;
- assert.equal(requests,1);assert.equal(game.getPendingTurn(),null);assert.equal(game.getClock().now,"2027-01-01T00:01");
+ assert.equal(requests,1);assert.equal(game.getPendingTurn(),null);assert.equal(game.getClock().elapsedSeconds,7);assert.equal(game.getClock().now,"2026-12-31T23:59");
  const conversation=game.getConversation(other.id);
  assert.equal(conversation.transcript.length,1);assert.equal(conversation.transcript[0].playerMessage,"Hello!");
  assert.equal(conversation.engineSession.relationship_state.turns,1);
@@ -44,7 +44,7 @@ test("provider failure keeps original dice; retry from restored snapshot commits
  const restored=core.restoreGame(game.serialize());
  assert.deepEqual(restored.getConversation(other.id).engineSession.pending.snapshot.dice,dice);
  working=true;await c.retry(restored);
- assert.equal(rolls,initialRolls);assert.equal(restored.getClock().elapsedMinutes,2);
+ assert.equal(rolls,initialRolls);assert.equal(restored.getClock().elapsedSeconds,7);
  assert.equal(restored.getConversation(other.id).transcript.length,1);assert.equal(restored.getPendingTurn(),null);
 });
 test("discard clears pending without changing relationship, history or clock",async()=>{
@@ -68,7 +68,7 @@ test("Story contact sessions stay independent and preserve their history",async(
  const a=game.getConversation(other.id),b=game.getConversation(second.id);
  assert.equal(a.transcript.length,2);assert.equal(b.transcript.length,1);
  assert.equal(a.engineSession.channel,"webcam");assert.equal(a.engineSession.situation,"Back to the first chat.");
- assert.equal(game.getClock().elapsedMinutes,6);
+ assert.equal(game.getClock().elapsedSeconds,27);
 });
 test("provider timeout does not commit a late result",async()=>{
  const game=gameFor(),c=make(()=>new Promise(resolve=>setTimeout(()=>resolve(reply()),50)),{timeoutMs:10});
@@ -108,7 +108,7 @@ test("idle days drift toward baseline once, on successful turn only; old saves s
  const game=gameFor(),c=make(reply);
  await c.send(game,"Hello!");
  const saved=game.getSnapshot(),r=saved.conversations[other.id].engineSession.relationship_state;
- r.engagement=80;game.advanceClock(2880);saved.clock.elapsedMinutes=game.getClock().elapsedMinutes;
+ r.engagement=80;game.advanceClock(2880);saved.clock.elapsedMinutes=game.getClock().elapsedMinutes;saved.clock.elapsedSeconds=game.getClock().elapsedSeconds;
  const restored=core.restoreGame(JSON.stringify(saved));
  await c.send(restored,"Back again");
  assert.equal(restored.getRelationship(other.id).engagement,78);
