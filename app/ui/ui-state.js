@@ -19,6 +19,7 @@
         if(sceneController&&typeof setTimeout==="function")setTimeout(()=>{try{if(store===next&&!next.getPendingTurn()&&!next.getSnapshot().sceneRuntime?.world)next.sceneEvent({type:"world_ready"});}catch(err){console.warn("Deferred world generation; retry on encounter",err);}},0);
         return store;
       },
+      restore(game){unsubscribe?.();store=game;unsubscribe=store.subscribe(notify);notify();return store;},
       get integrated(){return !!sceneController;},
       suspend(){if(sceneController&&store?.getSnapshot().scene?.status==="active")store.sceneEvent({type:"suspend"});},
       resume(){const scene=store?.getSnapshot().scene;if(sceneController&&scene?.status==="suspended")store.startScene({characterId:scene.participants[1],channel:scene.channel,situation:scene.situation,location:scene.location});},
@@ -45,4 +46,5 @@
   if(typeof module==="object"&&module.exports)module.exports=api;
   else g.VGUiState=api;
 })(globalThis);
+
 

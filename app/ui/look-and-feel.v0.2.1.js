@@ -49,6 +49,8 @@ function mount(host,providers){
  const players=[],characters=[];
  let player={...blank("player"),id:"player-preview",name:"Alex",age:35,gender:"male",bio:"Curious, spontaneous, and always up for a good conversation."};
  players.push(player);
+ const persistence=providers?.saveLoad??g.VGSaveLoad?.create({core:g.VGGameState,sceneController:providers?.sceneController});
+ let saveSlot=null,saveName="",saveGame=null,saveError="",restoring=false;
  let page="home",gameMode="single",chosen=null,draft=null,situation=null,situationMode="random",loadContext=null,storyQueue=[],storyCurrent=null,storyContacts=[],viewportBaseline=0,unsubscribed=false;
  const situations=[
   {id:"preview-chat-day",label:"Catching up after a long day",type:"chat",description:"Two adults are chatting remotely after a long day.",location:"Remote"},
@@ -56,6 +58,43 @@ function mount(host,providers){
   {id:"preview-person-cafe",label:"Meeting at a quiet café",type:"inperson",description:"Two adults meet in a quiet café and start a conversation.",location:"Café"},
   {id:"preview-person-park",label:"A chance meeting in the park",type:"inperson",description:"Two adults meet on a path in a city park and stop to talk.",location:"Park"}
  ];
+ function autosave(){
+   if(!persistence||testMode||restoring||chatAction||!liveState.store||liveState.store.getPendingTurn()?.status==="awaiting")return Promise.resolve();
+   const game=liveState.store;
+   if(saveGame!==game){saveGame=game;saveSlot=game.getSnapshot().game.id;saveName="";}
+   return persistence.enqueue(game,{slotId:saveSlot,name:saveName,ui:{page:page==="conversation"?"conversation":game.getSnapshot().game.mode==="story"?"story":"game",storyContacts,storyCurrent,storyQueue}})
+     .then(r=>{saveError=r.quota?.warning?"Storage nearly full. Export a backup and clear unused images.":"";if(saveError)note("lf-saves-status",saveError);},e=>{saveError=e.message;note("lf-saves-status",saveError);report(Error("Save failed: "+saveError));});
+ }
+ async function restoreSaved(result){
+   if(!result)return; const snap=result.game.getSnapshot();
+   restoring=true;
+   try{
+     state=liveState;saveGame=result.game;saveSlot=result.id;saveName=result.name;
+     player=snap.player;addProfile(player);
+     for(const p of Object.values(snap.characters))addProfile(p);
+     storyContacts=result.ui.storyContacts||[];storyQueue=result.ui.storyQueue||[];storyCurrent=result.ui.storyCurrent||null;
+     chosen=snap.characters[snap.scene?.participants[1]]||null;chatError="";
+     liveState.restore(result.game);modeSelect(snap.game.mode==="story"?"story":"single");
+     // Do not resume a suspended scene or trigger the controller merely by loading it.
+     page="home";
+     if(snap.game.pendingTurn||snap.scene&&snap.scene.status!=="suspended"&&result.ui.page!=="story")pageTo("conversation");
+     else pageTo(snap.game.mode==="story"?"story":"game");
+     close("lf-saves-dialog");if(result.recovered)report(Error("Recovered previous valid save."));
+   }finally{restoring=false;}
+ }
+ async function refreshSaves(){
+   const list=await persistence.list(), quota=await persistence.estimate(), box=$("lf-save-list");
+   box.replaceChildren();set("lf-save-name",saveName);
+   note("lf-saves-status",saveError|| (quota.warning?"Storage nearly full. Export a backup and clear unused images.":"Saved locally in this browser."));
+   $("lf-save-now").disabled=!liveState.store||locked();$("lf-save-continue").disabled=!list.length;
+   for(const item of list){
+     const row=E("div","profile-card");row.append(E("p","",item.name+" · "+item.mode+" · "+item.gameAt+" · "+item.savedAt));
+     row.append(btn("Load",async()=>{await persistence.flush().catch(()=>{});await restoreSaved(await persistence.load(item.id));}),btn("Export",async()=>{
+       const url=URL.createObjectURL(new Blob([await persistence.exportGame(item.id)],{type:"application/json"})),a=E("a");a.href=url;a.download="VG-"+item.id+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+     }),btn("Delete",async()=>{if(item.id===saveSlot&&liveState.store)throw Error("Close this game before deleting it.");if(g.confirm("Delete this saved game?")){await persistence.remove(item.id);await refreshSaves();}}));box.append(row);
+   }
+ }
+ async function openSaves(){ensureUnlocked();if(testMode)return;await persistence.flush().catch(()=>{});await refreshSaves();close("lf-menu-dialog");dialog("lf-saves-dialog");}
  function selectedCharacter(){
    const snap=state.store?.getSnapshot();return snap?.characters[snap.scene?.participants[1]]||null;
  }
@@ -91,7 +130,7 @@ function mount(host,providers){
  function pageTo(next){
    if(next!=="conversation"){ensureUnlocked();if(testMode)throw Error("Exit Test mode first.");}
    if(state.integrated&&page==="conversation"&&next!=="conversation")state.suspend();
-   if(state.integrated&&next==="conversation")state.resume();
+   if(state.integrated&&next==="conversation"&&!restoring)state.resume();
    if(next==="conversation"&&!selectedCharacter())return pageTo("game");
    if(next==="story"&&state.store?.getSnapshot().game.mode!=="story")return pageTo("game");
    page=next;app.dataset.page=next;
@@ -103,7 +142,7 @@ function mount(host,providers){
    if(next==="story")renderDiscovery();
    if(next==="conversation")renderConversation();
    $("lf-nav-resume").disabled=!state.store?.getSnapshot().scene;
-   $("lf-shell").scrollTop=0;close("lf-menu-dialog");layout();
+   $("lf-shell").scrollTop=0;close("lf-menu-dialog");layout();autosave();
  }
  function modeSelect(m){
    gameMode=m;for(const k of ["story","single"]){$("lf-mode-"+k).setAttribute("aria-pressed",String(k===m));show("lf-game-"+k,k===m);}
@@ -192,6 +231,7 @@ function mount(host,providers){
  function avatarNode(p,cls,fallback){
    const el=E("div",cls,fallback||initial(p)),url=avatarUrl(p);
    if(url){const img=E("img");img.src=url;img.alt="";el.replaceChildren(img);}
+   else if(persistence&&(p?.avatarRef||p?.avatarAssetRef)){persistence.getImage(p.avatarRef||p.avatarAssetRef).then(blob=>{if(!blob||unsubscribed)return;const img=E("img"),url=URL.createObjectURL(blob);img.alt="";img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;el.replaceChildren(img);}).catch(report);}
    return el;
  }
  function bubble(role,profile,text,time,kind="dialogue",pendingMessage=false){
@@ -301,7 +341,7 @@ function mount(host,providers){
      if(!game.getPendingTurn()&&action==="send")set("lf-input",message);
    }finally{
      chatAction=false;
-     if(!unsubscribed&&game===state.store){renderChat();renderContacts();resizeComposer();}
+     if(!unsubscribed&&game===state.store){renderChat();renderContacts();resizeComposer();autosave();}
    }
  }
  function renderConversation(){
@@ -382,11 +422,16 @@ function mount(host,providers){
    if(draft.permanent_seed!==null&&(!Number.isInteger(draft.permanent_seed)||draft.permanent_seed<1||draft.permanent_seed>999999999))throw Error("Enter a valid seed or clear it.");
    if(draft.profile_type==="character"){validateChatProfile(draft);draft.relationship_auto=false;}
    addProfile(draft);
+   if(persistence&&!testMode)persistence.saveProfile(draft).catch(report);
    if(draft.profile_type==="player"){player=draft;state.reset();storyContacts=[];storyQueue=[];storyCurrent=null;chosen=null;}
    else choose(draft);
    draft=null;show("lf-studio",false);show("lf-character-editor",false);pageTo("game");
  }
- function openLoad(kind,origin){
+ async function openLoad(kind,origin){
+   if(persistence&&!testMode){for(const p of await persistence.profiles())if(p.profile_type===kind){
+     if(kind==="character"&&!p.relationship_id)relationship(p,"strangers","just_met",true);
+     addProfile(p);
+   }}
    loadContext={kind,origin,selected:null};note("lf-load-title","Load "+kind+" from this tab");renderLoad();dialog("lf-load-dialog");
  }
  function renderLoad(){
@@ -431,7 +476,7 @@ function mount(host,providers){
  function vote(like){
    ensureUnlocked();
    if(!storyCurrent)return;const p=storyCurrent;storyCurrent=storyQueue.shift()||null;
-   if(like){if(!storyContacts.some(x=>x.id===p.id))storyContacts.push(p);addProfile(p);} $("lf-story-card").scrollTop=0;renderDiscovery();
+   if(like){if(!storyContacts.some(x=>x.id===p.id))storyContacts.push(p);addProfile(p);} $("lf-story-card").scrollTop=0;renderDiscovery();autosave();
  }
  function renderContacts(){
    const snap=state.store?.getSnapshot();
@@ -515,7 +560,7 @@ function mount(host,providers){
    const url=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"})),a=E("a");a.href=url;a.download="VG-conversation"+(testMode?"-test":"")+".txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  }
  function diagnostic(){
-   return {version:VERSION,testMode,testMessages:testMode?copy(testMessages):undefined,gameStateVersion:g.VGGameState.VERSION||g.VGGameState.version||"0.1.0",providersAvailable:{text:typeof providers?.text==="function",image:typeof providers?.image==="function"},page,viewport:[innerWidth,innerHeight],game:state.store?.getSnapshot()||null,storage:"memory-only",chat:chat?"connected":"provider unavailable",chatEngineVersion:g.VGChatEngine.VERSION,chatCoordinatorVersion:g.VGChatCoordinator.VERSION,chatBusy:chatAction,images:"pending"};
+   return {version:VERSION,testMode,testMessages:testMode?copy(testMessages):undefined,gameStateVersion:g.VGGameState.VERSION||g.VGGameState.version||"0.1.0",providersAvailable:{text:typeof providers?.text==="function",image:typeof providers?.image==="function"},page,viewport:[innerWidth,innerHeight],game:state.store?.getSnapshot()||null,storage:persistence?"indexeddb":"memory-only",chat:chat?"connected":"provider unavailable",chatEngineVersion:g.VGChatEngine.VERSION,chatCoordinatorVersion:g.VGChatCoordinator.VERSION,chatBusy:chatAction,images:"pending"};
  }
  function diagnosticRender(){note("lf-dev-output",JSON.stringify(diagnostic(),null,2));}
  function exportState(){
@@ -538,6 +583,15 @@ function mount(host,providers){
  on("lf-export-chat",exportState);
  for(const k of ["lf-export-picture","lf-nav-settings","lf-generate-profile-pictures","lf-random-avatar","lf-story-load","lf-story-retry","lf-story-remove","lf-story-finish-encounter","lf-story-appointment","lf-prepare-correction","lf-apply-correction"])pending(k,"Not connected in this integration stage.");
  if(liveState.integrated){$("lf-story-finish-encounter").disabled=false;$("lf-story-finish-encounter").title="";on("lf-story-finish-encounter",()=>{ensureUnlocked();state.finish();pageTo(state.store.getSnapshot().game.mode==="story"?"story":"game");});}
+ if(persistence){
+   show("lf-saves-home",true);show("lf-saves-menu",true);
+   on("lf-saves-home",openSaves);on("lf-saves-menu",openSaves);
+   on("lf-save-now",async()=>{ensureUnlocked();saveName=val("lf-save-name").trim();await autosave();await refreshSaves();});
+   on("lf-save-continue",async()=>{await persistence.flush().catch(()=>{});await restoreSaved(await persistence.latest());});
+   on("lf-save-new",async()=>{ensureUnlocked();await persistence.flush().catch(()=>{});liveState.reset();saveGame=null;saveSlot=null;saveName="";storyContacts=[];storyQueue=[];storyCurrent=null;chosen=null;close("lf-saves-dialog");pageTo("game");});
+   on("lf-save-import",async()=>{const file=$("lf-save-import").files?.[0];if(file){await persistence.importGame(file);$("lf-save-import").value="";await refreshSaves();}},"change");
+   on("lf-save-cleanup",async()=>{await persistence.flush().catch(()=>{});const r=await persistence.cleanup();await refreshSaves();note("lf-saves-status",r.removed+" unused images removed.");});
+ }
  on("lf-home-continue",()=>pageTo("game"));on("lf-nav-home",()=>pageTo("home"));on("lf-nav-game",()=>pageTo("game"));on("lf-nav-resume",()=>pageTo("conversation"));
  on("lf-home-new",()=>openEditor("player",null));on("lf-nav-player",()=>openEditor("player",player));on("lf-home-load",()=>openLoad("player","home"));on("lf-player-load",()=>openLoad("player","player"));
  on("lf-nav-character",()=>{pageTo("character");if(chosen)openEditor("character",chosen);else{show("lf-character-editor",false);show("lf-studio",false);}});
@@ -576,7 +630,7 @@ function mount(host,providers){
  $("lf-input").addEventListener("keydown",safe(e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.isComposing&&e.keyCode!==229&&device()==="desktop"){e.preventDefault();return performChat("send");}}));
 
  const resize=()=>{layout();updateChatControls();};g.addEventListener("resize",resize);g.visualViewport?.addEventListener("resize",resize);
- state.setListener(()=>{renderClock();if(!state.store||!state.store.getSnapshot().scene)$("lf-nav-resume").disabled=true;});
+ state.setListener(()=>{autosave();renderClock();if(!state.store||!state.store.getSnapshot().scene)$("lf-nav-resume").disabled=true;});
  // Key UI state is exposed only through diagnostics and the coordinator's accessor.
  modeSelect("single");pageTo("home");
  return Object.freeze({version:VERSION,getGameState:()=>liveState.store,getDiagnostic:diagnostic,destroy(){if(unsubscribed)return;unsubscribed=true;g.removeEventListener("resize",resize);g.visualViewport?.removeEventListener("resize",resize);state.reset();host.replaceChildren();}});
@@ -585,6 +639,9 @@ g.VGProductionUI={mount,async mountWithScenes(host,providers={},moduleUrl){
  const url=moduleUrl??(scriptUrl?new URL("../scene/integration.mjs",scriptUrl).href:null);
  if(!url)throw Error("Provide the Scene Integration module URL");
  const {loadSceneIntegration}=await import(url);
- return mount(host,{...providers,sceneController:await loadSceneIntegration()});
+ const sceneController=await loadSceneIntegration();
+ if(!g.VGSaveLoad&&scriptUrl)await import(new URL("../storage/save-load.js",scriptUrl).href);
+ return mount(host,{...providers,sceneController});
 }};
 })(globalThis);
+
