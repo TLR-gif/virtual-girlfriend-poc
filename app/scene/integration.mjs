@@ -87,6 +87,11 @@ export function createSceneIntegration({scheduleRules,catalog,wardrobeData}){
   const result=applyEvent(d.engine,event,{characters:d.profiles,runtimes:d.runtimes,scheduleRules,calendar:s.calendar,mapsReady:!!d.world,resolveLocation:loc=>resolver(s,d,id,loc)});
   d.engine=result.state;d.runtimes=result.runtimes;
   const r=result.result,scene=d.engine.scenes.find(x=>x.id===d.engine.activeSceneId);
+   if(input.type==='remove_contact'){
+    // An unrelated active/suspended conversation must keep its exact scene token.
+    if(prev?.participants[1]===input.characterId)s.scene=null;
+    s.sceneRuntime=clean(d);return clean(r);
+   }
   if(!scene){
    s.scene=(r.action==='suspend'||prev?.status==='suspended'&&r.action==='unchanged')&&prev?{...prev,status:'suspended',revision:prev.revision+1}:null;
    s.sceneRuntime=clean(d);s.scene=clean(s.scene);return clean(r);
@@ -115,7 +120,17 @@ export function createSceneIntegration({scheduleRules,catalog,wardrobeData}){
   const result=appointmentEvent(s.calendar,{id:eventId,type:'tick'},{now:minute});
   s.calendar=result.calendar;return {eventId,effects:result.effects};
  }
- return Object.freeze({reduce,tickCalendar});
+ function cancelContactAppointments(s,characterId){
+   const results=[],minute=Math.floor(now(s)/60);
+   const pending=Object.values(s.calendar.appointments??{}).filter(a=>a.participants.includes(characterId)&&['proposed','confirmed','travelling'].includes(a.status));
+   for(const [index,a] of pending.entries()){
+    const eventId='contact-cancel:'+s.revision+':'+index;
+    const result=appointmentEvent(s.calendar,{id:eventId,type:'cancel',appointmentId:a.id,actorId:s.player.id},{now:minute});
+    s.calendar=result.calendar;results.push({eventId,effects:result.effects});
+   }
+   return results;
+  }
+  return Object.freeze({reduce,tickCalendar,cancelContactAppointments});
 }
 export async function loadSceneIntegration(fetcher=globalThis.fetch){
  const read=async path=>{const r=await fetcher(new URL(path,import.meta.url));if(!r.ok)throw Error('Scene catalog unavailable: '+path);return r.json();};
