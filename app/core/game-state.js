@@ -91,12 +91,70 @@
     const result = new Date(ms).toISOString().slice(0,16);
     dateMinute(result); return result;
   }
+  const ROMANTIC_STATUSES=["none","romantic_partners","spouses","ex_partners"];
+  const COMMITMENTS=["unspecified","exclusive","open","nonexclusive"];
+  const RELATIONSHIP_KINDS=["start_relationship","reconcile","breakup","set_commitment","end_friendship"];
+  const BONDS=["strangers","acquaintances","friends","close_friends"];
+  function partnered(status){return status==="romantic_partners"||status==="spouses";}
+  function lifecycle(r){
+    const value=has(r,"lifecycle")?r.lifecycle:{romantic_status:ROMANTIC_STATUSES.includes(r.original_relationship_id)?r.original_relationship_id:"none",
+      commitment:"unspecified",former_friends:r.original_relationship_id==="former_friends"};
+    check(object(value)&&ROMANTIC_STATUSES.includes(value.romantic_status)&&COMMITMENTS.includes(value.commitment)
+      &&typeof value.former_friends==="boolean"&&(partnered(value.romantic_status)||value.commitment==="unspecified"),
+      "INVALID_SESSION","Invalid relationship lifecycle");
+    return value;
+  }
+  function sourceQuote(quote,source){return typeof quote==="string"&&quote.length>=2&&quote.length<=260&&quote.trim()===quote&&source.includes(quote);}
+  function checkRelationshipEvent(event,before,after,playerMessage,reply,turnId){
+    const from=lifecycle(before),to=lifecycle(after);
+    if(!event){
+      check(from.romantic_status===to.romantic_status&&from.commitment===to.commitment
+        &&(from.former_friends===to.former_friends||from.former_friends&&!to.former_friends&&["friends","close_friends"].includes(after.bond_id)),
+        "TURN_MISMATCH","Relationship changed without a confirmed event"); return;
+    }
+    check(object(event)&&RELATIONSHIP_KINDS.includes(event.kind)&&event.turn===turnId
+      &&eq(event.from,from)&&eq(event.to,to)&&typeof event.reason==="string"&&event.reason.trim()&&event.reason.length<=300,
+      "TURN_MISMATCH","Invalid relationship event");
+    const p=sourceQuote(event.player_evidence,playerMessage),c=sourceQuote(event.character_evidence,reply);
+    check((p||event.player_evidence==="")&&(c||event.character_evidence===""),"TURN_MISMATCH","Unverified relationship evidence");
+    const ordinaryFriendship=from.former_friends===to.former_friends||from.former_friends&&!to.former_friends&&["friends","close_friends"].includes(after.bond_id);
+    const kind=event.kind;
+    const valid=kind==="start_relationship"?p&&c&&from.romantic_status==="none"&&to.romantic_status==="romantic_partners"&&ordinaryFriendship:
+      kind==="reconcile"?p&&c&&from.romantic_status==="ex_partners"&&to.romantic_status==="romantic_partners"&&ordinaryFriendship:
+      kind==="breakup"?(p||c)&&partnered(from.romantic_status)&&to.romantic_status==="ex_partners"&&to.commitment==="unspecified"&&ordinaryFriendship:
+      kind==="set_commitment"?p&&c&&partnered(from.romantic_status)&&to.romantic_status===from.romantic_status&&to.commitment!=="unspecified"&&to.commitment!==from.commitment&&ordinaryFriendship:
+      (p||c)&&["friends","close_friends"].includes(before.bond_id)&&after.bond_id==="acquaintances"&&to.former_friends
+        &&from.romantic_status===to.romantic_status&&from.commitment===to.commitment;
+    check(valid,"TURN_MISMATCH","Invalid relationship transition");
+  }
+  function relationshipMemory(s,characterId,turn,scene,before,after){
+    const explicit=turn.changes?.relationship_event??null,bond=turn.changes?.bond_transition??null;
+    const source=s.conversations[characterId].transcript.at(-1);
+    checkRelationshipEvent(explicit,before,after,source.playerMessage,source.characterResponse,turn.turn_id);
+    if(bond)check(bond.turn===turn.turn_id&&bond.from===before.bond_id&&bond.to===after.bond_id&&BONDS.includes(bond.from)&&BONDS.includes(bond.to)&&bond.from!==bond.to
+      &&typeof bond.reason==="string"&&bond.reason.trim(),"TURN_MISMATCH","Invalid bond transition");
+    check(before.bond_id===after.bond_id||!!bond,"TURN_MISMATCH","Social bond changed without a confirmed transition");
+    if(!explicit&&!bond)return;
+    const bucket=s.memories[characterId]??(s.memories[characterId]={});
+    check(object(bucket),"INVALID_STATE","Invalid memory bucket");
+    if(!has(bucket,"relationshipEvents"))bucket.relationshipEvents=[];
+    check(Array.isArray(bucket.relationshipEvents),"INVALID_STATE","Invalid relationship memories");
+    // Stable per-game/per-character/turn IDs, stored atomically with the transcript.
+    for(const [kind,event] of [["relationship",explicit],["social_bond",bond]]){
+      if(!event||(kind==="social_bond"&&explicit?.kind==="end_friendship"))continue;
+      const eventId="relationship:"+turn.turn_id+":"+kind;
+      check(!bucket.relationshipEvents.some(e=>e.id===eventId),"TURN_MISMATCH","Duplicate relationship memory");
+      bucket.relationshipEvents.push({id:eventId,category:"relationship",milestone:true,characterId,playerId:s.player.id,gameId:s.game.id,
+        sourceTurnId:turn.turn_id,sceneId:scene.id,...(source.encounterId?{encounterId:source.encounterId}:{}),channel:scene.channel,gameMinute:s.clock.elapsedMinutes,kind,event:copy(event)});
+    }
+  }
   function session(value) {
     const s = parse(value);
     check(object(s) && s.schema === CHAT_SCHEMA && object(s.profile) && object(s.relationship_state)
       && CHANNELS.includes(s.channel) && typeof s.situation === "string" && Array.isArray(s.history)
       && (s.pending === null || object(s.pending)), "INVALID_SESSION", "Unsupported or incomplete chat session");
     const r=s.relationship_state;
+    lifecycle(r);
     check(integer(r.turns) && integer(r.elapsed_minutes) && integer(r.initial_known_minutes)
       && integer(r.known_minutes) && r.known_minutes===r.initial_known_minutes+r.elapsed_minutes,
       "INVALID_SESSION", "Invalid chat counters");
@@ -189,6 +247,25 @@
           "INVALID_STATE","Invalid transcript turn"); lastMinute=t.gameMinute;
         id(t.sceneId,"transcript scene id");
       }
+      const events=s.memories[k]?.relationshipEvents;
+      if(events!==undefined){
+        check(Array.isArray(events),"INVALID_STATE","Invalid relationship memories");
+        const seen=new Set();
+        for(const m of events){
+          const source=c.transcript[m?.sourceTurnId-1];
+          check(object(m)&&source&&m.id==="relationship:"+source.turnId+":"+m.kind&&!seen.has(m.id)&&m.category==="relationship"&&m.milestone===true
+            &&m.characterId===k&&m.playerId===s.player.id&&m.gameId===s.game.id&&m.sceneId===source.sceneId&&m.encounterId===source.encounterId&&m.channel===source.channel
+            &&m.gameMinute===source.gameMinute&&object(m.event)&&m.event.turn===source.turnId,"INVALID_STATE","Invalid relationship memory provenance");
+          if(m.kind==="relationship"){
+            const e=m.event;
+            check(RELATIONSHIP_KINDS.includes(e.kind)&&object(e.from)&&object(e.to)&&typeof e.reason==="string"&&e.reason.trim()
+              &&(e.player_evidence===""||sourceQuote(e.player_evidence,source.playerMessage))
+              &&(e.character_evidence===""||sourceQuote(e.character_evidence,source.characterResponse)),
+              "INVALID_STATE","Invalid relationship memory evidence");
+          }else check(m.kind==="social_bond"&&BONDS.includes(m.event.from)&&BONDS.includes(m.event.to)&&m.event.from!==m.event.to,"INVALID_STATE","Invalid bond memory");
+          seen.add(m.id);
+        }
+      }
       check(has(s.relationships,k)&&s.relationships[k].characterId===k
         &&s.relationships[k].playerId===s.player.id&&s.relationships[k].conversationKey===k,
         "INVALID_STATE","Missing or invalid relationship reference");
@@ -196,6 +273,7 @@
       if(chat.pending) check(s.game.pendingTurn?.characterId===k,"INVALID_STATE","Orphan pending engine turn");
     }
     for(const k of Object.keys(s.relationships)) check(has(s.conversations,k),"INVALID_STATE","Orphan relationship");
+    for(const [k,v] of Object.entries(s.memories))if(v?.relationshipEvents!==undefined)check(has(s.conversations,k),"INVALID_STATE","Orphan relationship memory");
     const p=s.game.pendingTurn;
     if(p!==null){
       check(object(p)&&["awaiting","retryable"].includes(p.status),"INVALID_STATE","Invalid pending turn");
@@ -384,6 +462,7 @@
           c.engineSession=after;
           c.transcript.push({turnId:turn.turn_id,sceneId:sc.id,channel:sc.channel,
             gameMinute:s.clock.elapsedMinutes,playerMessage:p.playerMessage,characterResponse:reply,...(sc.encounterId?{encounterId:sc.encounterId}:{})});
+          relationshipMemory(s,p.characterId,turn,sc,b,a);
           s.game.pendingTurn=null;
           if(sceneController)sceneController.reduce(s,{type:"state_change"});else touchScene(s);
           return {turnId:turn.turn_id,elapsedMinutes:delta,clockNow:clockNow(s.clock),sceneId:sc.id,sceneRevision:sc.revision};

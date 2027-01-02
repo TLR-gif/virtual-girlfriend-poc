@@ -155,3 +155,49 @@ and the same provider request in chat, webcam and in-person channels.
 Run the existing regression suite with `node --test app/tests/*.test.cjs`.
 The coordinator tests verify score independence, all channels, duplicate
 evidence, temporal drift and legacy saves with a mocked provider.
+
+## Relationship lifecycle — D09–D16 (approved 2027-01-02)
+
+Extends the existing Conversation Engine on both Quick and Story paths, without
+an independent engine, lab, UI, additional provider stage or change to approved
+rapport, attraction, romantic interest, engagement, personality or dice rules.
+
+- `original_relationship_id` remains the immutable generated history/role.
+  `bond_id` and its automatic rapport progression remain unchanged.
+- `relationship_state.lifecycle` stores `romantic_status` (none,
+  romantic_partners, spouses, ex_partners), `commitment` (unspecified,
+  exclusive, open, nonexclusive), and `former_friends` (explicit friendship
+  ending until friendship is re-established). An initially established partnership
+  has unspecified terms; an initial ex-partner remains an ex. No invented
+  agreements or historical events.
+- The same reply JSON optionally includes one `relationship_event` with
+  `kind`, exact current `player_evidence` and/or `character_evidence`,
+  `commitment` and `reason`. Start/reconcile/commitment changes require
+  mutual explicit agreement, while breakup and ending friendship can be
+  unilateral. A breakup clears the active agreement. Reconciliation does not
+  automatically restore old terms or marital status. A compound start/reconcile
+  may include explicitly mutually agreed terms; otherwise unspecified.
+- The model interprets meaning in context; the deterministic engine verifies
+  source quotations, allowable transitions and required actors. It does not
+  independently understand natural language or guarantee that the provider
+  classified intent correctly. Missing, invalid or truncated events cause no
+  explicit change; high scores alone never establish commitment.
+- The current lifecycle is supplied to future replies and reflected by
+  `relationshipLabel`, preserving structural roles such as coworkers. Monogamy
+  informs the character's decision but is not itself an agreement.
+- Game State atomically stores a confirmed lifecycle or social-bond milestone in
+  `memories[characterId].relationshipEvents`, with stable turn-scoped ID,
+  game/player/character, source turn, scene, channel, game minute, reason and
+  evidence where applicable. This is the ingestion boundary for the future
+  Memory Engine; no duplicate memory classification/provider call is required.
+  Explicit friendship endings are stored once even when they also change bond.
+- Existing saves without lifecycle load unchanged and gain defaults on their
+  next successful turn. Failed/discarded turns cannot alter lifecycle or memory;
+  retry uses the original checkpoint. The state schema and engine API version
+  remain compatible. Same source maintained in the legacy `app/app/chat` mirror.
+- The current two-minutes-per-turn clock is deliberately unchanged, pending
+  the global Time & Movement integration. Memory records use the central
+  committed game minute. No Perchance generator deployment is performed here.
+
+Run `node --test app/tests/*.cjs` for regression and lifecycle coverage;
+tests use deterministic fake provider responses, not a live Perchance session.
