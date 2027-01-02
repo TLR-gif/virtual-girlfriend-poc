@@ -449,7 +449,34 @@ function mount(host,providers){
      if(!ordered.length)box.append(E("p","shell-note","Likes will appear here."));
    }
  }
- function profileDialog(p){if(!p)return;$("lf-story-profile-body").replaceChildren(storyCard(p));show("lf-story-remove",false);dialog("lf-story-profile-dialog");}
+ // The profile opened from the chat avatar uses the character's committed scores.
+ // Discover and the Character Studio keep their existing profile cards.
+ function affinityPanel(p){
+   const relationship=state.store?.getSnapshot()?.conversations?.[p.id]?.engineSession?.relationship_state;
+   const panel=E("section","profile-affinity");panel.setAttribute("aria-label","Affinity");
+   for(const [key,label] of [["rapport","Rapport"],["sexual_attraction","Sexual attraction"],["romantic_interest","Romantic interest"],["engagement","Engagement"]]){
+     const value=relationship?.[key],known=Number.isFinite(value)&&value>=0&&value<=100;
+     const row=E("div","profile-affinity-row"),heading=E("div","profile-affinity-label");
+     heading.append(E("span","",label),E("span","profile-affinity-value",known?String(value):"—"));
+     const track=E("div","profile-affinity-track");
+     if(known){
+       track.setAttribute("role","progressbar");track.setAttribute("aria-label",label);
+       track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(value));
+       const fill=E("div","profile-affinity-fill");fill.style.width=value+"%";track.append(fill);
+     }else{track.setAttribute("aria-hidden","true");heading.lastElementChild.setAttribute("aria-label","Not available");}
+     row.append(heading,track);panel.append(row);
+   }
+   return panel;
+ }
+ function profileDialog(p,fromAvatar=false){
+   if(!p)return;
+   const card=storyCard(p);
+   if(fromAvatar){
+     const content=card.querySelector(".story-profile-content");
+     content.insertBefore(affinityPanel(p),content.children[1]||null);
+   }
+   $("lf-story-profile-body").replaceChildren(card);show("lf-story-remove",false);dialog("lf-story-profile-dialog");
+ }
  function testScene(channel){
    if(!testMode)return;
    const scene=state.store.getSnapshot().scene;
@@ -570,7 +597,7 @@ function mount(host,providers){
  on("lf-story-select-all",()=>{$("lf-story-import-list").querySelectorAll("input").forEach(x=>x.checked=true);});
  on("lf-story-unselect-all",()=>{$("lf-story-import-list").querySelectorAll("input").forEach(x=>x.checked=false);});
  on("lf-story-like",()=>vote(true));on("lf-story-dislike",()=>vote(false));on("lf-story-discover",()=>pageTo("story"));on("lf-story-agenda-button",()=>{renderContacts();dialog("lf-story-agenda-dialog");});on("lf-story-agenda-close",()=>close("lf-story-agenda-dialog"));on("lf-story-agenda-discover",()=>{close("lf-story-agenda-dialog");pageTo("story");});
- on("lf-header-avatar",()=>profileDialog(selectedCharacter()));$("lf-header-avatar").addEventListener("keydown",safe(e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();profileDialog(selectedCharacter());}}));on("lf-story-profile-close",()=>close("lf-story-profile-dialog"));on("lf-story-load-close",()=>close("lf-story-load-dialog"));
+ on("lf-header-avatar",()=>profileDialog(selectedCharacter(),true));$("lf-header-avatar").addEventListener("keydown",safe(e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();profileDialog(selectedCharacter(),true);}}));on("lf-story-profile-close",()=>close("lf-story-profile-dialog"));on("lf-story-load-close",()=>close("lf-story-load-dialog"));
  $("lf-composer").addEventListener("submit",safe(e=>{e.preventDefault();return performChat("send");}));
  on("lf-input",()=>{updateChatControls();resizeComposer();},"input");
  $("lf-input").addEventListener("keydown",safe(e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.isComposing&&e.keyCode!==229&&device()==="desktop"){e.preventDefault();return performChat("send");}}));
